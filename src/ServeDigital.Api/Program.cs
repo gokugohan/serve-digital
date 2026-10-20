@@ -1,5 +1,8 @@
+using Microsoft.AspNetCore.Identity;
 using Serilog;
+using ServeDigital.Application.Authorization;
 using ServeDigital.Infrastructure;
+using ServeDigital.Infrastructure.Identity;
 using ServeDigital.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,7 +12,7 @@ using Microsoft.EntityFrameworkCore;
 Log.Logger = new LoggerConfiguration()
     .WriteTo.Console(outputTemplate:
         "[{Timestamp:HH:mm:ss} {Level:u3}] {Message:lj}{NewLine}{Exception}")
-    .CreateBootstrapLogger();
+    .CreateLogger();
 
 try
 {
@@ -28,9 +31,62 @@ try
             "[{Timestamp:HH:mm:ss} {Level:u3}] {SourceContext}{NewLine}  {Message:lj}{NewLine}{Exception}"));
 
     // ------------------------------------------------------------------
-    // Infrastructure services (EF Core + PostgreSQL)
+    // Infrastructure services (EF Core, Identity, Audit)
     // ------------------------------------------------------------------
     builder.Services.AddInfrastructure(builder.Configuration);
+
+    // SignInManager requires IHttpContextAccessor (ASP.NET Core concern, registered here)
+    builder.Services.AddHttpContextAccessor();
+    builder.Services.AddScoped<SignInManager<ApplicationUser>>();
+
+    // ------------------------------------------------------------------
+    // Authentication — cookie-based (Doc 06 §9.1: same-origin default)
+    // ------------------------------------------------------------------
+    builder.Services
+        .AddAuthentication(IdentityConstants.ApplicationScheme)
+        .AddCookie(IdentityConstants.ApplicationScheme, options =>
+        {
+            options.Cookie.HttpOnly = true;
+            options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+                ? CookieSecurePolicy.None      // HTTP acceptable in dev
+                : CookieSecurePolicy.Always;   // HTTPS required in production
+            options.Cookie.SameSite = SameSiteMode.Strict;
+            options.Cookie.Name = "serve.session";
+            options.ExpireTimeSpan = TimeSpan.FromHours(8);
+            options.SlidingExpiration = true;
+
+            // Return 401/403 JSON instead of redirect for API clients
+            options.Events.OnRedirectToLogin = ctx =>
+            {
+                ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Task.CompletedTask;
+            };
+            options.Events.OnRedirectToAccessDenied = ctx =>
+            {
+                ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            };
+        });
+
+    // ------------------------------------------------------------------
+    // Authorization — policy-based (Doc 06 §9.2)
+    // ------------------------------------------------------------------
+    builder.Services.AddAuthorizationBuilder()
+        .AddPolicy(Policies.CanViewBusinessRecords, policy =>
+            policy.RequireRole("Administrator", "RegistrationOfficer", "Supervisor"))
+        .AddPolicy(Policies.CanManageBusinessRecords, policy =>
+            policy.RequireRole("Administrator", "RegistrationOfficer"))
+        .AddPolicy(Policies.CanRecordDecisions, policy =>
+            policy.RequireRole("Administrator", "RegistrationOfficer"))
+        .AddPolicy(Policies.CanManageUsers, policy =>
+            policy.RequireRole("Administrator"))
+        .AddPolicy(Policies.CanViewReports, policy =>
+            policy.RequireRole("Administrator", "Supervisor"));
+
+    // ------------------------------------------------------------------
+    // MVC controllers
+    // ------------------------------------------------------------------
+    builder.Services.AddControllers();
 
     // ------------------------------------------------------------------
     // Health checks
@@ -75,8 +131,11 @@ try
         app.UseCors("Development");
     }
 
+    app.UseAuthentication();
+    app.UseAuthorization();
+
     // ------------------------------------------------------------------
-    // Health check endpoints
+    // Health check endpoints (unauthenticated — operational monitoring)
     // ------------------------------------------------------------------
     app.MapHealthChecks("/health");
     app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
@@ -118,7 +177,13 @@ try
         });
     })
     .WithName("GetHealth")
-    .WithTags("Health");
+    .WithTags("Health")
+    .AllowAnonymous();
+
+    // ------------------------------------------------------------------
+    // MVC controller routes
+    // ------------------------------------------------------------------
+    app.MapControllers();
 
     app.Run();
 }

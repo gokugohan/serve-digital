@@ -1,0 +1,49 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using ServeDigital.Domain.Registry;
+
+namespace ServeDigital.Infrastructure.Persistence.Configurations;
+
+public class BusinessRecordConfiguration : IEntityTypeConfiguration<BusinessRecord>
+{
+    public void Configure(EntityTypeBuilder<BusinessRecord> builder)
+    {
+        builder.ToTable("BusinessRecords", "registry");
+
+        builder.HasKey(b => b.Id);
+
+        // NOTE: Optimistic concurrency via xmin will be added once the correct
+        // Npgsql 10 extension method is confirmed. For M2 the Entity base carries
+        // a Version uint property that can be wired up in a subsequent migration.
+
+        builder.Property(b => b.BusinessNumber)
+            .HasMaxLength(50)
+            .IsRequired(false);
+
+        builder.HasIndex(b => b.BusinessNumber)
+            .IsUnique()
+            .HasFilter("\"BusinessNumber\" IS NOT NULL"); // partial unique index
+
+        builder.Property(b => b.LegalName)
+            .HasMaxLength(200)
+            .IsRequired();
+
+        builder.Property(b => b.BusinessType)
+            .HasConversion<string>()
+            .HasMaxLength(50)
+            .IsRequired();
+
+        builder.Property(b => b.Status)
+            .HasConversion<string>()
+            .HasMaxLength(50)
+            .IsRequired();
+
+        builder.Property(b => b.CreatedAtUtc).IsRequired();
+        builder.Property(b => b.UpdatedAtUtc).IsRequired();
+        builder.Property(b => b.CreatedByUserId).IsRequired(false);
+        builder.Property(b => b.UpdatedByUserId).IsRequired(false);
+
+        builder.HasIndex(b => b.Status);
+        builder.HasIndex(b => b.CreatedAtUtc);
+    }
+}

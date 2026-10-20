@@ -1,7 +1,16 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
     <ProjectReference Include="..\ServeDigital.Domain\ServeDigital.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!--
+      Microsoft.EntityFrameworkCore is referenced here only for the DbSet<T> and
+      IQueryable<T> types used in IApplicationDbContext.
+      The Application layer does NOT depend on a specific database provider.
+    -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.13" />
   </ItemGroup>
 
   <PropertyGroup>
