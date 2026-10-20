@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ServeDigital.Api/ServeDigital.Api.csproj" />
+    <Project Path="src/ServeDigital.Application/ServeDigital.Application.csproj" />
+    <Project Path="src/ServeDigital.Domain/ServeDigital.Domain.csproj" />
+    <Project Path="src/ServeDigital.Infrastructure/ServeDigital.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ServeDigital.IntegrationTests/ServeDigital.IntegrationTests.csproj" />
+    <Project Path="tests/ServeDigital.UnitTests/ServeDigital.UnitTests.csproj" />
+  </Folder>
+</Solution>
