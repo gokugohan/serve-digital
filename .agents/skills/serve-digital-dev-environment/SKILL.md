@@ -41,24 +41,18 @@ The restriction is only on the `view_file` path resolver.
 > path errors, try accessing the file through the short path version (with hyphen)
 > which also exists: `SERVE Digital - Business Registration and Verification Platform`.
 
-### 2. Native PostgreSQL on Port 5432
+### 2. Native PostgreSQL 14 on Port 5432 (Primary Database)
 
-A native PostgreSQL 14 installation runs as a Windows service on **port 5432**.
-The Docker container for this project **must** use port 5433 to avoid conflict.
+In Milestone M7, the project migrated from Docker PostgreSQL to native PostgreSQL 14
+running directly as a Windows service (`postgresql-x64-14`) on **port 5432** to eliminate
+Windows Docker socket proxy latency and connection pool exhaustion.
 
-This is set in `deployment/docker-compose.yml`:
-```yaml
-ports:
-  - "5433:5432"
-```
-
-And in `src/ServeDigital.Api/appsettings.json`:
-```json
-"DefaultConnection": "Host=localhost;Port=5433;Database=servedigital;..."
-```
-
-**Never change the Docker port back to 5432.** It will silently connect to the
-native PG 14 instead of the Docker PG 17 container.
+- **Port**: 5432
+- **Database**: `servedigital`
+- **Application User**: `servedigital` / `Dev_P@ssw0rd!`
+- **Superuser**: `postgres` / `Timor123`
+- **Connection String**: `Host=localhost;Port=5432;Database=servedigital;Username=servedigital;Password=Dev_P@ssw0rd!;Include Error Detail=true;Maximum Pool Size=50;Connection Idle Lifetime=15;Timeout=30`
+- Both `src/ServeDigital.Api/appsettings.json` and `src/ServeDigital.Api/appsettings.Development.json` target port 5432.
 
 ### 3. .NET 10 Uses `.slnx` Solution Format
 
@@ -825,5 +819,25 @@ SELECT "ActionType", "TargetEntityType", "Outcome", "TargetEntityId" FROM govern
   - `04 — Institutional Evaluation and Verification Guide.md`: Step-by-step evaluation scripts, test accounts/credentials, unvalidated legal assumptions, and institutional pilot recommendations
 - 155/155 tests passing (88 unit + 67 integration)
 - `scripts/build.ps1` passes end-to-end
+
+### M9 Acceptance Criteria (ALL PASSED — commit `2c858c2`)
+- Enterprise Frontend UI replaced M1 status landing page:
+  - Institutional Header with real-time Quick Role Switcher (`Applicant`, `RegistrationOfficer`, `Supervisor`, `Administrator`)
+  - Operational Telemetry Subheader: API (.NET 10 LTS) and DB (PostgreSQL 14) live status, Hangfire dashboard deep-link, OpenAPI schema link
+  - 7 Institutional Workspaces / Tabs:
+    1. **Executive Dashboard**: Real-time KPI summary (35 cases, 58 records), case lifecycle distribution bar chart, live `governance.AuditEvents` event stream
+    2. **Case Management**: Status-filterable case list, detailed dossier modal with 9-state statutory FSM transitions, completeness review, deficiency notices, decision recordings, and provisional certificate generation
+    3. **New Registration Wizard**: Legal name input with live debounced duplicate checking against `/business-records/check-duplicate`, Portuguese legal classification selector, statutory notice
+    4. **Commercial Register**: Searchable business records table, dossier modal displaying CAE economic activities, legal representatives, and field-level material audit history (`registry.BusinessRecordHistories`)
+    5. **Document Vault**: SHA256 integrity-verified file uploader, classification taxonomy, case association, download, and provisional certificate generation
+    6. **Reports & Exports**: Filtered case registry reports and automated CSV export (`/api/v1/reports/cases/export`)
+    7. **Security & Hardening**: Live rate-limiting and account lockout telemetry, security headers audit, automated backup and recovery guide
+- Cookie Authentication through Next.js reverse proxy:
+  - `/api/v1/*` proxied transparently to backend `http://localhost:5000`
+  - `credentials: "include"` sends and receives `serve.session` auth cookie seamlessly
+  - Pre-seeded credential integration for all 4 institutional roles
+- 155/155 tests passing (88 unit + 67 integration)
+- `scripts/build.ps1` passes end-to-end
+
 
 
