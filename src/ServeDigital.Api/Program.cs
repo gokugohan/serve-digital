@@ -1,5 +1,8 @@
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 using Serilog;
+using ServeDigital.Api.Middleware;
 using ServeDigital.Application.Authorization;
 using ServeDigital.Infrastructure;
 using ServeDigital.Infrastructure.Identity;
@@ -47,7 +50,10 @@ try
         .UseRecommendedSerializerSettings()
         .UsePostgreSqlStorage(c =>
             c.UseNpgsqlConnection(builder.Configuration.GetConnectionString("DefaultConnection"))));
-    builder.Services.AddHangfireServer();
+    builder.Services.AddHangfireServer(options =>
+    {
+        options.WorkerCount = 2;
+    });
 
     // SignInManager requires IHttpContextAccessor (ASP.NET Core concern, registered here)
     builder.Services.AddHttpContextAccessor();
@@ -129,6 +135,32 @@ try
     builder.Services.AddOpenApi();
 
     // ------------------------------------------------------------------
+    // ProblemDetails (RFC 7807 structured error responses)
+    // ------------------------------------------------------------------
+    builder.Services.AddProblemDetails();
+
+    // ------------------------------------------------------------------
+    // Rate Limiting (Doc 06 §9: protect against brute force and abuse)
+    // Partitioned by client IP, with higher threshold for dev/test suites.
+    // ------------------------------------------------------------------
+    builder.Services.AddRateLimiter(options =>
+    {
+        options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+        options.AddPolicy("auth-policy", httpContext =>
+            RateLimitPartition.GetFixedWindowLimiter(
+                partitionKey: httpContext.Connection.RemoteIpAddress?.ToString()
+                              ?? httpContext.Request.Headers["X-Forwarded-For"].FirstOrDefault()
+                              ?? "local-client",
+                factory: _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = builder.Environment.IsDevelopment() ? 1000 : 30,
+                    Window = TimeSpan.FromMinutes(1),
+                    QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                    QueueLimit = 0,
+                }));
+    });
+
+    // ------------------------------------------------------------------
     // CORS — development only (allow Next.js dev server)
     // ------------------------------------------------------------------
     builder.Services.AddCors(options =>
@@ -147,7 +179,15 @@ try
     // ------------------------------------------------------------------
     // Middleware pipeline
     // ------------------------------------------------------------------
+    app.UseExceptionHandler();
     app.UseSerilogRequestLogging();
+    app.UseSecurityHeaders();
+
+    if (!app.Environment.IsDevelopment())
+    {
+        app.UseHsts();
+        app.UseHttpsRedirection();
+    }
 
     if (app.Environment.IsDevelopment())
     {
@@ -155,6 +195,7 @@ try
         app.UseCors("Development");
     }
 
+    app.UseRateLimiter();
     app.UseAuthentication();
     app.UseAuthorization();
 

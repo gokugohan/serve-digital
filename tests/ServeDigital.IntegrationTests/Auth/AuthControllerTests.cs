@@ -5,7 +5,7 @@ namespace ServeDigital.IntegrationTests.Auth;
 
 /// <summary>
 /// Integration tests for the authentication endpoints.
-/// Tests run against the real database (port 5433) to verify full auth flow.
+/// Tests run against the real database (port 5432) to verify full auth flow.
 /// </summary>
 public class AuthControllerTests : IClassFixture<ServeDigitalFactory>
 {

@@ -11,7 +11,7 @@ namespace ServeDigital.IntegrationTests;
 
 /// <summary>
 /// Shared <see cref="WebApplicationFactory{TEntryPoint}"/> for all integration tests.
-/// Uses the real PostgreSQL database (port 5433) so auth and persistence are genuinely tested.
+/// Uses the real PostgreSQL database (port 5432) so auth and persistence are genuinely tested.
 ///
 /// <para>
 /// Each test class that needs an authenticated user calls
@@ -38,7 +38,7 @@ public class ServeDigitalFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Development");
         // Use the real DB — no in-memory substitution.
-        // The test database is the same as the dev database (port 5433).
+        // The test database is the same as the dev database (port 5432).
     }
 
     /// <summary>

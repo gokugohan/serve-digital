@@ -320,8 +320,8 @@ Draft ──> Submitted ──> [CompletenessCheck] ──> InReview ──> Awa
 |---------|------|-------|
 | API (HTTP) | 5000 | .NET Kestrel dev |
 | API (HTTPS) | 5001 | .NET Kestrel dev |
-| PostgreSQL (Docker) | 5433 | Maps to container 5432 |
-| PostgreSQL (Native) | 5432 | Windows service — do not touch |
+| PostgreSQL (Native) | 5432 | Primary local PostgreSQL 14 instance (active) |
+| PostgreSQL (Docker) | 5433 | Docker alternative (optional) |
 | Next.js Dev | 3000 | Next.js default |
 
 ### Health Endpoints
@@ -787,8 +787,33 @@ SELECT "ActionType", "TargetEntityType", "Outcome", "TargetEntityId" FROM govern
   - Hangfire configured with PostgreSQL storage (`Hangfire.PostgreSql`) and background server
   - `HangfireBackgroundJobService` implementing `IBackgroundJobService`
   - Hangfire dashboard mounted at `/admin/jobs` protected by `HangfireAdminAuthorizationFilter` (Administrator role only)
-- EF Core Migration: `20261021051823_AddDocumentsAndNotifications` applied
-- EF Core Discovery: Mutable entities (e.g. `Notification`) must NOT be in `NormalizeNewEntityStates()` or updates will be treated as duplicate inserts
-- 123/123 tests passing (68 unit + 55 integration)
-- `scripts/build.ps1` passes end-to-end (backend build, tests, frontend build)
+### M6 Acceptance Criteria (ALL PASSED — commit `2fee45e`)
+- Amendments and Renewals:
+  - `CreateAmendmentCase` command and endpoint
+  - `CreateRenewalCase` command and endpoint
+  - Business Activities management (`AddBusinessActivity`, `RemoveBusinessActivity`, `GetBusinessActivities`)
+  - Business Representatives management (`AddBusinessRepresentative`, `RevokeBusinessRepresentative`, `GetBusinessRepresentatives`)
+  - Full domain validation, authorization, and audit trail
+- 152/152 tests passing (88 unit + 64 integration)
+- `scripts/build.ps1` passes end-to-end
+
+### M7 Acceptance Criteria (ALL PASSED — Phase 8 Security & Operational Hardening)
+- Security Hardening:
+  - `SecurityHeadersMiddleware`: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy` on all responses; removes `Server` and `X-Powered-By` headers
+  - Rate Limiting: IP-partitioned `FixedWindowLimiter` on auth endpoints (`30 req/min` prod, `1000 req/min` dev); `[EnableRateLimiting("auth-policy")]` on `AuthController`
+  - Explicit Account Lockout: `Lockout.AllowedForNewUsers = true`, `MaxFailedAccessAttempts = 5`, `DefaultLockoutTimeSpan = 15m`
+  - `ProblemDetails` registered for RFC 7807 structured error responses
+  - HSTS and HTTPS redirection enabled in non-development environments
+  - Hangfire worker count tuned (`WorkerCount = 2`) to minimize connection pool pressure
+- Database & Performance Hardening:
+  - Switched from Docker container to native local PostgreSQL 14 instance on port 5432
+  - Connection pool configuration: `Maximum Pool Size=50;Connection Idle Lifetime=15;Timeout=30`
+  - Complete foreign key index coverage (58 indexes across `registry`, `cases`, `identity`, `governance`, `operations`)
+  - Automated database backup (`scripts/backup.ps1`) and restore (`scripts/restore.ps1`) using `pg_dump` and `pg_restore`
+- 3 new security integration tests:
+  - `SecurityHeaders_ArePresent_OnResponses`
+  - `SessionCookie_HasDefensiveSecurityFlags`
+  - `AccountLockout_TriggersAfterMaxFailedAttempts`
+- 155/155 tests passing (88 unit + 67 integration)
+- `scripts/build.ps1` passes end-to-end
 

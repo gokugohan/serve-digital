@@ -79,3 +79,5 @@ logs/
 *.tmp
 *.bak
 *.cache
+backups/
+*.dump
