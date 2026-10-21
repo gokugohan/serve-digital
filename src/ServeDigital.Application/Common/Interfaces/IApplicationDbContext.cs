@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using ServeDigital.Domain.CaseManagement;
+using ServeDigital.Domain.Documents;
 using ServeDigital.Domain.Governance;
+using ServeDigital.Domain.Notifications;
 using ServeDigital.Domain.Registry;
 
 namespace ServeDigital.Application.Common.Interfaces;
@@ -22,6 +24,9 @@ public interface IApplicationDbContext
     DbSet<CorrectionItem> CorrectionItems { get; }
     DbSet<ReviewRecord> ReviewRecords { get; }
     DbSet<DecisionRecord> DecisionRecords { get; }
+    DbSet<Document> Documents { get; }
+    DbSet<DocumentVersion> DocumentVersions { get; }
+    DbSet<Notification> Notifications { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

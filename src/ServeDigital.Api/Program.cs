@@ -3,8 +3,11 @@ using Serilog;
 using ServeDigital.Application.Authorization;
 using ServeDigital.Infrastructure;
 using ServeDigital.Infrastructure.Identity;
+using ServeDigital.Infrastructure.Jobs;
 using ServeDigital.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Hangfire;
+using Hangfire.PostgreSql;
 
 // ---------------------------------------------------------------------------
 // Bootstrap Serilog early so startup errors are captured
@@ -34,6 +37,17 @@ try
     // Infrastructure services (EF Core, Identity, Audit)
     // ------------------------------------------------------------------
     builder.Services.AddInfrastructure(builder.Configuration);
+
+    // ------------------------------------------------------------------
+    // Hangfire background jobs (PostgreSQL storage)
+    // ------------------------------------------------------------------
+    builder.Services.AddHangfire(config => config
+        .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+        .UseSimpleAssemblyNameTypeSerializer()
+        .UseRecommendedSerializerSettings()
+        .UsePostgreSqlStorage(c =>
+            c.UseNpgsqlConnection(builder.Configuration.GetConnectionString("DefaultConnection"))));
+    builder.Services.AddHangfireServer();
 
     // SignInManager requires IHttpContextAccessor (ASP.NET Core concern, registered here)
     builder.Services.AddHttpContextAccessor();
@@ -143,6 +157,14 @@ try
 
     app.UseAuthentication();
     app.UseAuthorization();
+
+    // ------------------------------------------------------------------
+    // Hangfire dashboard (Admin only)
+    // ------------------------------------------------------------------
+    app.UseHangfireDashboard("/admin/jobs", new DashboardOptions
+    {
+        Authorization = new[] { new HangfireAdminAuthorizationFilter() }
+    });
 
     // ------------------------------------------------------------------
     // Health check endpoints (unauthenticated — operational monitoring)

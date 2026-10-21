@@ -1,0 +1,3 @@
+namespace ServeDigital.Application.Notifications.Commands.MarkAllNotificationsRead;
+
+public sealed record MarkAllNotificationsReadCommand(Guid RecipientUserId);

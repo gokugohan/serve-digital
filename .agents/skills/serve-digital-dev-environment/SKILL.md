@@ -730,3 +730,32 @@ SELECT "ActionType", "TargetEntityType", "Outcome", "TargetEntityId" FROM govern
 - API endpoints in `BusinessRecordsController` for full lifecycle, detail with history, and duplicate checks
 - 92/92 tests passing (52 unit + 40 integration)
 - `scripts/build.ps1` passes end-to-end
+
+### M5 Acceptance Criteria (ALL PASSED)
+- Document Management:
+  - `Document` aggregate root and `DocumentVersion` immutable entity in Domain
+  - `documents.Documents` and `documents.DocumentVersions` tables with unique index on (DocumentId, VersionNumber)
+  - `LocalFileSystemDocumentStorageService` enforcing extension whitelist (.pdf, .png, .jpg, .jpeg, .docx, .txt, .csv), 10 MB size limit, SHA256 integrity checksums, and non-web-root file storage
+  - `ProvisionalDocumentGeneratorService` generating provisional case summaries with mandatory bilingual institutional disclaimer (Doc 07 §12)
+  - CQRS handlers: `UploadDocument`, `GetDocumentById`, `GetDocuments`, `DownloadDocument`, `GenerateProvisionalCertificate`
+  - `DocumentsController` (`POST /`, `GET /`, `GET /{id}`, `GET /{id}/download`, `POST /cases/{caseId}/generate-provisional`)
+- Reporting & Operational Dashboard:
+  - `GetDashboardSummary` (aggregated status metrics for cases, records, documents, and 10 recent audit entries)
+  - `GetCaseReport` (paginated case report with date/status/type filters)
+  - `ExportCaseReport` (CSV export with audit logging)
+  - `DashboardController` (`GET /api/v1/dashboard/summary`) and `ReportsController` (`GET /api/v1/reports/cases`, `GET /api/v1/reports/cases/export`) protected by `CanViewReports` policy
+- Notifications:
+  - `Notification` mutable entity in Domain (`MarkAsRead`)
+  - `operations.Notifications` table with indexes on (RecipientUserId, IsRead) and CreatedAtUtc
+  - `NotificationService` for in-app notification dispatch
+  - CQRS handlers: `GetNotifications`, `MarkNotificationRead`, `MarkAllNotificationsRead`
+  - `NotificationsController` (`GET /api/v1/notifications`, `POST /{id}/read`, `POST /read-all`)
+- Background Jobs:
+  - Hangfire configured with PostgreSQL storage (`Hangfire.PostgreSql`) and background server
+  - `HangfireBackgroundJobService` implementing `IBackgroundJobService`
+  - Hangfire dashboard mounted at `/admin/jobs` protected by `HangfireAdminAuthorizationFilter` (Administrator role only)
+- EF Core Migration: `20261021051823_AddDocumentsAndNotifications` applied
+- EF Core Discovery: Mutable entities (e.g. `Notification`) must NOT be in `NormalizeNewEntityStates()` or updates will be treated as duplicate inserts
+- 123/123 tests passing (68 unit + 55 integration)
+- `scripts/build.ps1` passes end-to-end (backend build, tests, frontend build)
+

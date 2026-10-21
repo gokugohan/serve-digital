@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using ServeDigital.Application.Common.Interfaces;
 using ServeDigital.Domain.CaseManagement;
+using ServeDigital.Domain.Documents;
 using ServeDigital.Domain.Governance;
+using ServeDigital.Domain.Notifications;
 using ServeDigital.Domain.Registry;
 using ServeDigital.Infrastructure.Identity;
 
@@ -37,6 +39,9 @@ public class ApplicationDbContext
     public DbSet<CorrectionItem> CorrectionItems => Set<CorrectionItem>();
     public DbSet<ReviewRecord> ReviewRecords => Set<ReviewRecord>();
     public DbSet<DecisionRecord> DecisionRecords => Set<DecisionRecord>();
+    public DbSet<Document> Documents => Set<Document>();
+    public DbSet<DocumentVersion> DocumentVersions => Set<DocumentVersion>();
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     // ── SaveChanges state normalization ───────────────────────────────────────
 
@@ -70,7 +75,8 @@ public class ApplicationDbContext
                  entry.Entity is CorrectionItem ||
                  entry.Entity is ReviewRecord ||
                  entry.Entity is DecisionRecord ||
-                 entry.Entity is BusinessRecordHistory))
+                 entry.Entity is BusinessRecordHistory ||
+                 entry.Entity is DocumentVersion))
             {
                 entry.State = EntityState.Added;
             }

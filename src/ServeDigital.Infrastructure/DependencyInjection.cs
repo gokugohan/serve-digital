@@ -1,9 +1,14 @@
+using Hangfire;
+using Hangfire.PostgreSql;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ServeDigital.Application.Common.Interfaces;
 using ServeDigital.Infrastructure.Audit;
+using ServeDigital.Infrastructure.Documents;
 using ServeDigital.Infrastructure.Identity;
+using ServeDigital.Infrastructure.Jobs;
+using ServeDigital.Infrastructure.Notifications;
 using ServeDigital.Infrastructure.Persistence;
 using ServeDigital.Infrastructure.Persistence.Interceptors;
 using ServeDigital.Infrastructure.Services;
@@ -95,6 +100,40 @@ public static class DependencyInjection
             ServeDigital.Application.Cases.Queries.GetCases.GetCasesHandler>();
         services.AddScoped<
             ServeDigital.Application.Cases.Queries.GetCaseById.GetCaseByIdHandler>();
+
+        // Document Storage, Generation, Notifications, Jobs
+        services.AddScoped<IDocumentStorageService, LocalFileSystemDocumentStorageService>();
+        services.AddScoped<IDocumentGeneratorService, ProvisionalDocumentGeneratorService>();
+        services.AddScoped<INotificationService, NotificationService>();
+        services.AddScoped<IBackgroundJobService, HangfireBackgroundJobService>();
+
+        // Documents
+        services.AddScoped<
+            ServeDigital.Application.Documents.Commands.UploadDocument.UploadDocumentHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Documents.Commands.GenerateProvisionalCertificate.GenerateProvisionalCertificateHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Documents.Queries.GetDocumentById.GetDocumentByIdHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Documents.Queries.GetDocuments.GetDocumentsHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Documents.Queries.DownloadDocument.DownloadDocumentHandler>();
+
+        // Reporting
+        services.AddScoped<
+            ServeDigital.Application.Reporting.Queries.GetDashboardSummary.GetDashboardSummaryHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Reporting.Queries.GetCaseReport.GetCaseReportHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Reporting.Queries.ExportCaseReport.ExportCaseReportHandler>();
+
+        // Notifications
+        services.AddScoped<
+            ServeDigital.Application.Notifications.Queries.GetNotifications.GetNotificationsHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Notifications.Commands.MarkNotificationRead.MarkNotificationReadHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Notifications.Commands.MarkAllNotificationsRead.MarkAllNotificationsReadHandler>();
 
         return services;
     }
