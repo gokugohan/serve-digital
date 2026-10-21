@@ -349,7 +349,7 @@ dotnet ef migrations add <Name> --project src/ServeDigital.Infrastructure --star
 # Build everything
 dotnet build ServeDigital.slnx
 
-# Run all tests (71 tests: 40 unit + 31 integration as of M3)
+# Run all tests (92 tests: 52 unit + 40 integration as of M4)
 dotnet test ServeDigital.slnx
 
 # Run only cases integration tests
@@ -412,6 +412,28 @@ SELECT "CaseReference", "Status", "LegalName" FROM cases."RegistrationCases" ORD
 - Authorization policies: `CanManageCases` (Officer/Admin/Supervisor), `CanAssignCases` (Admin/Supervisor), `CanRecordDecisions` (Officer/Admin)
 - `JsonStringEnumConverter` added globally (all enums serialize as strings)
 - 71/71 tests passing (40 unit + 31 integration)
+- `scripts/build.ps1` passes end-to-end
+
+### M4 Acceptance Criteria (ALL PASSED — commit `d430f34`)
+- `BusinessRecordHistory` immutable entity in Domain layer tracking field-level changes (LegalName, BusinessType, Status)
+- `BusinessRecord` aggregate updated with `History` navigation and explicit lifecycle methods:
+  - `Update(legalName, businessType, actorUserId, reason)`: validates, tracks changes in history
+  - `Activate(actorUserId)`: transitions Draft/Suspended -> Active with history entry
+  - `Suspend(actorUserId, reason)`: transitions Active -> Suspended with history entry
+  - `Revoke(actorUserId, reason)`: transitions Active/Suspended -> Revoked with history entry
+- EF Core mapping in `registry.BusinessRecordHistories` table with FK and indexes
+- `ApplicationDbContext.NormalizeNewEntityStates()` updated to include `BusinessRecordHistory`
+- Migration `20261021014234_AddBusinessRecordHistory` generated and applied
+- CQRS handlers: `UpdateBusinessRecord`, `ActivateBusinessRecord`, `SuspendBusinessRecord`, `RevokeBusinessRecord`, `GetBusinessRecordById`, `CheckDuplicateBusinessName`, extended `GetBusinessRecords` with search and BN filter
+- API endpoints in `BusinessRecordsController`:
+  - `GET /api/v1/business-records` (with searchTerm and businessNumber)
+  - `GET /api/v1/business-records/check-duplicate?legalName=...`
+  - `GET /api/v1/business-records/{id}` (includes full History)
+  - `PUT /api/v1/business-records/{id}`
+  - `POST /api/v1/business-records/{id}/activate`
+  - `POST /api/v1/business-records/{id}/suspend`
+  - `POST /api/v1/business-records/{id}/revoke`
+- 92/92 tests passing (52 unit + 40 integration)
 - `scripts/build.ps1` passes end-to-end
 
 
@@ -689,3 +711,22 @@ SELECT "ActionType", "TargetEntityType", "Outcome", "TargetEntityId" FROM govern
 - `POST /api/v1/business-records` (creates Draft record + persists `AuditEvent` atomically)
 - 34/34 tests passing (16 unit tests + 18 integration tests)
 - `scripts/build.ps1` passes end-to-end (backend build, tests, frontend build)
+
+### M3 Acceptance Criteria (ALL PASSED — commit `f9d965c`)
+- `RegistrationCase` aggregate root with 9-state lifecycle machine (Domain)
+- All case sub-entities in `cases` schema
+- Migration `20261020234405_AddCaseManagement` applied
+- `RegistrationCasesController` with 9 endpoints
+- 71/71 tests passing (40 unit + 31 integration)
+- `scripts/build.ps1` passes end-to-end
+
+### M4 Acceptance Criteria (ALL PASSED — commit `d430f34`)
+- `BusinessRecordHistory` immutable entity in Domain layer tracking field-level changes
+- `BusinessRecord` aggregate with `History` navigation and `Update`, `Activate`, `Suspend`, `Revoke`
+- EF Core mapping in `registry.BusinessRecordHistories` table with FK and indexes
+- `ApplicationDbContext.NormalizeNewEntityStates()` updated for `BusinessRecordHistory`
+- Migration `20261021014234_AddBusinessRecordHistory` applied
+- CQRS handlers: `UpdateBusinessRecord`, `ActivateBusinessRecord`, `SuspendBusinessRecord`, `RevokeBusinessRecord`, `GetBusinessRecordById`, `CheckDuplicateBusinessName`, extended `GetBusinessRecords` with search and BN filter
+- API endpoints in `BusinessRecordsController` for full lifecycle, detail with history, and duplicate checks
+- 92/92 tests passing (52 unit + 40 integration)
+- `scripts/build.ps1` passes end-to-end
