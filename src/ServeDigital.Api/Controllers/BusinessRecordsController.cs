@@ -1,7 +1,13 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ServeDigital.Application.Authorization;
+using ServeDigital.Application.BusinessRecords.Commands.ActivateBusinessRecord;
 using ServeDigital.Application.BusinessRecords.Commands.CreateBusinessRecord;
+using ServeDigital.Application.BusinessRecords.Commands.RevokeBusinessRecord;
+using ServeDigital.Application.BusinessRecords.Commands.SuspendBusinessRecord;
+using ServeDigital.Application.BusinessRecords.Commands.UpdateBusinessRecord;
+using ServeDigital.Application.BusinessRecords.Queries.CheckDuplicateBusinessName;
+using ServeDigital.Application.BusinessRecords.Queries.GetBusinessRecordById;
 using ServeDigital.Application.BusinessRecords.Queries.GetBusinessRecords;
 using ServeDigital.Domain.Registry;
 using System.ComponentModel.DataAnnotations;
@@ -15,27 +21,47 @@ namespace ServeDigital.Api.Controllers;
 public class BusinessRecordsController : ControllerBase
 {
     private readonly CreateBusinessRecordHandler _createHandler;
+    private readonly UpdateBusinessRecordHandler _updateHandler;
+    private readonly ActivateBusinessRecordHandler _activateHandler;
+    private readonly SuspendBusinessRecordHandler _suspendHandler;
+    private readonly RevokeBusinessRecordHandler _revokeHandler;
     private readonly GetBusinessRecordsHandler _getHandler;
+    private readonly GetBusinessRecordByIdHandler _getByIdHandler;
+    private readonly CheckDuplicateBusinessNameHandler _checkDuplicateHandler;
     private readonly ILogger<BusinessRecordsController> _logger;
 
     public BusinessRecordsController(
         CreateBusinessRecordHandler createHandler,
+        UpdateBusinessRecordHandler updateHandler,
+        ActivateBusinessRecordHandler activateHandler,
+        SuspendBusinessRecordHandler suspendHandler,
+        RevokeBusinessRecordHandler revokeHandler,
         GetBusinessRecordsHandler getHandler,
+        GetBusinessRecordByIdHandler getByIdHandler,
+        CheckDuplicateBusinessNameHandler checkDuplicateHandler,
         ILogger<BusinessRecordsController> logger)
     {
         _createHandler = createHandler;
+        _updateHandler = updateHandler;
+        _activateHandler = activateHandler;
+        _suspendHandler = suspendHandler;
+        _revokeHandler = revokeHandler;
         _getHandler = getHandler;
+        _getByIdHandler = getByIdHandler;
+        _checkDuplicateHandler = checkDuplicateHandler;
         _logger = logger;
     }
 
     // ── GET /api/v1/business-records ──────────────────────────────────────────
 
-    /// <summary>Returns a paginated list of business records. Requires authentication.</summary>
+    /// <summary>Returns a paginated list of business records with optional filters. Requires authentication.</summary>
     [HttpGet]
     [Authorize(Policy = Policies.CanViewBusinessRecords)]
     [ProducesResponseType(typeof(GetBusinessRecordsResult), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll(
         [FromQuery] string? status = null,
+        [FromQuery] string? searchTerm = null,
+        [FromQuery] string? businessNumber = null,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 25,
         CancellationToken cancellationToken = default)
@@ -48,8 +74,46 @@ public class BusinessRecordsController : ControllerBase
             statusFilter = parsed;
         }
 
-        var query = new GetBusinessRecordsQuery(statusFilter, page, pageSize);
+        var query = new GetBusinessRecordsQuery(statusFilter, page, pageSize, searchTerm, businessNumber);
         var result = await _getHandler.HandleAsync(query, cancellationToken);
+        return Ok(result);
+    }
+
+    // ── GET /api/v1/business-records/check-duplicate ──────────────────────────
+
+    /// <summary>Checks for duplicate business records by legal name.</summary>
+    [HttpGet("check-duplicate")]
+    [Authorize(Policy = Policies.CanViewBusinessRecords)]
+    [ProducesResponseType(typeof(IReadOnlyList<DuplicateBusinessRecordDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> CheckDuplicate(
+        [FromQuery] string? legalName = null,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _checkDuplicateHandler.HandleAsync(
+            new CheckDuplicateBusinessNameQuery(legalName ?? string.Empty),
+            cancellationToken);
+
+        return Ok(result);
+    }
+
+    // ── GET /api/v1/business-records/{id} ─────────────────────────────────────
+
+    /// <summary>Retrieves business record details by ID including history.</summary>
+    [HttpGet("{id:guid}")]
+    [Authorize(Policy = Policies.CanViewBusinessRecords)]
+    [ProducesResponseType(typeof(BusinessRecordDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetById(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await _getByIdHandler.HandleAsync(
+            new GetBusinessRecordByIdQuery(id),
+            cancellationToken);
+
+        if (result is null)
+            return NotFound(new { error = $"Business record '{id}' was not found." });
+
         return Ok(result);
     }
 
@@ -75,9 +139,8 @@ public class BusinessRecordsController : ControllerBase
         if (!Enum.TryParse<BusinessType>(request.BusinessType, ignoreCase: true, out var businessType))
             return BadRequest(new { error = $"Invalid business type '{request.BusinessType}'." });
 
-        var userIdStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
-        if (!Guid.TryParse(userIdStr, out var userId))
-            return Unauthorized();
+        var userId = GetCurrentUserId();
+        if (userId == Guid.Empty) return Unauthorized();
 
         Guid newId;
         try
@@ -92,9 +155,164 @@ public class BusinessRecordsController : ControllerBase
         }
 
         return CreatedAtAction(
-            nameof(GetAll),
+            nameof(GetById),
             new { id = newId },
             new CreateBusinessRecordResponse(newId));
+    }
+
+    // ── PUT /api/v1/business-records/{id} ─────────────────────────────────────
+
+    /// <summary>Updates legal name and/or business type of a business record.</summary>
+    [HttpPut("{id:guid}")]
+    [Authorize(Policy = Policies.CanManageBusinessRecords)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Update(
+        Guid id,
+        [FromBody] UpdateBusinessRecordRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        if (!Enum.TryParse<BusinessType>(request.BusinessType, ignoreCase: true, out var businessType))
+            return BadRequest(new { error = $"Invalid business type '{request.BusinessType}'." });
+
+        var userId = GetCurrentUserId();
+        if (userId == Guid.Empty) return Unauthorized();
+
+        try
+        {
+            var command = new UpdateBusinessRecordCommand(id, request.LegalName, businessType, userId, request.Reason);
+            await _updateHandler.HandleAsync(command, cancellationToken);
+            return Ok(new { message = "Business record updated successfully." });
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new { error = $"Business record '{id}' was not found." });
+        }
+        catch (ArgumentException ex)
+        {
+            _logger.LogWarning("Update business record validation failure: {Message}", ex.Message);
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    // ── POST /api/v1/business-records/{id}/activate ───────────────────────────
+
+    /// <summary>Activates a business record.</summary>
+    [HttpPost("{id:guid}/activate")]
+    [Authorize(Policy = Policies.CanManageBusinessRecords)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Activate(
+        Guid id,
+        CancellationToken cancellationToken = default)
+    {
+        var userId = GetCurrentUserId();
+        if (userId == Guid.Empty) return Unauthorized();
+
+        try
+        {
+            await _activateHandler.HandleAsync(new ActivateBusinessRecordCommand(id, userId), cancellationToken);
+            return Ok(new { message = "Business record activated successfully." });
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new { error = $"Business record '{id}' was not found." });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    // ── POST /api/v1/business-records/{id}/suspend ────────────────────────────
+
+    /// <summary>Suspends an active business record.</summary>
+    [HttpPost("{id:guid}/suspend")]
+    [Authorize(Policy = Policies.CanManageBusinessRecords)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Suspend(
+        Guid id,
+        [FromBody] SuspendBusinessRecordRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var userId = GetCurrentUserId();
+        if (userId == Guid.Empty) return Unauthorized();
+
+        try
+        {
+            await _suspendHandler.HandleAsync(new SuspendBusinessRecordCommand(id, userId, request.Reason), cancellationToken);
+            return Ok(new { message = "Business record suspended successfully." });
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new { error = $"Business record '{id}' was not found." });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    // ── POST /api/v1/business-records/{id}/revoke ─────────────────────────────
+
+    /// <summary>Revokes an active or suspended business record.</summary>
+    [HttpPost("{id:guid}/revoke")]
+    [Authorize(Policy = Policies.CanManageBusinessRecords)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Revoke(
+        Guid id,
+        [FromBody] RevokeBusinessRecordRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var userId = GetCurrentUserId();
+        if (userId == Guid.Empty) return Unauthorized();
+
+        try
+        {
+            await _revokeHandler.HandleAsync(new RevokeBusinessRecordCommand(id, userId, request.Reason), cancellationToken);
+            return Ok(new { message = "Business record revoked successfully." });
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new { error = $"Business record '{id}' was not found." });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    private Guid GetCurrentUserId()
+    {
+        var idStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        return Guid.TryParse(idStr, out var id) ? id : Guid.Empty;
     }
 }
 
@@ -105,3 +323,14 @@ public sealed record CreateBusinessRecordRequest(
     [Required] string BusinessType);
 
 public sealed record CreateBusinessRecordResponse(Guid Id);
+
+public sealed record UpdateBusinessRecordRequest(
+    [Required][MaxLength(200)] string LegalName,
+    [Required] string BusinessType,
+    [MaxLength(1000)] string? Reason);
+
+public sealed record SuspendBusinessRecordRequest(
+    [Required][MaxLength(1000)] string Reason);
+
+public sealed record RevokeBusinessRecordRequest(
+    [Required][MaxLength(1000)] string Reason);

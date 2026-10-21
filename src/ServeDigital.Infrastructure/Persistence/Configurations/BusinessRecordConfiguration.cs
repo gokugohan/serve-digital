@@ -45,5 +45,10 @@ public class BusinessRecordConfiguration : IEntityTypeConfiguration<BusinessReco
 
         builder.HasIndex(b => b.Status);
         builder.HasIndex(b => b.CreatedAtUtc);
+
+        builder.HasMany(b => b.History)
+            .WithOne()
+            .HasForeignKey(h => h.BusinessRecordId)
+            .OnDelete(DeleteBehavior.Cascade);
     }
 }

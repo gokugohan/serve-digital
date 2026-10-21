@@ -62,7 +62,19 @@ public static class DependencyInjection
         services.AddScoped<
             ServeDigital.Application.BusinessRecords.Commands.CreateBusinessRecord.CreateBusinessRecordHandler>();
         services.AddScoped<
+            ServeDigital.Application.BusinessRecords.Commands.UpdateBusinessRecord.UpdateBusinessRecordHandler>();
+        services.AddScoped<
+            ServeDigital.Application.BusinessRecords.Commands.ActivateBusinessRecord.ActivateBusinessRecordHandler>();
+        services.AddScoped<
+            ServeDigital.Application.BusinessRecords.Commands.SuspendBusinessRecord.SuspendBusinessRecordHandler>();
+        services.AddScoped<
+            ServeDigital.Application.BusinessRecords.Commands.RevokeBusinessRecord.RevokeBusinessRecordHandler>();
+        services.AddScoped<
             ServeDigital.Application.BusinessRecords.Queries.GetBusinessRecords.GetBusinessRecordsHandler>();
+        services.AddScoped<
+            ServeDigital.Application.BusinessRecords.Queries.GetBusinessRecordById.GetBusinessRecordByIdHandler>();
+        services.AddScoped<
+            ServeDigital.Application.BusinessRecords.Queries.CheckDuplicateBusinessName.CheckDuplicateBusinessNameHandler>();
 
         // Case Management
         services.AddScoped<

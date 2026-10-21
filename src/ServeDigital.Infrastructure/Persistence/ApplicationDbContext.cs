@@ -27,6 +27,7 @@ public class ApplicationDbContext
     // ── Domain DbSets ─────────────────────────────────────────────────────────
 
     public DbSet<BusinessRecord> BusinessRecords => Set<BusinessRecord>();
+    public DbSet<BusinessRecordHistory> BusinessRecordHistories => Set<BusinessRecordHistory>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<RegistrationCase> RegistrationCases => Set<RegistrationCase>();
     public DbSet<CaseStatusHistory> CaseStatusHistories => Set<CaseStatusHistory>();
@@ -68,7 +69,8 @@ public class ApplicationDbContext
                  entry.Entity is CorrectionRequest ||
                  entry.Entity is CorrectionItem ||
                  entry.Entity is ReviewRecord ||
-                 entry.Entity is DecisionRecord))
+                 entry.Entity is DecisionRecord ||
+                 entry.Entity is BusinessRecordHistory))
             {
                 entry.State = EntityState.Added;
             }

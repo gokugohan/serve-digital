@@ -122,6 +122,158 @@ public class BusinessRecordTests
         Assert.Equal(2, (int)BusinessStatus.Active);
         Assert.Equal(3, (int)BusinessStatus.Suspended);
         Assert.Equal(4, (int)BusinessStatus.Cancelled);
+        Assert.Equal(5, (int)BusinessStatus.Revoked);
+        Assert.Equal(6, (int)BusinessStatus.Archived);
+    }
+
+    // ── Update and History ───────────────────────────────────────────────────
+
+    [Fact]
+    public void Update_ChangesFieldsAndAppendsHistory()
+    {
+        var record = BusinessRecord.Create("Initial Name", BusinessType.SoleTrader, TestUserId);
+        var officerId = Guid.NewGuid();
+
+        record.Update("Updated Name Ltd", BusinessType.LimitedLiabilityCompany, officerId, "Conversion to LLC");
+
+        Assert.Equal("Updated Name Ltd", record.LegalName);
+        Assert.Equal(BusinessType.LimitedLiabilityCompany, record.BusinessType);
+        Assert.Equal(officerId, record.UpdatedByUserId);
+        Assert.Equal(2, record.History.Count);
+
+        var nameHistory = record.History.FirstOrDefault(h => h.FieldName == "LegalName");
+        Assert.NotNull(nameHistory);
+        Assert.Equal("Initial Name", nameHistory.OldValue);
+        Assert.Equal("Updated Name Ltd", nameHistory.NewValue);
+        Assert.Equal(officerId, nameHistory.ChangedByUserId);
+        Assert.Equal("Conversion to LLC", nameHistory.ChangeReason);
+
+        var typeHistory = record.History.FirstOrDefault(h => h.FieldName == "BusinessType");
+        Assert.NotNull(typeHistory);
+        Assert.Equal(BusinessType.SoleTrader.ToString(), typeHistory.OldValue);
+        Assert.Equal(BusinessType.LimitedLiabilityCompany.ToString(), typeHistory.NewValue);
+        Assert.Equal(officerId, typeHistory.ChangedByUserId);
+    }
+
+    [Fact]
+    public void Update_WithSameValues_DoesNotAppendHistory()
+    {
+        var record = BusinessRecord.Create("Same Name", BusinessType.SoleTrader, TestUserId);
+        var officerId = Guid.NewGuid();
+
+        record.Update("Same Name", BusinessType.SoleTrader, officerId, "No-op update");
+
+        Assert.Equal("Same Name", record.LegalName);
+        Assert.Equal(BusinessType.SoleTrader, record.BusinessType);
+        Assert.Empty(record.History);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData(null)]
+    public void Update_WithEmptyLegalName_ThrowsArgumentException(string? emptyName)
+    {
+        var record = BusinessRecord.Create("Valid Name", BusinessType.SoleTrader, TestUserId);
+
+        Assert.Throws<ArgumentException>(() =>
+            record.Update(emptyName!, BusinessType.SoleTrader, TestUserId));
+    }
+
+    // ── Lifecycle Transitions ────────────────────────────────────────────────
+
+    [Fact]
+    public void Activate_FromDraft_TransitionsToActive()
+    {
+        var record = BusinessRecord.Create("Draft Co", BusinessType.SoleTrader, TestUserId);
+        var officerId = Guid.NewGuid();
+
+        record.Activate(officerId);
+
+        Assert.Equal(BusinessStatus.Active, record.Status);
+        Assert.Equal(officerId, record.UpdatedByUserId);
+        Assert.Single(record.History);
+
+        var statusHistory = record.History.First();
+        Assert.Equal("Status", statusHistory.FieldName);
+        Assert.Equal(BusinessStatus.Draft.ToString(), statusHistory.OldValue);
+        Assert.Equal(BusinessStatus.Active.ToString(), statusHistory.NewValue);
+        Assert.Equal(officerId, statusHistory.ChangedByUserId);
+    }
+
+    [Fact]
+    public void Activate_FromActive_ThrowsInvalidOperationException()
+    {
+        var record = BusinessRecord.Create("Draft Co", BusinessType.SoleTrader, TestUserId);
+        record.Activate(TestUserId);
+
+        Assert.Throws<InvalidOperationException>(() => record.Activate(TestUserId));
+    }
+
+    [Fact]
+    public void Suspend_FromActive_TransitionsToSuspended()
+    {
+        var record = BusinessRecord.Create("Active Co", BusinessType.Partnership, TestUserId);
+        record.Activate(TestUserId);
+        var officerId = Guid.NewGuid();
+
+        record.Suspend(officerId, "Regulatory compliance failure");
+
+        Assert.Equal(BusinessStatus.Suspended, record.Status);
+        Assert.Equal(officerId, record.UpdatedByUserId);
+        Assert.Equal(2, record.History.Count);
+
+        var suspendHistory = record.History.Last();
+        Assert.Equal("Status", suspendHistory.FieldName);
+        Assert.Equal(BusinessStatus.Active.ToString(), suspendHistory.OldValue);
+        Assert.Equal(BusinessStatus.Suspended.ToString(), suspendHistory.NewValue);
+        Assert.Equal("Regulatory compliance failure", suspendHistory.ChangeReason);
+    }
+
+    [Fact]
+    public void Suspend_WithEmptyReason_ThrowsArgumentException()
+    {
+        var record = BusinessRecord.Create("Active Co", BusinessType.Partnership, TestUserId);
+        record.Activate(TestUserId);
+
+        Assert.Throws<ArgumentException>(() => record.Suspend(TestUserId, "  "));
+    }
+
+    [Fact]
+    public void Revoke_FromActive_TransitionsToRevoked()
+    {
+        var record = BusinessRecord.Create("Active Co", BusinessType.SoleTrader, TestUserId);
+        record.Activate(TestUserId);
+        var officerId = Guid.NewGuid();
+
+        record.Revoke(officerId, "Court ordered liquidation");
+
+        Assert.Equal(BusinessStatus.Revoked, record.Status);
+        Assert.Equal(officerId, record.UpdatedByUserId);
+        Assert.Equal(2, record.History.Count);
+
+        var revokeHistory = record.History.Last();
+        Assert.Equal("Status", revokeHistory.FieldName);
+        Assert.Equal(BusinessStatus.Active.ToString(), revokeHistory.OldValue);
+        Assert.Equal(BusinessStatus.Revoked.ToString(), revokeHistory.NewValue);
+        Assert.Equal("Court ordered liquidation", revokeHistory.ChangeReason);
+    }
+
+    [Fact]
+    public void Revoke_FromDraft_ThrowsInvalidOperationException()
+    {
+        var record = BusinessRecord.Create("Draft Co", BusinessType.SoleTrader, TestUserId);
+
+        Assert.Throws<InvalidOperationException>(() => record.Revoke(TestUserId, "Cannot revoke draft"));
+    }
+
+    [Fact]
+    public void Revoke_WithEmptyReason_ThrowsArgumentException()
+    {
+        var record = BusinessRecord.Create("Active Co", BusinessType.SoleTrader, TestUserId);
+        record.Activate(TestUserId);
+
+        Assert.Throws<ArgumentException>(() => record.Revoke(TestUserId, ""));
     }
 
     // ── AuditEvent ────────────────────────────────────────────────────────────

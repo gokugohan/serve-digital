@@ -20,4 +20,10 @@ public enum BusinessStatus
 
     /// <summary>Registration cancelled; the business is no longer registered.</summary>
     Cancelled = 4,
+
+    /// <summary>Registration revoked by authorities.</summary>
+    Revoked = 5,
+
+    /// <summary>Archived record.</summary>
+    Archived = 6,
 }

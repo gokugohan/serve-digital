@@ -12,6 +12,7 @@ namespace ServeDigital.Application.Common.Interfaces;
 public interface IApplicationDbContext
 {
     DbSet<BusinessRecord> BusinessRecords { get; }
+    DbSet<BusinessRecordHistory> BusinessRecordHistories { get; }
     DbSet<AuditEvent> AuditEvents { get; }
     DbSet<RegistrationCase> RegistrationCases { get; }
     DbSet<CaseStatusHistory> CaseStatusHistories { get; }

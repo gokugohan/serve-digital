@@ -29,6 +29,18 @@ public sealed class GetBusinessRecordsHandler
         if (query.Status.HasValue)
             dbQuery = dbQuery.Where(b => b.Status == query.Status.Value);
 
+        if (!string.IsNullOrWhiteSpace(query.SearchTerm))
+        {
+            var term = query.SearchTerm.Trim().ToLower();
+            dbQuery = dbQuery.Where(b => b.LegalName.ToLower().Contains(term));
+        }
+
+        if (!string.IsNullOrWhiteSpace(query.BusinessNumber))
+        {
+            var bn = query.BusinessNumber.Trim();
+            dbQuery = dbQuery.Where(b => b.BusinessNumber == bn);
+        }
+
         var totalCount = await dbQuery.CountAsync(cancellationToken);
 
         var items = await dbQuery

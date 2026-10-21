@@ -1,0 +1,25 @@
+namespace ServeDigital.Application.BusinessRecords.Queries.GetBusinessRecordById;
+
+public sealed record GetBusinessRecordByIdQuery(Guid Id);
+
+public sealed record BusinessRecordHistoryDto(
+    Guid Id,
+    Guid BusinessRecordId,
+    string FieldName,
+    string? OldValue,
+    string? NewValue,
+    Guid ChangedByUserId,
+    DateTime ChangedAtUtc,
+    string? ChangeReason);
+
+public sealed record BusinessRecordDetailDto(
+    Guid Id,
+    string? BusinessNumber,
+    string LegalName,
+    string BusinessType,
+    string Status,
+    DateTime CreatedAtUtc,
+    DateTime UpdatedAtUtc,
+    Guid? CreatedByUserId,
+    Guid? UpdatedByUserId,
+    IReadOnlyList<BusinessRecordHistoryDto> History);

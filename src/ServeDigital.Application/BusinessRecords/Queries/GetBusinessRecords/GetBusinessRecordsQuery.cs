@@ -9,7 +9,9 @@ namespace ServeDigital.Application.BusinessRecords.Queries.GetBusinessRecords;
 public sealed record GetBusinessRecordsQuery(
     BusinessStatus? Status = null,
     int Page = 1,
-    int PageSize = 25);
+    int PageSize = 25,
+    string? SearchTerm = null,
+    string? BusinessNumber = null);
 
 /// <summary>A single row in the paginated business record listing.</summary>
 public sealed record BusinessRecordSummary(

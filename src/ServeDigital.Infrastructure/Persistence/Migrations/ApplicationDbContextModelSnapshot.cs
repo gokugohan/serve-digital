@@ -520,6 +520,47 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                     b.ToTable("BusinessRecords", "registry");
                 });
 
+            modelBuilder.Entity("ServeDigital.Domain.Registry.BusinessRecordHistory", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BusinessRecordId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ChangeReason")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime>("ChangedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ChangedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FieldName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("NewValue")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("OldValue")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BusinessRecordId");
+
+                    b.HasIndex("ChangedAtUtc");
+
+                    b.ToTable("BusinessRecordHistories", "registry");
+                });
+
             modelBuilder.Entity("ServeDigital.Infrastructure.Identity.ApplicationRole", b =>
                 {
                     b.Property<Guid>("Id")
@@ -774,6 +815,15 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ServeDigital.Domain.Registry.BusinessRecordHistory", b =>
+                {
+                    b.HasOne("ServeDigital.Domain.Registry.BusinessRecord", null)
+                        .WithMany("History")
+                        .HasForeignKey("BusinessRecordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ServeDigital.Domain.CaseManagement.CorrectionRequest", b =>
                 {
                     b.Navigation("Items");
@@ -792,6 +842,11 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                     b.Navigation("Reviews");
 
                     b.Navigation("StatusHistory");
+                });
+
+            modelBuilder.Entity("ServeDigital.Domain.Registry.BusinessRecord", b =>
+                {
+                    b.Navigation("History");
                 });
 #pragma warning restore 612, 618
         }
