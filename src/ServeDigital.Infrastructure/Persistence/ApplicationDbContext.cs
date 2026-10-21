@@ -30,6 +30,8 @@ public class ApplicationDbContext
 
     public DbSet<BusinessRecord> BusinessRecords => Set<BusinessRecord>();
     public DbSet<BusinessRecordHistory> BusinessRecordHistories => Set<BusinessRecordHistory>();
+    public DbSet<BusinessActivity> BusinessActivities => Set<BusinessActivity>();
+    public DbSet<BusinessRepresentative> BusinessRepresentatives => Set<BusinessRepresentative>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<RegistrationCase> RegistrationCases => Set<RegistrationCase>();
     public DbSet<CaseStatusHistory> CaseStatusHistories => Set<CaseStatusHistory>();

@@ -25,6 +25,7 @@ public sealed class RegistrationCase : AuditableEntity
     public string LegalName { get; private set; } = string.Empty;
     public BusinessType BusinessType { get; private set; }
     public DateTime? SubmittedAtUtc { get; private set; }
+    public string? ChangeReason { get; private set; }
 
     public IReadOnlyCollection<CaseStatusHistory> StatusHistory => _statusHistory.AsReadOnly();
     public IReadOnlyCollection<CaseAssignment> Assignments => _assignments.AsReadOnly();
@@ -78,6 +79,113 @@ public sealed class RegistrationCase : AuditableEntity
             toStatus: CaseStatus.Draft,
             changedByUserId: applicantId,
             reason: "Draft case initiated"));
+
+        return registrationCase;
+    }
+
+    /// <summary>
+    /// Factory method to create an amendment case for an existing registered business (Doc 05 FR-025).
+    /// </summary>
+    public static RegistrationCase CreateAmendment(
+        Guid businessRecordId,
+        string proposedLegalName,
+        BusinessType proposedBusinessType,
+        Guid applicantId,
+        string caseReference,
+        string changeReason)
+    {
+        if (businessRecordId == Guid.Empty)
+            throw new ArgumentException("Business record ID must not be empty.", nameof(businessRecordId));
+
+        if (string.IsNullOrWhiteSpace(proposedLegalName))
+            throw new ArgumentException("Proposed legal name must not be empty.", nameof(proposedLegalName));
+
+        var trimmedName = proposedLegalName.Trim();
+        if (trimmedName.Length > 200)
+            throw new ArgumentException("Proposed legal name must not exceed 200 characters.", nameof(proposedLegalName));
+
+        if (string.IsNullOrWhiteSpace(caseReference))
+            throw new ArgumentException("Case reference must not be empty.", nameof(caseReference));
+
+        if (applicantId == Guid.Empty)
+            throw new ArgumentException("Applicant ID must not be empty.", nameof(applicantId));
+
+        if (string.IsNullOrWhiteSpace(changeReason))
+            throw new ArgumentException("Change reason must not be empty.", nameof(changeReason));
+
+        var registrationCase = new RegistrationCase
+        {
+            Id = Guid.NewGuid(),
+            CaseReference = caseReference.Trim().ToUpperInvariant(),
+            CaseType = CaseType.Amendment,
+            Status = CaseStatus.Draft,
+            ApplicantId = applicantId,
+            BusinessRecordId = businessRecordId,
+            LegalName = trimmedName,
+            BusinessType = proposedBusinessType,
+            ChangeReason = changeReason.Trim(),
+            CreatedAtUtc = DateTime.UtcNow,
+            CreatedByUserId = applicantId,
+            UpdatedAtUtc = DateTime.UtcNow,
+            UpdatedByUserId = applicantId
+        };
+
+        registrationCase._statusHistory.Add(new CaseStatusHistory(
+            registrationCase.Id,
+            fromStatus: CaseStatus.Draft,
+            toStatus: CaseStatus.Draft,
+            changedByUserId: applicantId,
+            reason: $"Amendment draft initiated: {changeReason.Trim()}"));
+
+        return registrationCase;
+    }
+
+    /// <summary>
+    /// Factory method to create a renewal case for an existing registered business (Doc 05 FR-026).
+    /// </summary>
+    public static RegistrationCase CreateRenewal(
+        Guid businessRecordId,
+        string legalName,
+        BusinessType businessType,
+        Guid applicantId,
+        string caseReference,
+        string? notes = null)
+    {
+        if (businessRecordId == Guid.Empty)
+            throw new ArgumentException("Business record ID must not be empty.", nameof(businessRecordId));
+
+        if (string.IsNullOrWhiteSpace(legalName))
+            throw new ArgumentException("Legal name must not be empty.", nameof(legalName));
+
+        if (string.IsNullOrWhiteSpace(caseReference))
+            throw new ArgumentException("Case reference must not be empty.", nameof(caseReference));
+
+        if (applicantId == Guid.Empty)
+            throw new ArgumentException("Applicant ID must not be empty.", nameof(applicantId));
+
+        var registrationCase = new RegistrationCase
+        {
+            Id = Guid.NewGuid(),
+            CaseReference = caseReference.Trim().ToUpperInvariant(),
+            CaseType = CaseType.Renewal,
+            Status = CaseStatus.Draft,
+            ApplicantId = applicantId,
+            BusinessRecordId = businessRecordId,
+            LegalName = legalName.Trim(),
+            BusinessType = businessType,
+            ChangeReason = notes?.Trim(),
+            CreatedAtUtc = DateTime.UtcNow,
+            CreatedByUserId = applicantId,
+            UpdatedAtUtc = DateTime.UtcNow,
+            UpdatedByUserId = applicantId
+        };
+
+        registrationCase._statusHistory.Add(new CaseStatusHistory(
+            registrationCase.Id,
+            fromStatus: CaseStatus.Draft,
+            toStatus: CaseStatus.Draft,
+            changedByUserId: applicantId,
+            reason: "Renewal draft initiated"));
 
         return registrationCase;
     }

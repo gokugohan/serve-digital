@@ -75,6 +75,18 @@ public static class DependencyInjection
         services.AddScoped<
             ServeDigital.Application.BusinessRecords.Commands.RevokeBusinessRecord.RevokeBusinessRecordHandler>();
         services.AddScoped<
+            ServeDigital.Application.BusinessRecords.Commands.AddBusinessActivity.AddBusinessActivityHandler>();
+        services.AddScoped<
+            ServeDigital.Application.BusinessRecords.Commands.RemoveBusinessActivity.RemoveBusinessActivityHandler>();
+        services.AddScoped<
+            ServeDigital.Application.BusinessRecords.Queries.GetBusinessActivities.GetBusinessActivitiesHandler>();
+        services.AddScoped<
+            ServeDigital.Application.BusinessRecords.Commands.AddBusinessRepresentative.AddBusinessRepresentativeHandler>();
+        services.AddScoped<
+            ServeDigital.Application.BusinessRecords.Commands.RevokeBusinessRepresentative.RevokeBusinessRepresentativeHandler>();
+        services.AddScoped<
+            ServeDigital.Application.BusinessRecords.Queries.GetBusinessRepresentatives.GetBusinessRepresentativesHandler>();
+        services.AddScoped<
             ServeDigital.Application.BusinessRecords.Queries.GetBusinessRecords.GetBusinessRecordsHandler>();
         services.AddScoped<
             ServeDigital.Application.BusinessRecords.Queries.GetBusinessRecordById.GetBusinessRecordByIdHandler>();
@@ -84,6 +96,10 @@ public static class DependencyInjection
         // Case Management
         services.AddScoped<
             ServeDigital.Application.Cases.Commands.CreateCase.CreateCaseHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Cases.Commands.CreateAmendmentCase.CreateAmendmentCaseHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Cases.Commands.CreateRenewalCase.CreateRenewalCaseHandler>();
         services.AddScoped<
             ServeDigital.Application.Cases.Commands.SubmitCase.SubmitCaseHandler>();
         services.AddScoped<

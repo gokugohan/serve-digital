@@ -308,4 +308,106 @@ public class BusinessRecordTests
                 outcome: "Success",
                 actorUserId: null));
     }
+
+    // ── Extended Services (M6: Activities, Representatives, Renewals) ───────
+
+    [Fact]
+    public void AddActivity_AppendsToActivitiesAndHistory()
+    {
+        var record = BusinessRecord.Create("Test Lda", BusinessType.LimitedLiabilityCompany, TestUserId);
+        record.Activate(TestUserId);
+
+        var activity = record.AddActivity("62010", "Computer programming activities", isPrimary: true, DateTime.UtcNow, TestUserId);
+
+        Assert.Single(record.Activities);
+        Assert.Equal("62010", activity.ActivityCode);
+        Assert.True(activity.IsPrimary);
+        Assert.Contains(record.History, h => h.FieldName == "ActivityAdded");
+    }
+
+    [Fact]
+    public void AddActivity_WhenPrimary_DemotesPreviousPrimaryActivity()
+    {
+        var record = BusinessRecord.Create("Test Lda", BusinessType.LimitedLiabilityCompany, TestUserId);
+        record.Activate(TestUserId);
+
+        var first = record.AddActivity("62010", "Programming", isPrimary: true, DateTime.UtcNow, TestUserId);
+        var second = record.AddActivity("62020", "Consultancy", isPrimary: true, DateTime.UtcNow, TestUserId);
+
+        Assert.Equal(2, record.Activities.Count);
+        Assert.False(first.IsPrimary);
+        Assert.True(second.IsPrimary);
+    }
+
+    [Fact]
+    public void RemoveActivity_EndsActivityAndAppendsHistory()
+    {
+        var record = BusinessRecord.Create("Test Lda", BusinessType.LimitedLiabilityCompany, TestUserId);
+        record.Activate(TestUserId);
+
+        var start = DateTime.UtcNow.AddMonths(-6);
+        var act = record.AddActivity("62010", "Programming", isPrimary: true, start, TestUserId);
+
+        var end = DateTime.UtcNow;
+        record.RemoveActivity(act.Id, end, TestUserId);
+
+        Assert.Equal(end, act.EndDate);
+        Assert.Contains(record.History, h => h.FieldName == "ActivityRemoved");
+    }
+
+    [Fact]
+    public void AddRepresentative_AppendsToRepresentativesAndHistory()
+    {
+        var record = BusinessRecord.Create("Test Lda", BusinessType.LimitedLiabilityCompany, TestUserId);
+        record.Activate(TestUserId);
+
+        var rep = record.AddRepresentative("Ana Belo", "TL-00123", "Director", DateTime.UtcNow, "Elected", TestUserId);
+
+        Assert.Single(record.Representatives);
+        Assert.Equal("Ana Belo", rep.FullName);
+        Assert.True(rep.IsActive);
+        Assert.Contains(record.History, h => h.FieldName == "RepresentativeAdded");
+    }
+
+    [Fact]
+    public void RevokeRepresentative_DeactivatesAndAppendsHistory()
+    {
+        var record = BusinessRecord.Create("Test Lda", BusinessType.LimitedLiabilityCompany, TestUserId);
+        record.Activate(TestUserId);
+
+        var rep = record.AddRepresentative("Ana Belo", "TL-00123", "Director", DateTime.UtcNow.AddYears(-1), "Elected", TestUserId);
+
+        record.RevokeRepresentative(rep.Id, DateTime.UtcNow, "Term concluded", TestUserId);
+
+        Assert.False(rep.IsActive);
+        Assert.Contains(record.History, h => h.FieldName == "RepresentativeRevoked");
+    }
+
+    [Fact]
+    public void Renew_ExtendsExpirationDateAndAppendsHistory()
+    {
+        var record = BusinessRecord.Create("Renewable Lda", BusinessType.LimitedLiabilityCompany, TestUserId);
+        record.Activate(TestUserId);
+
+        record.Renew(2, TestUserId, "2-year biennial renewal");
+
+        Assert.NotNull(record.ExpirationDateUtc);
+        Assert.NotNull(record.LastRenewedAtUtc);
+        Assert.True(record.ExpirationDateUtc > DateTime.UtcNow.AddMonths(23));
+        Assert.Contains(record.History, h => h.FieldName == "Renewal");
+    }
+
+    [Fact]
+    public void Renew_WhenSuspended_ReactivatesBusiness()
+    {
+        var record = BusinessRecord.Create("Renewable Lda", BusinessType.LimitedLiabilityCompany, TestUserId);
+        record.Activate(TestUserId);
+        record.Suspend(TestUserId, "Expired license");
+
+        Assert.Equal(BusinessStatus.Suspended, record.Status);
+
+        record.Renew(1, TestUserId, "License renewal");
+
+        Assert.Equal(BusinessStatus.Active, record.Status);
+    }
 }

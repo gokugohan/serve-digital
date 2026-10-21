@@ -47,6 +47,8 @@ public sealed class GetBusinessRecordByIdHandler
             record.UpdatedAtUtc,
             record.CreatedByUserId,
             record.UpdatedByUserId,
-            historyDtos);
+            historyDtos,
+            record.ExpirationDateUtc,
+            record.LastRenewedAtUtc);
     }
 }

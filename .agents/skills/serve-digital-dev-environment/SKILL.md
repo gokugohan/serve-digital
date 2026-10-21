@@ -349,7 +349,7 @@ dotnet ef migrations add <Name> --project src/ServeDigital.Infrastructure --star
 # Build everything
 dotnet build ServeDigital.slnx
 
-# Run all tests (92 tests: 52 unit + 40 integration as of M4)
+# Run all tests (152 tests: 88 unit + 64 integration as of M6)
 dotnet test ServeDigital.slnx
 
 # Run only cases integration tests
@@ -435,6 +435,39 @@ SELECT "CaseReference", "Status", "LegalName" FROM cases."RegistrationCases" ORD
   - `POST /api/v1/business-records/{id}/revoke`
 - 92/92 tests passing (52 unit + 40 integration)
 - `scripts/build.ps1` passes end-to-end
+
+### M6 Acceptance Criteria (ALL PASSED — Phase 7: Amendments, Renewals, Extended Services)
+- `RegistrationCase.CreateAmendment(...)` and `RegistrationCase.CreateRenewal(...)` factory methods on aggregate root
+- `CaseType.Amendment` and `CaseType.Renewal` variants with proper domain validation (Active/Suspended status only for amendments; Active only for renewals)
+- `RecordDecisionHandler` branched on `CaseType`: Amendment approval calls `businessRecord.Update(...)`, Renewal approval calls `businessRecord.Renew(renewalPeriodYears: 1, ...)`
+- `BusinessRecord.Renew(renewalPeriodYears, actorUserId)`: sets `ExpirationDateUtc` (now + N years), `LastRenewedAtUtc`, appends history entry with `FieldName = "Renewal"`
+- `BusinessRecordDetailDto` extended with `ExpirationDateUtc` and `LastRenewedAtUtc` (nullable DateTime)
+- CQRS handlers: `CreateAmendmentCase`, `CreateRenewalCase`, `AddBusinessActivity`, `RemoveBusinessActivity`, `GetBusinessActivities`, `AddBusinessRepresentative`, `RevokeBusinessRepresentative`, `GetBusinessRepresentatives`
+- API endpoints:
+  - `POST /api/v1/registration-cases/amendments` (CanManageCases)
+  - `POST /api/v1/registration-cases/renewals` (CanManageCases)
+  - `GET/POST /api/v1/business-records/{id}/activities` (GET: CanViewBusinessRecords, POST: CanManageBusinessRecords)
+  - `DELETE /api/v1/business-records/{id}/activities/{activityId}?endDate=...` (CanManageBusinessRecords)
+  - `GET/POST /api/v1/business-records/{id}/representatives` (GET: CanViewBusinessRecords, POST: CanManageBusinessRecords)
+  - `POST /api/v1/business-records/{id}/representatives/{repId}/revoke` (CanManageBusinessRecords)
+- EF Core: `BusinessActivity` and `BusinessRepresentative` are **mutable** entities — must NOT be in `NormalizeNewEntityStates()`. Handlers must explicitly call `_db.BusinessActivities.Add(activity)` / `_db.BusinessRepresentatives.Add(rep)` before `SaveChangesAsync`.
+- 152/152 tests passing (88 unit + 64 integration)
+
+**Critical finding — BusinessType enum values (M6):**
+The `BusinessType` enum in `src/ServeDigital.Domain/Registry/BusinessType.cs` has exactly:
+`SoleTrader=1, Partnership=2, LimitedLiabilityCompany=3, ForeignCompany=4`
+There is NO `PublicLimitedCompany`. Any test or client code using that string will get `400 BadRequest` from `Enum.TryParse`.
+
+**Critical finding — Mutable vs Immutable child entity EF Core pattern (M6):**
+- **Immutable append-only** (e.g. `CaseStatusHistory`, `BusinessRecordHistory`): Add to `NormalizeNewEntityStates()` list. EF tracks as `Modified` by default; normalization flips to `Added`.
+- **Mutable** (e.g. `BusinessActivity`, `BusinessRepresentative`, `Notification`): Do NOT add to normalize list. Handler must explicitly call `_db.DbSet.Add(entity)` after the domain method creates the new entity.
+
+**`CreateAmendmentCaseCommand` parameter order:**
+`(Guid BusinessRecordId, string ProposedLegalName, BusinessType ProposedBusinessType, Guid ApplicantId, string ChangeReason)` — `ApplicantId` comes BEFORE `ChangeReason`.
+
+**`ICaseReferenceGenerator.GenerateReference()`** takes **0 arguments** (no prefix string).
+
+**`CreateCaseResult`** takes **2 arguments**: `(Guid Id, string CaseReference)`.
 
 
 ---

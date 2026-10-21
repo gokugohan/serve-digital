@@ -42,13 +42,26 @@ public class BusinessRecordConfiguration : IEntityTypeConfiguration<BusinessReco
         builder.Property(b => b.UpdatedAtUtc).IsRequired();
         builder.Property(b => b.CreatedByUserId).IsRequired(false);
         builder.Property(b => b.UpdatedByUserId).IsRequired(false);
+        builder.Property(b => b.ExpirationDateUtc).IsRequired(false);
+        builder.Property(b => b.LastRenewedAtUtc).IsRequired(false);
 
         builder.HasIndex(b => b.Status);
         builder.HasIndex(b => b.CreatedAtUtc);
+        builder.HasIndex(b => b.ExpirationDateUtc);
 
         builder.HasMany(b => b.History)
             .WithOne()
             .HasForeignKey(h => h.BusinessRecordId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(b => b.Activities)
+            .WithOne()
+            .HasForeignKey(a => a.BusinessRecordId)
+            .OnDelete(DeleteBehavior.Cascade);
+
+        builder.HasMany(b => b.Representatives)
+            .WithOne()
+            .HasForeignKey(r => r.BusinessRecordId)
             .OnDelete(DeleteBehavior.Cascade);
     }
 }

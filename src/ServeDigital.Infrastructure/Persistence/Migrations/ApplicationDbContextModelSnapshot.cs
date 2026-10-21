@@ -345,6 +345,10 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<string>("ChangeReason")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -620,6 +624,43 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                     b.ToTable("Notifications", "operations");
                 });
 
+            modelBuilder.Entity("ServeDigital.Domain.Registry.BusinessActivity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ActivityCode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<Guid>("BusinessRecordId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BusinessRecordId");
+
+                    b.HasIndex("BusinessRecordId", "ActivityCode");
+
+                    b.ToTable("BusinessActivities", "registry");
+                });
+
             modelBuilder.Entity("ServeDigital.Domain.Registry.BusinessRecord", b =>
                 {
                     b.Property<Guid>("Id")
@@ -640,6 +681,12 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid?>("CreatedByUserId")
                         .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ExpirationDateUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastRenewedAtUtc")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("LegalName")
                         .IsRequired()
@@ -664,6 +711,8 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                         .HasFilter("\"BusinessNumber\" IS NOT NULL");
 
                     b.HasIndex("CreatedAtUtc");
+
+                    b.HasIndex("ExpirationDateUtc");
 
                     b.HasIndex("Status");
 
@@ -709,6 +758,52 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                     b.HasIndex("ChangedAtUtc");
 
                     b.ToTable("BusinessRecordHistories", "registry");
+                });
+
+            modelBuilder.Entity("ServeDigital.Domain.Registry.BusinessRepresentative", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AppointedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("BusinessRecordId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("FullName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("IdentificationNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime?>("RevokedDate")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BusinessRecordId");
+
+                    b.HasIndex("IdentificationNumber");
+
+                    b.ToTable("BusinessRepresentatives", "registry");
                 });
 
             modelBuilder.Entity("ServeDigital.Infrastructure.Identity.ApplicationRole", b =>
@@ -974,10 +1069,28 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ServeDigital.Domain.Registry.BusinessActivity", b =>
+                {
+                    b.HasOne("ServeDigital.Domain.Registry.BusinessRecord", null)
+                        .WithMany("Activities")
+                        .HasForeignKey("BusinessRecordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ServeDigital.Domain.Registry.BusinessRecordHistory", b =>
                 {
                     b.HasOne("ServeDigital.Domain.Registry.BusinessRecord", null)
                         .WithMany("History")
+                        .HasForeignKey("BusinessRecordId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("ServeDigital.Domain.Registry.BusinessRepresentative", b =>
+                {
+                    b.HasOne("ServeDigital.Domain.Registry.BusinessRecord", null)
+                        .WithMany("Representatives")
                         .HasForeignKey("BusinessRecordId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1010,7 +1123,11 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("ServeDigital.Domain.Registry.BusinessRecord", b =>
                 {
+                    b.Navigation("Activities");
+
                     b.Navigation("History");
+
+                    b.Navigation("Representatives");
                 });
 #pragma warning restore 612, 618
         }

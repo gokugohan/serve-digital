@@ -22,4 +22,6 @@ public sealed record BusinessRecordDetailDto(
     DateTime UpdatedAtUtc,
     Guid? CreatedByUserId,
     Guid? UpdatedByUserId,
-    IReadOnlyList<BusinessRecordHistoryDto> History);
+    IReadOnlyList<BusinessRecordHistoryDto> History,
+    DateTime? ExpirationDateUtc = null,
+    DateTime? LastRenewedAtUtc = null);

@@ -42,6 +42,7 @@ public class RegistrationCaseConfiguration : IEntityTypeConfiguration<Registrati
         builder.Property(c => c.AssignedToUserId).IsRequired(false);
         builder.Property(c => c.BusinessRecordId).IsRequired(false);
         builder.Property(c => c.SubmittedAtUtc).IsRequired(false);
+        builder.Property(c => c.ChangeReason).HasMaxLength(2000).IsRequired(false);
 
         builder.Property(c => c.CreatedAtUtc).IsRequired();
         builder.Property(c => c.UpdatedAtUtc).IsRequired();

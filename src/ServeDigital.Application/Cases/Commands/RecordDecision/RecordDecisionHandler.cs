@@ -28,31 +28,95 @@ public sealed class RecordDecisionHandler
 
         if (command.Outcome == DecisionOutcome.Approved)
         {
-            // Transactionally create the BusinessRecord upon approval
-            businessRecord = BusinessRecord.Create(
-                registrationCase.LegalName,
-                registrationCase.BusinessType,
-                command.DecisionMakerUserId);
+            if (registrationCase.CaseType == CaseType.NewRegistration)
+            {
+                // Transactionally create the BusinessRecord upon approval
+                businessRecord = BusinessRecord.Create(
+                    registrationCase.LegalName,
+                    registrationCase.BusinessType,
+                    command.DecisionMakerUserId);
 
-            // Assign a provisional official business number based on the case reference
-            var businessNumber = "TL-" + registrationCase.CaseReference.Replace("CASE-", string.Empty);
-            businessRecord.AssignBusinessNumber(businessNumber, command.DecisionMakerUserId);
+                // Assign a provisional official business number based on the case reference
+                var businessNumber = "TL-" + registrationCase.CaseReference.Replace("CASE-", string.Empty);
+                businessRecord.AssignBusinessNumber(businessNumber, command.DecisionMakerUserId);
 
-            _db.BusinessRecords.Add(businessRecord);
+                _db.BusinessRecords.Add(businessRecord);
 
-            registrationCase.RecordDecision(
-                command.Outcome,
-                command.Reasons,
-                command.DecisionMakerUserId,
-                businessRecord.Id);
+                registrationCase.RecordDecision(
+                    command.Outcome,
+                    command.Reasons,
+                    command.DecisionMakerUserId,
+                    businessRecord.Id);
 
-            await _audit.RecordAsync(
-                actionType: "BusinessRecord.Created",
-                targetEntityType: "BusinessRecord",
-                targetEntityId: businessRecord.Id.ToString(),
-                actorUserId: command.DecisionMakerUserId,
-                detail: $"BusinessRecord '{businessRecord.LegalName}' created from approved case '{registrationCase.CaseReference}'.",
-                cancellationToken: cancellationToken);
+                await _audit.RecordAsync(
+                    actionType: "BusinessRecord.Created",
+                    targetEntityType: "BusinessRecord",
+                    targetEntityId: businessRecord.Id.ToString(),
+                    actorUserId: command.DecisionMakerUserId,
+                    detail: $"BusinessRecord '{businessRecord.LegalName}' created from approved case '{registrationCase.CaseReference}'.",
+                    cancellationToken: cancellationToken);
+            }
+            else if (registrationCase.CaseType == CaseType.Amendment)
+            {
+                if (!registrationCase.BusinessRecordId.HasValue)
+                    throw new InvalidOperationException($"Amendment case '{registrationCase.Id}' is missing a linked BusinessRecordId.");
+
+                businessRecord = await _db.BusinessRecords
+                    .FirstOrDefaultAsync(b => b.Id == registrationCase.BusinessRecordId.Value, cancellationToken)
+                    ?? throw new KeyNotFoundException($"Business record '{registrationCase.BusinessRecordId.Value}' was not found.");
+
+                businessRecord.Update(
+                    registrationCase.LegalName,
+                    registrationCase.BusinessType,
+                    command.DecisionMakerUserId,
+                    registrationCase.ChangeReason);
+
+                registrationCase.RecordDecision(
+                    command.Outcome,
+                    command.Reasons,
+                    command.DecisionMakerUserId,
+                    businessRecord.Id);
+
+                await _audit.RecordAsync(
+                    actionType: "BusinessRecord.Amended",
+                    targetEntityType: "BusinessRecord",
+                    targetEntityId: businessRecord.Id.ToString(),
+                    actorUserId: command.DecisionMakerUserId,
+                    detail: $"BusinessRecord '{businessRecord.LegalName}' amended from approved case '{registrationCase.CaseReference}'. Reason: {registrationCase.ChangeReason}",
+                    cancellationToken: cancellationToken);
+            }
+            else if (registrationCase.CaseType == CaseType.Renewal)
+            {
+                if (!registrationCase.BusinessRecordId.HasValue)
+                    throw new InvalidOperationException($"Renewal case '{registrationCase.Id}' is missing a linked BusinessRecordId.");
+
+                businessRecord = await _db.BusinessRecords
+                    .FirstOrDefaultAsync(b => b.Id == registrationCase.BusinessRecordId.Value, cancellationToken)
+                    ?? throw new KeyNotFoundException($"Business record '{registrationCase.BusinessRecordId.Value}' was not found.");
+
+                businessRecord.Renew(
+                    renewalPeriodYears: 1,
+                    actorUserId: command.DecisionMakerUserId,
+                    notes: registrationCase.ChangeReason);
+
+                registrationCase.RecordDecision(
+                    command.Outcome,
+                    command.Reasons,
+                    command.DecisionMakerUserId,
+                    businessRecord.Id);
+
+                await _audit.RecordAsync(
+                    actionType: "BusinessRecord.Renewed",
+                    targetEntityType: "BusinessRecord",
+                    targetEntityId: businessRecord.Id.ToString(),
+                    actorUserId: command.DecisionMakerUserId,
+                    detail: $"BusinessRecord '{businessRecord.LegalName}' renewed for 1 year from approved case '{registrationCase.CaseReference}'. Notes: {registrationCase.ChangeReason}",
+                    cancellationToken: cancellationToken);
+            }
+            else
+            {
+                throw new NotSupportedException($"Unsupported case type '{registrationCase.CaseType}' for approval.");
+            }
         }
         else
         {

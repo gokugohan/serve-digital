@@ -19,6 +19,8 @@ namespace ServeDigital.Domain.Registry;
 public class BusinessRecord : AuditableEntity
 {
     private readonly List<BusinessRecordHistory> _history = new();
+    private readonly List<BusinessActivity> _activities = new();
+    private readonly List<BusinessRepresentative> _representatives = new();
 
     // ── Private constructor for EF Core ──────────────────────────────────────
     private BusinessRecord() { }
@@ -82,9 +84,29 @@ public class BusinessRecord : AuditableEntity
     public BusinessStatus Status { get; private set; }
 
     /// <summary>
+    /// Expiration timestamp for renewable business registrations (Doc 05 FR-026).
+    /// </summary>
+    public DateTime? ExpirationDateUtc { get; private set; }
+
+    /// <summary>
+    /// Timestamp of most recent registration renewal.
+    /// </summary>
+    public DateTime? LastRenewedAtUtc { get; private set; }
+
+    /// <summary>
     /// Material change history for this business record.
     /// </summary>
     public IReadOnlyCollection<BusinessRecordHistory> History => _history.AsReadOnly();
+
+    /// <summary>
+    /// Associated economic activities (Doc 05 FR-027).
+    /// </summary>
+    public IReadOnlyCollection<BusinessActivity> Activities => _activities.AsReadOnly();
+
+    /// <summary>
+    /// Authorized business representatives and power of attorney holders (Doc 05 FR-028).
+    /// </summary>
+    public IReadOnlyCollection<BusinessRepresentative> Representatives => _representatives.AsReadOnly();
 
     // ── Domain behaviour ─────────────────────────────────────────────────────
 
@@ -254,5 +276,164 @@ public class BusinessRecord : AuditableEntity
         BusinessNumber = businessNumber.Trim();
         UpdatedAtUtc = DateTime.UtcNow;
         UpdatedByUserId = updatedByUserId;
+    }
+
+    /// <summary>
+    /// Adds an economic activity to the business record (Doc 05 FR-027).
+    /// </summary>
+    public BusinessActivity AddActivity(
+        string activityCode,
+        string description,
+        bool isPrimary,
+        DateTime startDate,
+        Guid actorUserId)
+    {
+        if (Status == BusinessStatus.Revoked || Status == BusinessStatus.Archived)
+            throw new InvalidOperationException($"Cannot add an activity to a business in '{Status}' status.");
+
+        if (isPrimary)
+        {
+            foreach (var act in _activities.Where(a => a.IsActive))
+            {
+                act.SetPrimary(false);
+            }
+        }
+
+        var activity = new BusinessActivity(Id, activityCode, description, isPrimary, startDate);
+        _activities.Add(activity);
+
+        var now = DateTime.UtcNow;
+        UpdatedAtUtc = now;
+        UpdatedByUserId = actorUserId;
+
+        _history.Add(new BusinessRecordHistory(
+            Id,
+            "ActivityAdded",
+            null,
+            $"{activity.ActivityCode} - {activity.Description} (Primary: {activity.IsPrimary})",
+            actorUserId,
+            "Economic activity added",
+            now));
+
+        return activity;
+    }
+
+    /// <summary>
+    /// Ends an economic activity on the business record (Doc 05 FR-027).
+    /// </summary>
+    public void RemoveActivity(Guid activityId, DateTime endDate, Guid actorUserId)
+    {
+        var activity = _activities.FirstOrDefault(a => a.Id == activityId)
+            ?? throw new KeyNotFoundException($"Business activity '{activityId}' was not found.");
+
+        activity.EndActivity(endDate);
+
+        var now = DateTime.UtcNow;
+        UpdatedAtUtc = now;
+        UpdatedByUserId = actorUserId;
+
+        _history.Add(new BusinessRecordHistory(
+            Id,
+            "ActivityRemoved",
+            $"{activity.ActivityCode} - {activity.Description}",
+            $"Ended on {endDate:yyyy-MM-dd}",
+            actorUserId,
+            "Economic activity ended",
+            now));
+    }
+
+    /// <summary>
+    /// Adds an authorized representative or power of attorney holder (Doc 05 FR-028).
+    /// </summary>
+    public BusinessRepresentative AddRepresentative(
+        string fullName,
+        string identificationNumber,
+        string role,
+        DateTime appointedDate,
+        string? notes,
+        Guid actorUserId)
+    {
+        if (Status == BusinessStatus.Revoked || Status == BusinessStatus.Archived)
+            throw new InvalidOperationException($"Cannot add a representative to a business in '{Status}' status.");
+
+        var rep = new BusinessRepresentative(Id, fullName, identificationNumber, role, appointedDate, notes);
+        _representatives.Add(rep);
+
+        var now = DateTime.UtcNow;
+        UpdatedAtUtc = now;
+        UpdatedByUserId = actorUserId;
+
+        _history.Add(new BusinessRecordHistory(
+            Id,
+            "RepresentativeAdded",
+            null,
+            $"{rep.FullName} ({rep.Role})",
+            actorUserId,
+            "Representative added",
+            now));
+
+        return rep;
+    }
+
+    /// <summary>
+    /// Revokes an authorized representative (Doc 05 FR-028).
+    /// </summary>
+    public void RevokeRepresentative(Guid representativeId, DateTime revokedDate, string? reason, Guid actorUserId)
+    {
+        var rep = _representatives.FirstOrDefault(r => r.Id == representativeId)
+            ?? throw new KeyNotFoundException($"Representative '{representativeId}' was not found.");
+
+        rep.Revoke(revokedDate, reason);
+
+        var now = DateTime.UtcNow;
+        UpdatedAtUtc = now;
+        UpdatedByUserId = actorUserId;
+
+        _history.Add(new BusinessRecordHistory(
+            Id,
+            "RepresentativeRevoked",
+            $"{rep.FullName} ({rep.Role})",
+            $"Revoked on {revokedDate:yyyy-MM-dd}",
+            actorUserId,
+            reason ?? "Representative revoked",
+            now));
+    }
+
+    /// <summary>
+    /// Renews an active or suspended business registration, extending its validity period (Doc 05 FR-026).
+    /// </summary>
+    public void Renew(int renewalPeriodYears, Guid actorUserId, string? notes = null)
+    {
+        if (renewalPeriodYears <= 0 || renewalPeriodYears > 10)
+            throw new ArgumentException("Renewal period must be between 1 and 10 years.", nameof(renewalPeriodYears));
+
+        if (Status != BusinessStatus.Active && Status != BusinessStatus.Suspended)
+            throw new InvalidOperationException($"Cannot renew a business in '{Status}' status.");
+
+        var now = DateTime.UtcNow;
+        var baseDate = ExpirationDateUtc.HasValue && ExpirationDateUtc.Value > now
+            ? ExpirationDateUtc.Value
+            : now;
+
+        var oldExpiry = ExpirationDateUtc;
+        ExpirationDateUtc = baseDate.AddYears(renewalPeriodYears);
+        LastRenewedAtUtc = now;
+
+        if (Status == BusinessStatus.Suspended)
+        {
+            Status = BusinessStatus.Active;
+        }
+
+        UpdatedAtUtc = now;
+        UpdatedByUserId = actorUserId;
+
+        _history.Add(new BusinessRecordHistory(
+            Id,
+            "Renewal",
+            oldExpiry?.ToString("yyyy-MM-dd HH:mm:ss") ?? "None",
+            ExpirationDateUtc.Value.ToString("yyyy-MM-dd HH:mm:ss"),
+            actorUserId,
+            notes ?? $"Renewed for {renewalPeriodYears} year(s)",
+            now));
     }
 }

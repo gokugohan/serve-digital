@@ -15,6 +15,8 @@ public interface IApplicationDbContext
 {
     DbSet<BusinessRecord> BusinessRecords { get; }
     DbSet<BusinessRecordHistory> BusinessRecordHistories { get; }
+    DbSet<BusinessActivity> BusinessActivities { get; }
+    DbSet<BusinessRepresentative> BusinessRepresentatives { get; }
     DbSet<AuditEvent> AuditEvents { get; }
     DbSet<RegistrationCase> RegistrationCases { get; }
     DbSet<CaseStatusHistory> CaseStatusHistories { get; }

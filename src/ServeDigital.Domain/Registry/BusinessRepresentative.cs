@@ -1,0 +1,77 @@
+using ServeDigital.Domain.Common;
+
+namespace ServeDigital.Domain.Registry;
+
+/// <summary>
+/// Authorized business representative, director, or power of attorney holder (Doc 05 FR-028, Doc 06 §7.1).
+/// </summary>
+public sealed class BusinessRepresentative : Entity
+{
+    public Guid BusinessRecordId { get; private set; }
+    public string FullName { get; private set; } = string.Empty;
+    public string IdentificationNumber { get; private set; } = string.Empty;
+    public string Role { get; private set; } = string.Empty;
+    public bool IsActive { get; private set; }
+    public DateTime AppointedDate { get; private set; }
+    public DateTime? RevokedDate { get; private set; }
+    public string? Notes { get; private set; }
+
+    private BusinessRepresentative() { } // EF Core
+
+    public BusinessRepresentative(
+        Guid businessRecordId,
+        string fullName,
+        string identificationNumber,
+        string role,
+        DateTime appointedDate,
+        string? notes = null)
+    {
+        if (businessRecordId == Guid.Empty)
+            throw new ArgumentException("Business record ID must not be empty.", nameof(businessRecordId));
+
+        if (string.IsNullOrWhiteSpace(fullName))
+            throw new ArgumentException("Representative full name must not be empty.", nameof(fullName));
+
+        var trimmedName = fullName.Trim();
+        if (trimmedName.Length > 200)
+            throw new ArgumentException("Representative full name must not exceed 200 characters.", nameof(fullName));
+
+        if (string.IsNullOrWhiteSpace(identificationNumber))
+            throw new ArgumentException("Identification number must not be empty.", nameof(identificationNumber));
+
+        var trimmedId = identificationNumber.Trim();
+        if (trimmedId.Length > 50)
+            throw new ArgumentException("Identification number must not exceed 50 characters.", nameof(identificationNumber));
+
+        if (string.IsNullOrWhiteSpace(role))
+            throw new ArgumentException("Role must not be empty.", nameof(role));
+
+        var trimmedRole = role.Trim();
+        if (trimmedRole.Length > 100)
+            throw new ArgumentException("Role must not exceed 100 characters.", nameof(role));
+
+        Id = Guid.NewGuid();
+        BusinessRecordId = businessRecordId;
+        FullName = trimmedName;
+        IdentificationNumber = trimmedId;
+        Role = trimmedRole;
+        IsActive = true;
+        AppointedDate = appointedDate;
+        Notes = notes?.Trim();
+    }
+
+    public void Revoke(DateTime revokedDate, string? reason = null)
+    {
+        if (revokedDate < AppointedDate)
+            throw new ArgumentException("Revocation date cannot be earlier than appointment date.", nameof(revokedDate));
+
+        IsActive = false;
+        RevokedDate = revokedDate;
+        if (!string.IsNullOrWhiteSpace(reason))
+        {
+            Notes = string.IsNullOrWhiteSpace(Notes)
+                ? $"Revocation reason: {reason.Trim()}"
+                : $"{Notes}; Revocation reason: {reason.Trim()}";
+        }
+    }
+}

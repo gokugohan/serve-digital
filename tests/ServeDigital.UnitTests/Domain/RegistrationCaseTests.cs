@@ -281,4 +281,62 @@ public class RegistrationCaseTests
         Assert.Throws<InvalidOperationException>(() =>
             regCase.Close(TestOfficerId, "Attempt close"));
     }
+
+    // ── Extended Case Types (M6: Amendments and Renewals) ───────────────────
+
+    [Fact]
+    public void CreateAmendment_WithValidParameters_InitializesDraftAmendmentCase()
+    {
+        var businessRecordId = Guid.NewGuid();
+        var amendmentCase = RegistrationCase.CreateAmendment(
+            businessRecordId,
+            "Amended Name Ltd",
+            BusinessType.LimitedLiabilityCompany,
+            TestApplicantId,
+            "CASE-20261021-AMD1",
+            "Changing corporate legal form to LLC");
+
+        Assert.NotEqual(Guid.Empty, amendmentCase.Id);
+        Assert.Equal(CaseType.Amendment, amendmentCase.CaseType);
+        Assert.Equal(CaseStatus.Draft, amendmentCase.Status);
+        Assert.Equal(businessRecordId, amendmentCase.BusinessRecordId);
+        Assert.Equal("Amended Name Ltd", amendmentCase.LegalName);
+        Assert.Equal(BusinessType.LimitedLiabilityCompany, amendmentCase.BusinessType);
+        Assert.Equal("Changing corporate legal form to LLC", amendmentCase.ChangeReason);
+        Assert.Single(amendmentCase.StatusHistory);
+    }
+
+    [Fact]
+    public void CreateAmendment_WithEmptyChangeReason_ThrowsArgumentException()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            RegistrationCase.CreateAmendment(
+                Guid.NewGuid(),
+                "Amended Name Ltd",
+                BusinessType.LimitedLiabilityCompany,
+                TestApplicantId,
+                "CASE-20261021-AMD1",
+                ""));
+    }
+
+    [Fact]
+    public void CreateRenewal_WithValidParameters_InitializesDraftRenewalCase()
+    {
+        var businessRecordId = Guid.NewGuid();
+        var renewalCase = RegistrationCase.CreateRenewal(
+            businessRecordId,
+            "Renewing Company Ltd",
+            BusinessType.LimitedLiabilityCompany,
+            TestApplicantId,
+            "CASE-20261021-RNW1",
+            "Annual license renewal");
+
+        Assert.NotEqual(Guid.Empty, renewalCase.Id);
+        Assert.Equal(CaseType.Renewal, renewalCase.CaseType);
+        Assert.Equal(CaseStatus.Draft, renewalCase.Status);
+        Assert.Equal(businessRecordId, renewalCase.BusinessRecordId);
+        Assert.Equal("Renewing Company Ltd", renewalCase.LegalName);
+        Assert.Equal("Annual license renewal", renewalCase.ChangeReason);
+        Assert.Single(renewalCase.StatusHistory);
+    }
 }

@@ -15,6 +15,9 @@ using ServeDigital.Domain.Registry;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 
+using ServeDigital.Application.Cases.Commands.CreateAmendmentCase;
+using ServeDigital.Application.Cases.Commands.CreateRenewalCase;
+
 namespace ServeDigital.Api.Controllers;
 
 [ApiController]
@@ -23,6 +26,8 @@ namespace ServeDigital.Api.Controllers;
 public class RegistrationCasesController : ControllerBase
 {
     private readonly CreateCaseHandler _createHandler;
+    private readonly CreateAmendmentCaseHandler _amendmentHandler;
+    private readonly CreateRenewalCaseHandler _renewalHandler;
     private readonly SubmitCaseHandler _submitHandler;
     private readonly AssignCaseHandler _assignHandler;
     private readonly ReviewCompletenessHandler _completenessHandler;
@@ -35,6 +40,8 @@ public class RegistrationCasesController : ControllerBase
 
     public RegistrationCasesController(
         CreateCaseHandler createHandler,
+        CreateAmendmentCaseHandler amendmentHandler,
+        CreateRenewalCaseHandler renewalHandler,
         SubmitCaseHandler submitHandler,
         AssignCaseHandler assignHandler,
         ReviewCompletenessHandler completenessHandler,
@@ -46,6 +53,8 @@ public class RegistrationCasesController : ControllerBase
         ILogger<RegistrationCasesController> logger)
     {
         _createHandler = createHandler;
+        _amendmentHandler = amendmentHandler;
+        _renewalHandler = renewalHandler;
         _submitHandler = submitHandler;
         _assignHandler = assignHandler;
         _completenessHandler = completenessHandler;
@@ -90,6 +99,103 @@ public class RegistrationCasesController : ControllerBase
         catch (ArgumentException ex)
         {
             _logger.LogWarning("Create case validation error: {Message}", ex.Message);
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    // ── POST /api/v1/registration-cases/amendments ─────────────────────────────
+
+    /// <summary>Creates a new amendment case for an active or suspended business.</summary>
+    [HttpPost("amendments")]
+    [ProducesResponseType(typeof(CreateCaseResult), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> CreateAmendment(
+        [FromBody] CreateAmendmentCaseRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        if (!Enum.TryParse<BusinessType>(request.BusinessType, ignoreCase: true, out var businessType))
+            return BadRequest(new { error = $"Invalid business type '{request.BusinessType}'." });
+
+        var userId = GetCurrentUserId();
+        if (userId == Guid.Empty) return Unauthorized();
+
+        try
+        {
+            var command = new CreateAmendmentCaseCommand(
+                request.BusinessRecordId,
+                request.LegalName,
+                businessType,
+                userId,
+                request.ChangeReason);
+
+            var result = await _amendmentHandler.HandleAsync(command, cancellationToken);
+
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = result.Id },
+                result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { error = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    // ── POST /api/v1/registration-cases/renewals ───────────────────────────────
+
+    /// <summary>Creates a new renewal case for an active or suspended business.</summary>
+    [HttpPost("renewals")]
+    [ProducesResponseType(typeof(CreateCaseResult), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> CreateRenewal(
+        [FromBody] CreateRenewalCaseRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var userId = GetCurrentUserId();
+        if (userId == Guid.Empty) return Unauthorized();
+
+        try
+        {
+            var command = new CreateRenewalCaseCommand(
+                request.BusinessRecordId,
+                userId,
+                request.Notes);
+
+            var result = await _renewalHandler.HandleAsync(command, cancellationToken);
+
+            return CreatedAtAction(
+                nameof(GetById),
+                new { id = result.Id },
+                result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { error = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
             return BadRequest(new { error = ex.Message });
         }
     }
@@ -397,6 +503,16 @@ public class RegistrationCasesController : ControllerBase
 public sealed record CreateRegistrationCaseRequest(
     [Required][MaxLength(200)] string LegalName,
     [Required] string BusinessType);
+
+public sealed record CreateAmendmentCaseRequest(
+    [Required] Guid BusinessRecordId,
+    [Required][MaxLength(200)] string LegalName,
+    [Required] string BusinessType,
+    [Required][MaxLength(2000)] string ChangeReason);
+
+public sealed record CreateRenewalCaseRequest(
+    [Required] Guid BusinessRecordId,
+    [MaxLength(1000)] string? Notes);
 
 public sealed record AssignCaseRequest(
     [Required] Guid OfficerUserId,
