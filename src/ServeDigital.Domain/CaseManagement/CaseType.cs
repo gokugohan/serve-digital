@@ -1,0 +1,16 @@
+namespace ServeDigital.Domain.CaseManagement;
+
+/// <summary>
+/// Types of administrative cases supported by the platform.
+/// </summary>
+public enum CaseType
+{
+    /// <summary>New initial business registration application.</summary>
+    NewRegistration = 1,
+
+    /// <summary>Modification or amendment to an existing registered business.</summary>
+    Amendment = 2,
+
+    /// <summary>Periodic renewal of a registered business.</summary>
+    Renewal = 3
+}

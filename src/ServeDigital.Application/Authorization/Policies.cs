@@ -13,7 +13,7 @@ public static class Policies
     /// <summary>User can view and search business records.</summary>
     public const string CanViewBusinessRecords = "CanViewBusinessRecords";
 
-    /// <summary>User can create and update business records.</summary>
+    /// <summary>User can create and update business records directly.</summary>
     public const string CanManageBusinessRecords = "CanManageBusinessRecords";
 
     /// <summary>User can record decisions on registration cases.</summary>
@@ -24,4 +24,10 @@ public static class Policies
 
     /// <summary>User can view operational reports and exports.</summary>
     public const string CanViewReports = "CanViewReports";
+
+    /// <summary>Officer or Supervisor can process, review, and manage cases.</summary>
+    public const string CanManageCases = "CanManageCases";
+
+    /// <summary>Supervisor can assign and reassign cases to officers.</summary>
+    public const string CanAssignCases = "CanAssignCases";
 }

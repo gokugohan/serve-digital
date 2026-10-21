@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ServeDigital.Domain.CaseManagement;
 using ServeDigital.Domain.Governance;
 using ServeDigital.Domain.Registry;
 
@@ -12,6 +13,14 @@ public interface IApplicationDbContext
 {
     DbSet<BusinessRecord> BusinessRecords { get; }
     DbSet<AuditEvent> AuditEvents { get; }
+    DbSet<RegistrationCase> RegistrationCases { get; }
+    DbSet<CaseStatusHistory> CaseStatusHistories { get; }
+    DbSet<CaseAssignment> CaseAssignments { get; }
+    DbSet<CompletenessReview> CompletenessReviews { get; }
+    DbSet<CorrectionRequest> CorrectionRequests { get; }
+    DbSet<CorrectionItem> CorrectionItems { get; }
+    DbSet<ReviewRecord> ReviewRecords { get; }
+    DbSet<DecisionRecord> DecisionRecords { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

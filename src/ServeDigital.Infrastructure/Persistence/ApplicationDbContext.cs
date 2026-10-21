@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using ServeDigital.Application.Common.Interfaces;
+using ServeDigital.Domain.CaseManagement;
 using ServeDigital.Domain.Governance;
 using ServeDigital.Domain.Registry;
 using ServeDigital.Infrastructure.Identity;
@@ -27,6 +28,52 @@ public class ApplicationDbContext
 
     public DbSet<BusinessRecord> BusinessRecords => Set<BusinessRecord>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
+    public DbSet<RegistrationCase> RegistrationCases => Set<RegistrationCase>();
+    public DbSet<CaseStatusHistory> CaseStatusHistories => Set<CaseStatusHistory>();
+    public DbSet<CaseAssignment> CaseAssignments => Set<CaseAssignment>();
+    public DbSet<CompletenessReview> CompletenessReviews => Set<CompletenessReview>();
+    public DbSet<CorrectionRequest> CorrectionRequests => Set<CorrectionRequest>();
+    public DbSet<CorrectionItem> CorrectionItems => Set<CorrectionItem>();
+    public DbSet<ReviewRecord> ReviewRecords => Set<ReviewRecord>();
+    public DbSet<DecisionRecord> DecisionRecords => Set<DecisionRecord>();
+
+    // ── SaveChanges state normalization ───────────────────────────────────────
+
+    public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
+    {
+        NormalizeNewEntityStates();
+        return base.SaveChangesAsync(cancellationToken);
+    }
+
+    public override int SaveChanges()
+    {
+        NormalizeNewEntityStates();
+        return base.SaveChanges();
+    }
+
+    private void NormalizeNewEntityStates()
+    {
+        // When child entities with client-generated GUID primary keys are added to
+        // navigation collections on an already-tracked aggregate root, EF Core's
+        // ChangeTracker detects them with IsKeySet == true and defaults their state
+        // to Modified. Because these entities are immutable append-only records that
+        // do not yet exist in the database, their state must be normalized to Added
+        // so that EF Core issues an INSERT rather than an UPDATE.
+        foreach (var entry in ChangeTracker.Entries())
+        {
+            if (entry.State == EntityState.Modified &&
+                (entry.Entity is CaseStatusHistory ||
+                 entry.Entity is CaseAssignment ||
+                 entry.Entity is CompletenessReview ||
+                 entry.Entity is CorrectionRequest ||
+                 entry.Entity is CorrectionItem ||
+                 entry.Entity is ReviewRecord ||
+                 entry.Entity is DecisionRecord))
+            {
+                entry.State = EntityState.Added;
+            }
+        }
+    }
 
     // ── Model configuration ───────────────────────────────────────────────────
 

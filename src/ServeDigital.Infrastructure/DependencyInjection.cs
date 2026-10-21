@@ -6,6 +6,7 @@ using ServeDigital.Infrastructure.Audit;
 using ServeDigital.Infrastructure.Identity;
 using ServeDigital.Infrastructure.Persistence;
 using ServeDigital.Infrastructure.Persistence.Interceptors;
+using ServeDigital.Infrastructure.Services;
 
 namespace ServeDigital.Infrastructure;
 
@@ -51,18 +52,37 @@ public static class DependencyInjection
             })
             .AddRoles<ApplicationRole>()
             .AddEntityFrameworkStores<ApplicationDbContext>();
-            // SignInManager and token providers are ASP.NET Core concerns registered in Program.cs.
 
         // ── Application services ───────────────────────────────────────────────
         services.AddScoped<IAuditService, AuditService>();
+        services.AddSingleton<ICaseReferenceGenerator, CaseReferenceGenerator>();
 
         // ── CQRS handlers ──────────────────────────────────────────────────────
-        // Registered here since they reference Infrastructure types indirectly.
-        // A future MediatR integration would replace these explicit registrations.
+        // Business Records
         services.AddScoped<
             ServeDigital.Application.BusinessRecords.Commands.CreateBusinessRecord.CreateBusinessRecordHandler>();
         services.AddScoped<
             ServeDigital.Application.BusinessRecords.Queries.GetBusinessRecords.GetBusinessRecordsHandler>();
+
+        // Case Management
+        services.AddScoped<
+            ServeDigital.Application.Cases.Commands.CreateCase.CreateCaseHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Cases.Commands.SubmitCase.SubmitCaseHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Cases.Commands.AssignCase.AssignCaseHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Cases.Commands.ReviewCompleteness.ReviewCompletenessHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Cases.Commands.RequestCorrection.RequestCorrectionHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Cases.Commands.RecordReview.RecordReviewHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Cases.Commands.RecordDecision.RecordDecisionHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Cases.Queries.GetCases.GetCasesHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Cases.Queries.GetCaseById.GetCaseByIdHandler>();
 
         return services;
     }

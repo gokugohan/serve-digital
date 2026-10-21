@@ -81,12 +81,22 @@ try
         .AddPolicy(Policies.CanManageUsers, policy =>
             policy.RequireRole("Administrator"))
         .AddPolicy(Policies.CanViewReports, policy =>
+            policy.RequireRole("Administrator", "Supervisor"))
+        .AddPolicy(Policies.CanManageCases, policy =>
+            policy.RequireRole("Administrator", "RegistrationOfficer", "Supervisor"))
+        .AddPolicy(Policies.CanAssignCases, policy =>
             policy.RequireRole("Administrator", "Supervisor"));
 
     // ------------------------------------------------------------------
     // MVC controllers
     // ------------------------------------------------------------------
-    builder.Services.AddControllers();
+    builder.Services.AddControllers()
+        .AddJsonOptions(options =>
+        {
+            // Serialize all enums as strings (e.g. "Approved" not 0)
+            options.JsonSerializerOptions.Converters.Add(
+                new System.Text.Json.Serialization.JsonStringEnumConverter());
+        });
 
     // ------------------------------------------------------------------
     // Health checks

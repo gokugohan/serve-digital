@@ -26,6 +26,10 @@ public class ServeDigitalFactory : WebApplicationFactory<Program>
     public const string OfficerPassword = "Officer1234";
     public const string AdminEmail = "admin@test.serve.tl";
     public const string AdminPassword = "Admin1234";
+    public const string SupervisorEmail = "supervisor@test.serve.tl";
+    public const string SupervisorPassword = "Supervisor1234";
+    public const string ApplicantEmail = "applicant@test.serve.tl";
+    public const string ApplicantPassword = "Applicant1234";
 
     private static bool _seeded;
     private static readonly SemaphoreSlim _seedLock = new(1, 1);
@@ -52,6 +56,8 @@ public class ServeDigitalFactory : WebApplicationFactory<Program>
 
             await CreateUserWithRoleAsync(userManager, OfficerEmail, OfficerPassword, "RegistrationOfficer");
             await CreateUserWithRoleAsync(userManager, AdminEmail, AdminPassword, "Administrator");
+            await CreateUserWithRoleAsync(userManager, SupervisorEmail, SupervisorPassword, "Supervisor");
+            await CreateUserWithRoleAsync(userManager, ApplicantEmail, ApplicantPassword, "Applicant");
 
             _seeded = true;
         }
@@ -122,6 +128,24 @@ public class ServeDigitalFactory : WebApplicationFactory<Program>
     {
         await EnsureSeededAsync();
         return await LoginAsync(AdminEmail, AdminPassword);
+    }
+
+    /// <summary>
+    /// Returns an HttpClient pre-authenticated as a Supervisor.
+    /// </summary>
+    public async Task<HttpClient> CreateSupervisorClientAsync()
+    {
+        await EnsureSeededAsync();
+        return await LoginAsync(SupervisorEmail, SupervisorPassword);
+    }
+
+    /// <summary>
+    /// Returns an HttpClient pre-authenticated as an Applicant.
+    /// </summary>
+    public async Task<HttpClient> CreateApplicantClientAsync()
+    {
+        await EnsureSeededAsync();
+        return await LoginAsync(ApplicantEmail, ApplicantPassword);
     }
 
     private async Task<HttpClient> LoginAsync(string email, string password)
