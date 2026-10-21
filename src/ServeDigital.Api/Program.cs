@@ -204,7 +204,7 @@ try
     // ------------------------------------------------------------------
     app.UseHangfireDashboard("/admin/jobs", new DashboardOptions
     {
-        Authorization = new[] { new HangfireAdminAuthorizationFilter() }
+        Authorization = new[] { new HangfireAdminAuthorizationFilter(app.Environment) }
     });
 
     // ------------------------------------------------------------------

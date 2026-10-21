@@ -284,11 +284,39 @@ export default function EnterpriseApp() {
       if (res.ok) {
         const data = await res.json();
         setUser(data);
-      } else {
-        setUser(null);
+        return data;
       }
+
+      // If no active session exists yet in the browser, auto-authenticate
+      // with RegistrationOfficer (or last saved role) to hydrate the portal smoothly
+      const savedRole =
+        (typeof window !== "undefined" && localStorage.getItem("serve_dev_role")) ||
+        "RegistrationOfficer";
+      const credsMap: Record<string, { email: string; pass: string }> = {
+        Applicant: { email: "applicant@test.serve.tl", pass: "Applicant1234" },
+        RegistrationOfficer: { email: "officer@test.serve.tl", pass: "Officer1234" },
+        Supervisor: { email: "supervisor@test.serve.tl", pass: "Supervisor1234" },
+        Administrator: { email: "admin@test.serve.tl", pass: "Admin1234" },
+      };
+      const creds = credsMap[savedRole] || credsMap["RegistrationOfficer"];
+
+      const loginRes = await apiFetch("/api/v1/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: creds.email, password: creds.pass }),
+      });
+
+      if (loginRes.ok) {
+        const data = await loginRes.json();
+        setUser(data);
+        return data;
+      }
+
+      setUser(null);
+      return null;
     } catch {
       setUser(null);
+      return null;
     } finally {
       setAuthLoading(false);
     }
@@ -320,6 +348,9 @@ export default function EnterpriseApp() {
   };
 
   const handleLogout = async () => {
+    if (typeof window !== "undefined") {
+      localStorage.removeItem("serve_dev_role");
+    }
     await apiFetch("/api/v1/auth/logout", { method: "POST" });
     setUser(null);
     setSelectedCase(null);
@@ -327,6 +358,9 @@ export default function EnterpriseApp() {
   };
 
   const switchRole = (role: "Applicant" | "RegistrationOfficer" | "Supervisor" | "Administrator") => {
+    if (typeof window !== "undefined") {
+      localStorage.setItem("serve_dev_role", role);
+    }
     const creds = {
       Applicant: { email: "applicant@test.serve.tl", pass: "Applicant1234" },
       RegistrationOfficer: { email: "officer@test.serve.tl", pass: "Officer1234" },
@@ -668,18 +702,23 @@ export default function EnterpriseApp() {
 
   // Initial Startup
   useEffect(() => {
-    checkCurrentUser();
     fetchHealth();
-    loadDashboard();
-  }, [checkCurrentUser, loadDashboard]);
+    checkCurrentUser().then((currentUser) => {
+      if (currentUser) {
+        loadDashboard();
+        loadCases();
+      }
+    });
+  }, [checkCurrentUser, loadDashboard, loadCases]);
 
   // Tab switching triggers
   useEffect(() => {
+    if (!user) return;
     if (activeWorkspace === "dashboard") loadDashboard();
     if (activeWorkspace === "cases") loadCases();
     if (activeWorkspace === "registry") loadRecords();
     if (activeWorkspace === "documents") loadDocuments();
-  }, [activeWorkspace, loadDashboard, loadCases, loadRecords, loadDocuments]);
+  }, [activeWorkspace, user, loadDashboard, loadCases, loadRecords, loadDocuments]);
 
   // Enterprise Status Badges
   const renderStatusBadge = (status: string) => {
