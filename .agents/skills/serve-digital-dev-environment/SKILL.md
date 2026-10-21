@@ -817,3 +817,13 @@ SELECT "ActionType", "TargetEntityType", "Outcome", "TargetEntityId" FROM govern
 - 155/155 tests passing (88 unit + 67 integration)
 - `scripts/build.ps1` passes end-to-end
 
+### M8 Acceptance Criteria (ALL PASSED — Phase 9 Acceptance Preparation and Institutional Evaluation)
+- Institutional Evaluation Package created in `docs/evaluation/`:
+  - `01 — Product Overview and Capability Catalogue.md`: Complete capability breakdown across Registry, Case Lifecycle, Documents, Reporting, Notifications, Security, Audit, and RBAC matrix
+  - `02 — Architecture, Deployment and Recovery Guide.md`: Clean Architecture modular monolith diagram, schema layout, network bindings, automated backup/restore scripts, disaster recovery
+  - `03 — Requirements and Test Traceability Matrix.md`: End-to-end traceability mapping from Requirements (SD-DOC-05/06/07) to components, endpoints, and all 155 automated tests
+  - `04 — Institutional Evaluation and Verification Guide.md`: Step-by-step evaluation scripts, test accounts/credentials, unvalidated legal assumptions, and institutional pilot recommendations
+- 155/155 tests passing (88 unit + 67 integration)
+- `scripts/build.ps1` passes end-to-end
+
+
