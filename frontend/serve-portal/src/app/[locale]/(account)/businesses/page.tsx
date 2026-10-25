@@ -1,0 +1,181 @@
+"use client";
+
+import { Card, DetailList, Dialog, EmptyState, ErrorState, LoadingBlock, PageHeader, RecordStatusBadge } from "@/components/common/Page";
+import { useToast } from "@/components/common/Toast";
+import { TextAreaField, TextField } from "@/components/form/Field";
+import { BusinessTypeChoice } from "@/components/portal/BusinessTypeChoice";
+import Button from "@/components/ui/button/Button";
+import { useRouter } from "@/i18n/navigation";
+import type { Schemas } from "@/lib/api/client";
+import { CHANGEABLE_RECORD_STATUSES } from "@/lib/domain";
+import { formatDate } from "@/lib/format";
+import { useBusinessChanges, useMyBusinesses } from "@/lib/queries";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+
+type Business = Schemas["MyBusinessDto"];
+
+export default function MyBusinessesPage() {
+  const t = useTranslations("businesses");
+  const { data, isLoading, error, refetch } = useMyBusinesses();
+  const [renewing, setRenewing] = useState<Business | null>(null);
+  const [amending, setAmending] = useState<Business | null>(null);
+
+  return (
+    <>
+      <PageHeader title={t("title")} description={t("lead")} />
+      {isLoading ? (
+        <LoadingBlock rows={3} />
+      ) : error ? (
+        <Card>
+          <ErrorState error={error} onRetry={() => refetch()} />
+        </Card>
+      ) : !data?.length ? (
+        <Card>
+          <EmptyState message={t("empty")} />
+        </Card>
+      ) : (
+        <ul className="grid gap-4">
+          {data.map((b) => (
+            <li key={b.id}>
+              <BusinessCard business={b} onRenew={() => setRenewing(b)} onAmend={() => setAmending(b)} />
+            </li>
+          ))}
+        </ul>
+      )}
+      {renewing && <RenewDialog business={renewing} onClose={() => setRenewing(null)} />}
+      {amending && <AmendDialog business={amending} onClose={() => setAmending(null)} />}
+    </>
+  );
+}
+
+function BusinessCard({ business: b, onRenew, onAmend }: { business: Business; onRenew: () => void; onAmend: () => void }) {
+  const t = useTranslations("businesses");
+  const tBiz = useTranslations("businessType");
+  const changeable = CHANGEABLE_RECORD_STATUSES.includes(b.status);
+
+  return (
+    <Card
+      title={
+        <span className="flex flex-wrap items-center gap-3">
+          {b.legalName}
+          <RecordStatusBadge status={b.status} />
+        </span>
+      }
+    >
+      <DetailList
+        items={[
+          { label: t("number"), value: b.businessNumber ?? t("numberPending") },
+          { label: t("type"), value: tBiz.has(b.businessType) ? tBiz(b.businessType) : b.businessType },
+          { label: t("registered"), value: formatDate(b.createdAtUtc) },
+          { label: t("expires"), value: b.expirationDateUtc ? formatDate(b.expirationDateUtc) : t("noExpiry") },
+        ]}
+      />
+      <div className="mt-5 border-t border-gray-100 pt-4 dark:border-gray-800">
+        {b.hasOpenApplication ? (
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t("openApplication")}</p>
+        ) : changeable ? (
+          <div className="flex flex-wrap gap-2">
+            <Button variant="outline" onClick={onRenew}>
+              {t("renew")}
+            </Button>
+            <Button variant="outline" onClick={onAmend}>
+              {t("amend")}
+            </Button>
+          </div>
+        ) : (
+          <p className="text-sm text-gray-500 dark:text-gray-400">{t("notChangeable")}</p>
+        )}
+      </div>
+    </Card>
+  );
+}
+
+function RenewDialog({ business, onClose }: { business: Business; onClose: () => void }) {
+  const t = useTranslations("businesses");
+  const tCommon = useTranslations("common");
+  const toast = useToast();
+  const router = useRouter();
+  const { renew } = useBusinessChanges();
+  const [notes, setNotes] = useState("");
+
+  const submit = async () => {
+    try {
+      const created = await renew.mutateAsync({ businessRecordId: business.id, notes: notes.trim() || null });
+      toast.success(t("created"));
+      router.push(`/applications/${created.id}`);
+    } catch (e) {
+      toast.error(e);
+    }
+  };
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={t("renewTitle")}
+      description={t("renewBody", { name: business.legalName })}
+      footer={
+        <>
+          <Button variant="outline" onClick={onClose}>
+            {tCommon("cancel")}
+          </Button>
+          <Button onClick={submit} loading={renew.isPending}>
+            {tCommon("continue")}
+          </Button>
+        </>
+      }
+    >
+      <TextAreaField label={t("renewNotes")} optional rows={3} maxLength={1000} value={notes} onChange={setNotes} />
+    </Dialog>
+  );
+}
+
+function AmendDialog({ business, onClose }: { business: Business; onClose: () => void }) {
+  const t = useTranslations("businesses");
+  const tCommon = useTranslations("common");
+  const toast = useToast();
+  const router = useRouter();
+  const { amend } = useBusinessChanges();
+  const [legalName, setLegalName] = useState(business.legalName);
+  const [businessType, setBusinessType] = useState(business.businessType);
+  const [changeReason, setChangeReason] = useState("");
+
+  const submit = async () => {
+    try {
+      const created = await amend.mutateAsync({
+        businessRecordId: business.id,
+        legalName: legalName.trim(),
+        businessType,
+        changeReason: changeReason.trim(),
+      });
+      toast.success(t("created"));
+      router.push(`/applications/${created.id}`);
+    } catch (e) {
+      toast.error(e);
+    }
+  };
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={t("amendTitle")}
+      description={t("amendBody", { name: business.legalName })}
+      footer={
+        <>
+          <Button variant="outline" onClick={onClose}>
+            {tCommon("cancel")}
+          </Button>
+          <Button onClick={submit} loading={amend.isPending} disabled={!legalName.trim() || !changeReason.trim()}>
+            {tCommon("continue")}
+          </Button>
+        </>
+      }
+    >
+      <TextField label={t("newName")} maxLength={200} value={legalName} onChange={setLegalName} />
+      <BusinessTypeChoice value={businessType} onChange={setBusinessType} legend={t("newType")} />
+      <TextAreaField label={t("reason")} rows={3} maxLength={2000} value={changeReason} onChange={setChangeReason} />
+    </Dialog>
+  );
+}

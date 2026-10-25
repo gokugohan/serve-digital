@@ -1,0 +1,276 @@
+{
+  "app": {
+    "name": "SERVE Business Portal",
+    "short": "SERVE",
+    "org": "Serviço de Registo e Verificação Empresarial",
+    "tagline": "Register and manage your business in Timor-Leste"
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close",
+    "confirm": "Confirm",
+    "continue": "Continue",
+    "back": "Back",
+    "optional": "optional",
+    "download": "Download",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}",
+    "showing": "{from}–{to} of {total}",
+    "errorTitle": "Something went wrong",
+    "notFound": "We could not find this page or item."
+  },
+  "nav": {
+    "applications": "My applications",
+    "businesses": "My businesses",
+    "notifications": "Notifications",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "skipToContent": "Skip to content",
+    "toggleTheme": "Switch light / dark mode",
+    "signIn": "Sign in",
+    "createAccount": "Create account",
+    "signOut": "Sign out"
+  },
+  "home": {
+    "title": "Register your business with SERVE",
+    "lead": "Apply online, upload your documents, and follow your application from submission to decision — without visiting the office.",
+    "start": "Create an account to start",
+    "signIn": "I already have an account",
+    "stepsTitle": "How it works",
+    "steps": {
+      "one": { "title": "Create an account", "body": "Use your email address. It takes a minute." },
+      "two": { "title": "Prepare your application", "body": "Enter your business name and type, and upload your documents." },
+      "three": { "title": "Submit and follow progress", "body": "SERVE checks and reviews it. You are notified at every step." },
+      "four": { "title": "Get your decision", "body": "Once approved, your business is added to the business register." }
+    },
+    "alsoTitle": "Already registered?",
+    "alsoBody": "Sign in to renew your registration or request a change to your business details.",
+    "alsoAction": "Sign in"
+  },
+  "auth": {
+    "signInTitle": "Sign in",
+    "signInLead": "Sign in to continue your applications.",
+    "registerTitle": "Create your account",
+    "registerLead": "You need an account to apply and to follow your applications.",
+    "name": "Full name",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters, including a lowercase letter and a number.",
+    "showPassword": "Show",
+    "hidePassword": "Hide",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "register": "Create account",
+    "registering": "Creating account…",
+    "invalid": "Email or password is incorrect.",
+    "lockedHint": "After several failed attempts the account is locked for a few minutes.",
+    "noAccount": "New to SERVE?",
+    "haveAccount": "Already have an account?",
+    "staffTitle": "This portal is for applicants",
+    "staffMessage": "SERVE staff use the back office. Sign out to use the portal as an applicant.",
+    "restoring": "Checking your session…"
+  },
+  "applicationStatus": {
+    "Draft": "Draft",
+    "Submitted": "Submitted",
+    "CompletenessCheck": "Being reviewed",
+    "ReturnedForCorrection": "Action needed",
+    "InReview": "Being reviewed",
+    "AwaitingDecision": "Being reviewed",
+    "Approved": "Approved",
+    "Rejected": "Not approved",
+    "Closed": "Closed"
+  },
+  "applicationType": {
+    "NewRegistration": "New business registration",
+    "Amendment": "Change of business details",
+    "Renewal": "Registration renewal"
+  },
+  "businessType": {
+    "SoleTrader": "Sole trader",
+    "Partnership": "Partnership",
+    "LimitedLiabilityCompany": "Limited liability company",
+    "ForeignCompany": "Foreign company"
+  },
+  "businessTypeHelp": {
+    "SoleTrader": "One person trading in their own name.",
+    "Partnership": "Two or more people running a business together.",
+    "LimitedLiabilityCompany": "A company whose owners' liability is limited (e.g. Lda).",
+    "ForeignCompany": "A company registered abroad that operates in Timor-Leste."
+  },
+  "recordStatus": {
+    "Draft": "Being set up",
+    "UnderReview": "Being set up",
+    "Active": "Active",
+    "Suspended": "Suspended",
+    "Cancelled": "Cancelled",
+    "Revoked": "Revoked",
+    "Archived": "Archived"
+  },
+  "documentType": {
+    "ArticlesOfIncorporation": "Articles of incorporation / statutes",
+    "Identification": "Identity document",
+    "ProofOfAddress": "Proof of address",
+    "PowerOfAttorney": "Power of attorney",
+    "SupportingDocument": "Supporting document",
+    "ProvisionalRegistrationCertificate": "Provisional registration certificate",
+    "Other": "Other"
+  },
+  "journey": {
+    "Prepare": "Prepare",
+    "Submitted": "Submitted",
+    "Review": "SERVE review",
+    "Decision": "Decision"
+  },
+  "applications": {
+    "title": "My applications",
+    "lead": "Start a new business registration, or continue one you have started.",
+    "start": "Start a new registration",
+    "empty": "You have no applications yet.",
+    "emptyAction": "Start your first registration",
+    "needsYou": "Needs your attention",
+    "inProgress": "With SERVE",
+    "finished": "Finished",
+    "reference": "Reference {ref}",
+    "updated": "Started {date}",
+    "open": "Open"
+  },
+  "start": {
+    "title": "Start a new business registration",
+    "lead": "You can save this as a draft and come back later. Nothing is sent to SERVE until you submit.",
+    "name": "Business name",
+    "nameHint": "The name you want to register, as it should appear on the register.",
+    "type": "Type of business",
+    "typeNote": "Business types shown here are provisional and will be confirmed by SERVE.",
+    "submit": "Create draft",
+    "created": "Draft created. Next, upload your documents."
+  },
+  "application": {
+    "back": "My applications",
+    "reference": "Reference",
+    "type": "Application",
+    "businessType": "Business type",
+    "started": "Started",
+    "submitted": "Submitted",
+    "notSubmitted": "Not yet",
+    "status": {
+      "Draft": {
+        "title": "Finish and submit your application",
+        "body": "Check your details, upload your documents, then submit. You can change things until you submit."
+      },
+      "ReturnedForCorrection": {
+        "title": "SERVE needs you to fix something",
+        "body": "Please correct the items below, upload any missing documents, then resubmit."
+      },
+      "Submitted": {
+        "title": "Your application has been received",
+        "body": "SERVE will check that everything is complete. You will be notified of any change."
+      },
+      "CompletenessCheck": {
+        "title": "SERVE is checking your application",
+        "body": "An officer is checking that all required documents are present."
+      },
+      "InReview": {
+        "title": "SERVE is reviewing your application",
+        "body": "An officer is examining your application against the legal requirements."
+      },
+      "AwaitingDecision": {
+        "title": "A decision will be made soon",
+        "body": "The review is complete. An authorised officer will approve or decline your application."
+      },
+      "Approved": {
+        "title": "Congratulations — your application is approved",
+        "body": "Your business has been added to the business register. SERVE will activate it shortly."
+      },
+      "Rejected": {
+        "title": "Your application was not approved",
+        "body": "The reasons are shown below. You can start a new application at any time."
+      },
+      "Closed": {
+        "title": "This application is closed",
+        "body": "No further action is needed."
+      }
+    },
+    "corrections": "What to fix",
+    "correctionsFrom": "Requested by SERVE on {date}",
+    "reasons": "Reasons given by SERVE",
+    "details": "Business details",
+    "edit": "Edit details",
+    "editTitle": "Edit business details",
+    "saved": "Details saved.",
+    "documents": "Documents",
+    "documentsLead": "Upload clear copies (PDF, JPG or PNG). You can add documents until you submit.",
+    "documentsLocked": "Documents can be added while the application is a draft or needs correction.",
+    "noDocuments": "No documents uploaded yet.",
+    "upload": "Upload a document",
+    "uploadTitle": "Upload a document",
+    "file": "File",
+    "fileHint": "PDF, PNG, JPG, DOCX, TXT or CSV. Maximum 10 MB.",
+    "fileTooBig": "This file is larger than 10 MB.",
+    "docType": "What is this document?",
+    "docTitle": "Name",
+    "docTitlePlaceholder": "Defaults to the file name",
+    "uploaded": "Document uploaded.",
+    "submit": "Submit to SERVE",
+    "resubmit": "Resubmit to SERVE",
+    "submitTitle": "Submit your application?",
+    "submitBody": "SERVE will start checking it. You will not be able to change the details after submitting.",
+    "submitNoDocs": "You have not uploaded any documents. Applications without documents are usually returned for correction.",
+    "submittedDone": "Application submitted. We will notify you of any change.",
+    "history": "Progress",
+    "historyEntry": "{status}",
+    "viewBusiness": "View my businesses"
+  },
+  "businesses": {
+    "title": "My businesses",
+    "lead": "Businesses registered through your approved applications.",
+    "empty": "You have no registered businesses yet. They appear here once a registration is approved.",
+    "number": "Business number",
+    "numberPending": "To be issued",
+    "type": "Type",
+    "registered": "Registered",
+    "expires": "Registration valid until",
+    "noExpiry": "—",
+    "openApplication": "An application for this business is in progress.",
+    "notChangeable": "Changes and renewals are available once SERVE has activated the business.",
+    "renew": "Renew registration",
+    "renewTitle": "Renew registration",
+    "renewBody": "This starts a renewal application for {name}. You can add documents before submitting it.",
+    "renewNotes": "Notes for SERVE",
+    "amend": "Change details",
+    "amendTitle": "Request a change of details",
+    "amendBody": "This starts an application to change the registered details of {name}.",
+    "newName": "Business name",
+    "newType": "Type of business",
+    "reason": "Reason for the change",
+    "created": "Application started. Review it and submit when ready."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "lead": "Updates from SERVE about your applications and businesses.",
+    "markAllRead": "Mark all as read",
+    "markRead": "Mark as read",
+    "empty": "You have no notifications.",
+    "unread": "{count} unread",
+    "unreadMarker": "Unread",
+    "open": "Open notifications",
+    "type": {
+      "Information": "Information",
+      "Warning": "Warning",
+      "ActionRequired": "Action required"
+    }
+  },
+  "footer": {
+    "rights": "Serviço de Registo e Verificação Empresarial, I.P. — Timor-Leste",
+    "help": "Need help? Visit a SERVE office."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "message": "The page you are looking for does not exist or has moved.",
+    "home": "Back to the portal"
+  }
+}
