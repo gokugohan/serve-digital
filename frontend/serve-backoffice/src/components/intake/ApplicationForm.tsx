@@ -1,0 +1,604 @@
+"use client";
+
+import { RecordStatusBadge } from "@/components/common/Page";
+import { ChoiceGroup, SelectField, TextField } from "@/components/form/Field";
+import Button from "@/components/ui/button/Button";
+import { Link } from "@/i18n/navigation";
+import type { Schemas } from "@/lib/api/client";
+import {
+  APPLICANT_CAPACITIES,
+  BUSINESS_TYPES,
+  ID_DOCUMENT_TYPES,
+  MUNICIPALITIES,
+  PERSON_ROLES,
+} from "@/lib/domain";
+import { useDuplicateNames, type ApplicationInput } from "@/lib/queries";
+import { useTranslations } from "next-intl";
+
+// ── Form state ───────────────────────────────────────────────────────────────
+
+export type Activity = { activityCode: string; description: string; isPrimary: boolean };
+export type Person = { fullName: string; identificationNumber: string; role: string; nationality: string };
+
+export type ApplicationFormState = {
+  legalName: string;
+  businessType: string;
+  applicant: {
+    fullName: string;
+    identificationType: string;
+    identificationNumber: string;
+    phoneNumber: string;
+    email: string;
+    capacity: string;
+  };
+  address: { municipality: string; administrativePost: string; suco: string; streetAddress: string };
+  activities: Activity[];
+  people: Person[];
+};
+
+export const emptyActivity = (isPrimary = false): Activity => ({ activityCode: "", description: "", isPrimary });
+export const emptyPerson = (): Person => ({ fullName: "", identificationNumber: "", role: "Owner", nationality: "" });
+
+export const emptyForm = (): ApplicationFormState => ({
+  legalName: "",
+  businessType: "",
+  applicant: {
+    fullName: "",
+    identificationType: "NationalId",
+    identificationNumber: "",
+    phoneNumber: "",
+    email: "",
+    capacity: "Owner",
+  },
+  address: { municipality: "", administrativePost: "", suco: "", streetAddress: "" },
+  activities: [emptyActivity(true)],
+  people: [],
+});
+
+/** Loads an existing application into the form. */
+export function fromApplication(app: Schemas["CaseDetailDto"]): ApplicationFormState {
+  const d = app.application;
+  const base = emptyForm();
+  return {
+    legalName: app.legalName,
+    businessType: app.businessType,
+    applicant: d.applicant
+      ? {
+          fullName: d.applicant.fullName,
+          identificationType: d.applicant.identificationType,
+          identificationNumber: d.applicant.identificationNumber,
+          phoneNumber: d.applicant.phoneNumber ?? "",
+          email: d.applicant.email ?? "",
+          capacity: d.applicant.capacity,
+        }
+      : base.applicant,
+    address: d.address
+      ? {
+          municipality: d.address.municipality,
+          administrativePost: d.address.administrativePost ?? "",
+          suco: d.address.suco ?? "",
+          streetAddress: d.address.streetAddress,
+        }
+      : base.address,
+    activities: d.activities.length
+      ? d.activities.map((a) => ({ activityCode: a.activityCode, description: a.description, isPrimary: a.isPrimary }))
+      : base.activities,
+    people: d.people.map((p) => ({
+      fullName: p.fullName,
+      identificationNumber: p.identificationNumber,
+      role: p.role,
+      nationality: p.nationality ?? "",
+    })),
+  };
+}
+
+const blankToNull = (v: string) => (v.trim() ? v.trim() : null);
+
+/** Converts form state to the API request. Blank rows are dropped. */
+export function toRequest(s: ApplicationFormState): ApplicationInput {
+  return {
+    legalName: s.legalName.trim(),
+    businessType: s.businessType,
+    applicant: {
+      fullName: s.applicant.fullName.trim(),
+      identificationType: s.applicant.identificationType,
+      identificationNumber: s.applicant.identificationNumber.trim(),
+      phoneNumber: blankToNull(s.applicant.phoneNumber),
+      email: blankToNull(s.applicant.email),
+      capacity: s.applicant.capacity,
+    },
+    address: {
+      municipality: s.address.municipality,
+      administrativePost: blankToNull(s.address.administrativePost),
+      suco: blankToNull(s.address.suco),
+      streetAddress: s.address.streetAddress.trim(),
+    },
+    activities: s.activities
+      .filter((a) => a.activityCode.trim() || a.description.trim())
+      .map((a) => ({ activityCode: a.activityCode.trim(), description: a.description.trim(), isPrimary: a.isPrimary })),
+    people: s.people
+      .filter((p) => p.fullName.trim() || p.identificationNumber.trim())
+      .map((p) => ({
+        fullName: p.fullName.trim(),
+        identificationNumber: p.identificationNumber.trim(),
+        role: p.role,
+        nationality: blankToNull(p.nationality),
+      })),
+  };
+}
+
+// ── Validation ───────────────────────────────────────────────────────────────
+
+export type Section = "applicant" | "business" | "activities" | "people";
+export type Errors = Record<string, string>;
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** Mirrors the domain rules (ApplicantDetails, BusinessAddress, MissingApplicationDetails). */
+export function validate(section: Section, s: ApplicationFormState, msg: (key: string) => string): Errors {
+  const e: Errors = {};
+  const req = (key: string, value: string) => {
+    if (!value.trim()) e[key] = msg("required");
+  };
+  if (section === "applicant") {
+    req("applicant.fullName", s.applicant.fullName);
+    req("applicant.identificationNumber", s.applicant.identificationNumber);
+    if (!s.applicant.phoneNumber.trim() && !s.applicant.email.trim()) e["applicant.contact"] = msg("contact");
+    if (s.applicant.email.trim() && !EMAIL.test(s.applicant.email.trim())) e["applicant.email"] = msg("email");
+  }
+  if (section === "business") {
+    req("legalName", s.legalName);
+    req("businessType", s.businessType);
+    req("address.municipality", s.address.municipality);
+    req("address.streetAddress", s.address.streetAddress);
+  }
+  if (section === "activities") {
+    const rows = s.activities.filter((a) => a.activityCode.trim() || a.description.trim());
+    if (rows.length === 0) e["activities"] = msg("activities");
+    s.activities.forEach((a, i) => {
+      if (a.activityCode.trim() || a.description.trim()) {
+        req(`activities.${i}.activityCode`, a.activityCode);
+        req(`activities.${i}.description`, a.description);
+      }
+    });
+    if (rows.length > 0 && !rows.some((a) => a.isPrimary)) e["activities"] = msg("primary");
+  }
+  if (section === "people") {
+    const rows = s.people.filter((p) => p.fullName.trim() || p.identificationNumber.trim());
+    if (rows.length === 0) e["people"] = msg("people");
+    s.people.forEach((p, i) => {
+      if (p.fullName.trim() || p.identificationNumber.trim()) {
+        req(`people.${i}.fullName`, p.fullName);
+        req(`people.${i}.identificationNumber`, p.identificationNumber);
+      }
+    });
+  }
+  return e;
+}
+
+type SectionProps = {
+  value: ApplicationFormState;
+  onChange: (next: ApplicationFormState) => void;
+  errors: Errors;
+};
+
+// ── Sections ─────────────────────────────────────────────────────────────────
+
+export function ApplicantSection({ value, onChange, errors }: SectionProps) {
+  const t = useTranslations("intake.applicant");
+  const tId = useTranslations("idDocumentType");
+  const tCap = useTranslations("applicantCapacity");
+  const a = value.applicant;
+  const set = (patch: Partial<ApplicationFormState["applicant"]>) =>
+    onChange({ ...value, applicant: { ...a, ...patch } });
+
+  return (
+    <div className="grid gap-5 sm:grid-cols-2">
+      <TextField
+        className="sm:col-span-2"
+        label={t("fullName")}
+        maxLength={200}
+        autoComplete="off"
+        value={a.fullName}
+        onChange={(v) => set({ fullName: v })}
+        error={errors["applicant.fullName"]}
+      />
+      <SelectField
+        label={t("idType")}
+        value={a.identificationType}
+        onChange={(v) => set({ identificationType: v })}
+        options={ID_DOCUMENT_TYPES.map((d) => ({ value: d, label: tId(d) }))}
+      />
+      <TextField
+        label={t("idNumber")}
+        maxLength={50}
+        autoComplete="off"
+        value={a.identificationNumber}
+        onChange={(v) => set({ identificationNumber: v })}
+        error={errors["applicant.identificationNumber"]}
+      />
+      <TextField
+        label={t("phone")}
+        maxLength={50}
+        autoComplete="off"
+        value={a.phoneNumber}
+        onChange={(v) => set({ phoneNumber: v })}
+        error={errors["applicant.contact"]}
+      />
+      <TextField
+        label={t("email")}
+        type="email"
+        maxLength={256}
+        autoComplete="off"
+        value={a.email}
+        onChange={(v) => set({ email: v })}
+        error={errors["applicant.email"]}
+        hint={t("contactHint")}
+      />
+      <SelectField
+        className="sm:col-span-2"
+        label={t("capacity")}
+        value={a.capacity}
+        onChange={(v) => set({ capacity: v })}
+        options={APPLICANT_CAPACITIES.map((c) => ({ value: c, label: tCap(c) }))}
+      />
+    </div>
+  );
+}
+
+export function BusinessSection({ value, onChange, errors }: SectionProps) {
+  const t = useTranslations("intake.business");
+  const tBiz = useTranslations("businessType");
+  const ad = value.address;
+  const setAddress = (patch: Partial<ApplicationFormState["address"]>) =>
+    onChange({ ...value, address: { ...ad, ...patch } });
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <TextField
+          label={t("name")}
+          hint={t("nameHint")}
+          maxLength={200}
+          autoComplete="off"
+          value={value.legalName}
+          onChange={(v) => onChange({ ...value, legalName: v })}
+          error={errors["legalName"]}
+        />
+        <DuplicateCheck name={value.legalName} />
+      </div>
+
+      <div>
+        <ChoiceGroup
+          name="businessType"
+          legend={t("type")}
+          value={value.businessType}
+          onChange={(v) => onChange({ ...value, businessType: v })}
+          options={BUSINESS_TYPES.map((b) => ({ value: b, label: tBiz(b) }))}
+        />
+        {errors["businessType"] ? (
+          <p className="mt-1.5 text-theme-xs text-error-500">{errors["businessType"]}</p>
+        ) : (
+          <p className="mt-1.5 text-theme-xs text-gray-400">{t("typeNote")}</p>
+        )}
+      </div>
+
+      <fieldset className="grid gap-5 sm:grid-cols-3">
+        <legend className="mb-3 text-sm font-semibold text-gray-800 dark:text-white/90">{t("address")}</legend>
+        <SelectField
+          label={t("municipality")}
+          value={ad.municipality}
+          onChange={(v) => setAddress({ municipality: v })}
+          placeholder={t("chooseMunicipality")}
+          options={MUNICIPALITIES.map((m) => ({ value: m, label: m }))}
+          error={errors["address.municipality"]}
+        />
+        <TextField
+          label={t("adminPost")}
+          optional
+          maxLength={100}
+          value={ad.administrativePost}
+          onChange={(v) => setAddress({ administrativePost: v })}
+        />
+        <TextField label={t("suco")} optional maxLength={100} value={ad.suco} onChange={(v) => setAddress({ suco: v })} />
+        <TextField
+          className="sm:col-span-3"
+          label={t("street")}
+          placeholder={t("streetPlaceholder")}
+          maxLength={300}
+          value={ad.streetAddress}
+          onChange={(v) => setAddress({ streetAddress: v })}
+          error={errors["address.streetAddress"]}
+        />
+      </fieldset>
+    </div>
+  );
+}
+
+function DuplicateCheck({ name }: { name: string }) {
+  const t = useTranslations("intake.business");
+  const { data, isFetching } = useDuplicateNames(name);
+  if (name.trim().length < 3 || (!data && isFetching)) return null;
+  if (!data?.length) return <p className="mt-2 text-theme-xs text-success-600 dark:text-success-500">{t("noDuplicates")}</p>;
+  return (
+    <div role="status" className="mt-3 rounded-xl border border-warning-300 bg-warning-50 p-4 dark:border-warning-500/30 dark:bg-warning-500/10">
+      <p className="text-sm font-semibold text-gray-800 dark:text-white/90">{t("duplicatesTitle")}</p>
+      <p className="mt-0.5 text-theme-xs text-gray-600 dark:text-gray-300">{t("duplicatesHelp")}</p>
+      <ul className="mt-2 space-y-1">
+        {data.slice(0, 5).map((d) => (
+          <li key={d.id} className="flex flex-wrap items-center gap-2 text-theme-sm">
+            <Link href={`/register/${d.id}`} target="_blank" className="font-medium text-brand-600 hover:underline dark:text-brand-400">
+              {d.legalName}
+            </Link>
+            <RecordStatusBadge status={d.status} />
+            {d.businessNumber && <span className="font-mono text-theme-xs text-gray-500">{d.businessNumber}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function ActivitiesSection({ value, onChange, errors }: SectionProps) {
+  const t = useTranslations("intake.activities");
+  const update = (i: number, patch: Partial<Activity>) =>
+    onChange({
+      ...value,
+      activities: value.activities.map((a, j) =>
+        // Only one primary activity: choosing a new one clears the others
+        j === i ? { ...a, ...patch } : patch.isPrimary ? { ...a, isPrimary: false } : a,
+      ),
+    });
+
+  return (
+    <div className="space-y-4">
+      {errors["activities"] && (
+        <p role="alert" className="text-sm text-error-500">
+          {errors["activities"]}
+        </p>
+      )}
+      {value.activities.map((a, i) => (
+        <fieldset key={i} className="rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+          <legend className="px-1 text-theme-xs font-medium text-gray-500">{t("item", { n: i + 1 })}</legend>
+          <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
+            <TextField
+              label={t("code")}
+              placeholder={t("codePlaceholder")}
+              maxLength={20}
+              value={a.activityCode}
+              onChange={(v) => update(i, { activityCode: v })}
+              error={errors[`activities.${i}.activityCode`]}
+            />
+            <TextField
+              label={t("description")}
+              placeholder={t("descriptionPlaceholder")}
+              maxLength={500}
+              value={a.description}
+              onChange={(v) => update(i, { description: v })}
+              error={errors[`activities.${i}.description`]}
+            />
+          </div>
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+            <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+              <input
+                type="radio"
+                name="primaryActivity"
+                checked={a.isPrimary}
+                onChange={() => update(i, { isPrimary: true })}
+                className="size-4 accent-brand-500"
+              />
+              {t("primary")}
+            </label>
+            {value.activities.length > 1 && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => onChange({ ...value, activities: value.activities.filter((_, j) => j !== i) })}
+              >
+                {t("remove")}
+              </Button>
+            )}
+          </div>
+        </fieldset>
+      ))}
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={() =>
+          onChange({ ...value, activities: [...value.activities, emptyActivity(value.activities.length === 0)] })
+        }
+      >
+        {t("add")}
+      </Button>
+    </div>
+  );
+}
+
+export function PeopleSection({ value, onChange, errors }: SectionProps) {
+  const t = useTranslations("intake.people");
+  const tRole = useTranslations("personRole");
+  const update = (i: number, patch: Partial<Person>) =>
+    onChange({ ...value, people: value.people.map((p, j) => (j === i ? { ...p, ...patch } : p)) });
+
+  const applicantListed = value.people.some(
+    (p) => p.identificationNumber.trim() && p.identificationNumber.trim() === value.applicant.identificationNumber.trim(),
+  );
+  const addApplicant = () =>
+    onChange({
+      ...value,
+      people: [
+        ...value.people.filter((p) => p.fullName.trim() || p.identificationNumber.trim()),
+        {
+          fullName: value.applicant.fullName,
+          identificationNumber: value.applicant.identificationNumber,
+          role: value.applicant.capacity === "Director" ? "Director" : value.applicant.capacity === "Owner" ? "Owner" : "LegalRepresentative",
+          nationality: "",
+        },
+      ],
+    });
+
+  return (
+    <div className="space-y-4">
+      {errors["people"] && (
+        <p role="alert" className="text-sm text-error-500">
+          {errors["people"]}
+        </p>
+      )}
+      {value.people.map((p, i) => (
+        <fieldset key={i} className="rounded-xl border border-gray-200 p-4 dark:border-gray-800">
+          <legend className="px-1 text-theme-xs font-medium text-gray-500">{t("item", { n: i + 1 })}</legend>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <TextField
+              label={t("fullName")}
+              maxLength={200}
+              value={p.fullName}
+              onChange={(v) => update(i, { fullName: v })}
+              error={errors[`people.${i}.fullName`]}
+            />
+            <TextField
+              label={t("idNumber")}
+              maxLength={50}
+              value={p.identificationNumber}
+              onChange={(v) => update(i, { identificationNumber: v })}
+              error={errors[`people.${i}.identificationNumber`]}
+            />
+            <SelectField
+              label={t("role")}
+              value={p.role}
+              onChange={(v) => update(i, { role: v })}
+              options={PERSON_ROLES.map((r) => ({ value: r, label: tRole(r) }))}
+            />
+            <TextField
+              label={t("nationality")}
+              optional
+              maxLength={100}
+              value={p.nationality}
+              onChange={(v) => update(i, { nationality: v })}
+            />
+          </div>
+          <Button
+            size="sm"
+            variant="ghost"
+            className="mt-2"
+            onClick={() => onChange({ ...value, people: value.people.filter((_, j) => j !== i) })}
+          >
+            {t("remove")}
+          </Button>
+        </fieldset>
+      ))}
+      <div className="flex flex-wrap gap-2">
+        {!applicantListed && value.applicant.fullName.trim() && (
+          <Button size="sm" onClick={addApplicant}>
+            {t("addApplicant")}
+          </Button>
+        )}
+        <Button size="sm" variant="outline" onClick={() => onChange({ ...value, people: [...value.people, emptyPerson()] })}>
+          {t("add")}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+// ── Read-only summary (wizard review step and application page) ─────────────
+
+export function ApplicationSummary({
+  value,
+  onEdit,
+}: {
+  value: ApplicationInput;
+  onEdit?: (section: Section) => void;
+}) {
+  const t = useTranslations("application.details");
+  const tIntake = useTranslations("intake");
+  const tBiz = useTranslations("businessType");
+  const tId = useTranslations("idDocumentType");
+  const tCap = useTranslations("applicantCapacity");
+  const tRole = useTranslations("personRole");
+  const label = (fn: { has: (k: string) => boolean; (k: string): string }, key: string) => (fn.has(key) ? fn(key) : key);
+  const address = [value.address.streetAddress, value.address.suco, value.address.administrativePost, value.address.municipality]
+    .filter(Boolean)
+    .join(", ");
+
+
+  return (
+    <div className="space-y-5">
+      <SummaryBlock title={t("applicant")} editLabel={tIntake("review.edit")} onEdit={onEdit && (() => onEdit("applicant"))}>
+        <p className="font-medium">{value.applicant.fullName || t("none")}</p>
+        <p className="text-gray-600 dark:text-gray-300">
+          {label(tId, value.applicant.identificationType)} · {value.applicant.identificationNumber || "—"}
+        </p>
+        <p className="text-gray-600 dark:text-gray-300">
+          {[value.applicant.phoneNumber, value.applicant.email].filter(Boolean).join(" · ") || "—"}
+        </p>
+        <p className="text-gray-600 dark:text-gray-300">
+          {t("capacity")}: {label(tCap, value.applicant.capacity)}
+        </p>
+      </SummaryBlock>
+      <SummaryBlock title={tIntake("steps.business")} editLabel={tIntake("review.edit")} onEdit={onEdit && (() => onEdit("business"))}>
+        <p className="font-medium">{value.legalName || t("none")}</p>
+        <p className="text-gray-600 dark:text-gray-300">{value.businessType ? label(tBiz, value.businessType) : "—"}</p>
+        <p className="mt-1 text-gray-600 dark:text-gray-300">
+          {t("address")}: {address || t("none")}
+        </p>
+      </SummaryBlock>
+      <SummaryBlock title={t("activities")} editLabel={tIntake("review.edit")} onEdit={onEdit && (() => onEdit("activities"))}>
+        {value.activities.length === 0 ? (
+          t("none")
+        ) : (
+          <ul className="space-y-1">
+            {value.activities.map((a, i) => (
+              <li key={i}>
+                <span className="font-mono text-theme-xs text-gray-500">{a.activityCode}</span> {a.description}
+                {a.isPrimary && <span className="ms-2 text-theme-xs font-medium text-brand-600 dark:text-brand-400">{t("primary")}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </SummaryBlock>
+      <SummaryBlock title={t("people")} editLabel={tIntake("review.edit")} onEdit={onEdit && (() => onEdit("people"))}>
+        {value.people.length === 0 ? (
+          t("none")
+        ) : (
+          <ul className="space-y-1">
+            {value.people.map((p, i) => (
+              <li key={i}>
+                <span className="font-medium">{p.fullName}</span>{" "}
+                <span className="text-gray-500">
+                  · {label(tRole, p.role)} · {p.identificationNumber}
+                  {p.nationality ? ` · ${p.nationality}` : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </SummaryBlock>
+    </div>
+  );
+}
+
+function SummaryBlock({
+  title,
+  editLabel,
+  onEdit,
+  children,
+}: {
+  title: string;
+  editLabel: string;
+  onEdit?: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="border-b border-gray-100 pb-5 last:border-0 last:pb-0 dark:border-gray-800">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h3 className="text-theme-xs font-medium text-gray-500 uppercase dark:text-gray-400">{title}</h3>
+        {onEdit && (
+          <Button size="sm" variant="ghost" onClick={onEdit}>
+            {editLabel}
+          </Button>
+        )}
+      </div>
+      <div className="text-sm text-gray-800 dark:text-white/90">{children}</div>
+    </section>
+  );
+}

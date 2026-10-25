@@ -1,0 +1,619 @@
+{
+  "app": {
+    "name": "SERVE Back Office",
+    "org": "Serviço de Registo e Verificação Empresarial",
+    "tagline": "Business registration and verification for Timor-Leste"
+  },
+  "common": {
+    "loading": "Loading…",
+    "retry": "Try again",
+    "cancel": "Cancel",
+    "save": "Save",
+    "close": "Close",
+    "confirm": "Confirm",
+    "search": "Search",
+    "all": "All",
+    "none": "None",
+    "unknownUser": "Unknown user",
+    "system": "System",
+    "you": "You",
+    "viewAll": "View all",
+    "download": "Download",
+    "optional": "optional",
+    "required": "required",
+    "previous": "Previous",
+    "next": "Next",
+    "pageOf": "Page {page} of {pages}",
+    "showing": "{from}–{to} of {total}",
+    "errorTitle": "Something went wrong",
+    "noPermission": "You do not have permission to view this page.",
+    "notFound": "This item could not be found."
+  },
+  "nav": {
+    "groups": {
+      "work": "Work",
+      "oversight": "Oversight",
+      "system": "System"
+    },
+    "overview": "Overview",
+    "applications": "Applications",
+    "register": "Business register",
+    "documents": "Documents",
+    "reports": "Reports",
+    "notifications": "Notifications",
+    "jobs": "Background jobs",
+    "toggleSidebar": "Toggle sidebar",
+    "skipToContent": "Skip to content",
+    "toggleTheme": "Switch light / dark mode",
+    "newRegistration": "New registration"
+  },
+  "auth": {
+    "title": "Sign in",
+    "subtitle": "Staff access for SERVE officers, supervisors and administrators.",
+    "email": "Email",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "invalid": "Email or password is incorrect.",
+    "lockedHint": "After several failed attempts the account is locked for a few minutes.",
+    "applicantTitle": "This is the staff back office",
+    "applicantMessage": "Applicants use the SERVE applicant portal to start and track applications.",
+    "signOut": "Sign out",
+    "restoring": "Checking your session…"
+  },
+  "roles": {
+    "Administrator": "Administrator",
+    "RegistrationOfficer": "Registration officer",
+    "Supervisor": "Supervisor",
+    "Applicant": "Applicant"
+  },
+  "applicationStatus": {
+    "Draft": "Draft",
+    "Submitted": "Submitted",
+    "CompletenessCheck": "Completeness check",
+    "ReturnedForCorrection": "Returned for correction",
+    "InReview": "In review",
+    "AwaitingDecision": "Awaiting decision",
+    "Approved": "Approved",
+    "Rejected": "Rejected",
+    "Closed": "Closed"
+  },
+  "applicationStatusHelp": {
+    "Draft": "The applicant is still preparing it. It has not been sent to SERVE.",
+    "Submitted": "Received by SERVE. Waiting for an officer to check that it is complete.",
+    "CompletenessCheck": "An officer is checking that every required document is present.",
+    "ReturnedForCorrection": "Sent back to the applicant to fix missing or incorrect items.",
+    "InReview": "Complete. An officer is examining the content against legal requirements.",
+    "AwaitingDecision": "Review finished. Waiting for an authorised officer to approve or reject.",
+    "Approved": "Approved. The business has been added to the business register.",
+    "Rejected": "Rejected. The reasons are recorded on the application.",
+    "Closed": "Finished and archived.",
+    "DraftCounter": "Being captured at the SERVE office. It has not been submitted yet."
+  },
+  "applicationStage": {
+    "Submitted": "Submitted",
+    "CompletenessCheck": "Completeness",
+    "InReview": "Review",
+    "AwaitingDecision": "Decision",
+    "Decided": "Outcome"
+  },
+  "applicationType": {
+    "NewRegistration": "New registration",
+    "Amendment": "Amendment",
+    "Renewal": "Renewal"
+  },
+  "businessType": {
+    "SoleTrader": "Sole trader",
+    "Partnership": "Partnership",
+    "LimitedLiabilityCompany": "Limited liability company",
+    "ForeignCompany": "Foreign company"
+  },
+  "recordStatus": {
+    "Draft": "Draft",
+    "UnderReview": "Under review",
+    "Active": "Active",
+    "Suspended": "Suspended",
+    "Cancelled": "Cancelled",
+    "Revoked": "Revoked",
+    "Archived": "Archived"
+  },
+  "documentType": {
+    "ArticlesOfIncorporation": "Articles of incorporation / statutes",
+    "Identification": "Identity document",
+    "ProofOfAddress": "Proof of address",
+    "PowerOfAttorney": "Power of attorney",
+    "SupportingDocument": "Supporting document",
+    "ProvisionalRegistrationCertificate": "Provisional registration certificate",
+    "Other": "Other"
+  },
+  "activity": {
+    "Case": {
+      "Created": "Application started",
+      "AmendmentCreated": "Amendment application started",
+      "RenewalCreated": "Renewal application started",
+      "Submitted": "Application submitted",
+      "Assigned": "Application assigned",
+      "CompletenessReviewed": "Completeness check recorded",
+      "CorrectionRequested": "Returned for correction",
+      "ReviewRecorded": "Review recorded",
+      "DecisionRecorded": "Decision recorded",
+      "Captured": "Application captured at office",
+      "ApplicationUpdated": "Application details updated",
+      "DraftUpdated": "Draft updated"
+    },
+    "BusinessRecord": {
+      "Created": "Business added to register",
+      "Updated": "Business details updated",
+      "Amended": "Business amended",
+      "Renewed": "Registration renewed",
+      "Activated": "Business activated",
+      "Suspended": "Business suspended",
+      "Revoked": "Registration revoked"
+    },
+    "BusinessActivity": {
+      "Added": "Business activity added",
+      "Ended": "Business activity ended"
+    },
+    "BusinessRepresentative": {
+      "Added": "Representative added",
+      "Revoked": "Representative removed"
+    },
+    "Document": {
+      "Uploaded": "Document uploaded",
+      "Generated": "Certificate generated"
+    },
+    "fallback": "{action}",
+    "by": "by {name}"
+  },
+  "overview": {
+    "title": "Overview",
+    "subtitle": "Where applications are in the process, and what changed recently.",
+    "kpiOpen": "Open applications",
+    "kpiOpenHint": "Submitted, being checked, in review or awaiting a decision",
+    "kpiDecision": "Awaiting decision",
+    "kpiDecisionHint": "Reviewed and ready for approve / reject",
+    "kpiCorrection": "Returned for correction",
+    "kpiCorrectionHint": "Waiting on the applicant",
+    "kpiActive": "Active businesses",
+    "kpiActiveHint": "Currently on the business register",
+    "byStage": "Applications by stage",
+    "byStageHint": "All applications, by current status. Select a row to see them.",
+    "register": "Business register",
+    "registerHint": "Registered businesses by status",
+    "recent": "Recent activity",
+    "noActivity": "No activity yet.",
+    "updated": "Updated {time}",
+    "total": "{count} total"
+  },
+  "applications": {
+    "title": "Applications",
+    "subtitle": "Every application to SERVE: new registrations, amendments and renewals.",
+    "tabs": {
+      "needsAction": "Needs action",
+      "mine": "Assigned to me",
+      "returned": "With applicant",
+      "decided": "Decided",
+      "all": "All",
+      "drafts": "Drafts"
+    },
+    "searchPlaceholder": "Search by reference or business name",
+    "statusFilter": "Status",
+    "anyStatus": "Any status",
+    "col": {
+      "reference": "Reference",
+      "business": "Business",
+      "type": "Type",
+      "status": "Status",
+      "assignee": "Assigned to",
+      "submitted": "Submitted"
+    },
+    "unassigned": "Unassigned",
+    "notSubmitted": "Not submitted",
+    "empty": "No applications match these filters.",
+    "emptyNeedsAction": "Nothing is waiting for action. New submissions will appear here.",
+    "newRegistration": "New registration",
+    "emptyDrafts": "No draft applications. Start a new registration for an applicant at the counter."
+  },
+  "application": {
+    "back": "All applications",
+    "applicant": "Applicant",
+    "businessType": "Business type",
+    "applicationType": "Application type",
+    "created": "Started",
+    "submitted": "Submitted",
+    "assignedTo": "Assigned to",
+    "unassigned": "Not assigned",
+    "registeredBusiness": "Registered business",
+    "viewInRegister": "View in register",
+    "currentStage": "Current stage",
+    "nextStep": "Next step",
+    "tabs": {
+      "work": "Work on this application",
+      "history": "History",
+      "documents": "Documents"
+    },
+    "next": {
+      "Draft": "Complete the application, attach documents, and submit it.",
+      "Submitted": "Check that every required document is present.",
+      "CompletenessCheck": "Record whether the application is complete.",
+      "ReturnedForCorrection": "The applicant fixes the listed items and resubmits.",
+      "InReview": "Examine the application and record your findings.",
+      "AwaitingDecision": "An authorised officer approves or rejects it, with reasons.",
+      "Approved": "No further action needed.",
+      "Rejected": "No further action needed.",
+      "Closed": "No further action needed."
+    },
+    "noActions": "There is nothing for you to do on this application right now.",
+    "noActionsRole": "The next step needs a role you do not have.",
+    "assign": {
+      "title": "Assign",
+      "help": "Choose the officer responsible for this application.",
+      "officer": "Officer",
+      "choose": "Choose an officer",
+      "notes": "Note for the officer",
+      "submit": "Assign",
+      "done": "Application assigned."
+    },
+    "completeness": {
+      "title": "Completeness check",
+      "help": "Are all required documents present and readable?",
+      "complete": "Complete — move to review",
+      "incomplete": "Incomplete — return to applicant",
+      "notes": "Notes",
+      "submit": "Record result",
+      "doneComplete": "Marked complete. The application is now in review.",
+      "doneIncomplete": "Marked incomplete. It has been returned to the applicant."
+    },
+    "review": {
+      "title": "Review",
+      "help": "Record what you found and what you recommend. The application then waits for a decision.",
+      "findings": "Findings",
+      "recommendation": "Recommendation",
+      "recommendationPlaceholder": "e.g. Approve",
+      "submit": "Record review",
+      "done": "Review recorded. The application is now awaiting a decision."
+    },
+    "correction": {
+      "title": "Return for correction",
+      "help": "Send the application back to the applicant with a list of what to fix.",
+      "open": "Return for correction…",
+      "item": "Item {n}",
+      "field": "Field or document",
+      "fieldPlaceholder": "e.g. Articles of incorporation",
+      "description": "What is wrong",
+      "descriptionPlaceholder": "e.g. The signature page is missing",
+      "addItem": "Add another item",
+      "removeItem": "Remove",
+      "instructions": "Instructions to the applicant",
+      "submit": "Return to applicant",
+      "done": "Returned to the applicant for correction."
+    },
+    "decision": {
+      "title": "Decision",
+      "help": "This is the formal administrative decision. It is recorded permanently.",
+      "reviewerFindings": "Reviewer findings",
+      "reviewerRecommendation": "Recommendation: {value}",
+      "approve": "Approve",
+      "reject": "Reject",
+      "reasons": "Reasons",
+      "reasonsHelp": "Recorded on the application and shared with the applicant.",
+      "submit": "Record decision",
+      "confirmTitle": "Record this decision?",
+      "confirmApprove": "Approving adds {name} to the business register. This cannot be undone here.",
+      "confirmReject": "Rejecting closes {name}'s application. This cannot be undone here.",
+      "doneApproved": "Approved. The business has been added to the register.",
+      "doneRejected": "Rejected. The reasons have been recorded."
+    },
+    "certificate": {
+      "title": "Provisional certificate",
+      "help": "Generates a provisional registration summary with the required disclaimer.",
+      "submit": "Generate certificate",
+      "done": "Certificate generated. It is listed under Documents."
+    },
+    "corrections": "Requested corrections",
+    "history": {
+      "statusChange": "{from} → {to}",
+      "created": "Application started",
+      "completeness": "Completeness check: {outcome}",
+      "correction": "Returned for correction",
+      "review": "Review recorded",
+      "decision": "Decision: {outcome}",
+      "assignment": "Assigned to",
+      "empty": "No history yet."
+    },
+    "completenessOutcome": {
+      "Complete": "complete",
+      "Incomplete": "incomplete"
+    },
+    "decisionOutcome": {
+      "Approved": "approved",
+      "Rejected": "rejected"
+    },
+    "details": {
+      "title": "Application",
+      "channelCounter": "Captured at SERVE office",
+      "channelOnline": "Submitted online",
+      "applicant": "Applicant",
+      "contact": "Contact",
+      "idDocument": "Identity document",
+      "capacity": "Applying as",
+      "address": "Registered address",
+      "activities": "Activities",
+      "people": "Owners & representatives",
+      "primary": "Primary",
+      "none": "Not provided",
+      "edit": "Edit application",
+      "incomplete": "Not ready to submit",
+      "incompleteHelp": "Still needed: {items}."
+    },
+    "submit": {
+      "title": "Submit the application",
+      "help": "Check the documents with the applicant, then submit. SERVE processing starts after submission.",
+      "helpResubmit": "Make the requested corrections, then resubmit.",
+      "documents": "{count, plural, =0 {No documents attached} one {# document attached} other {# documents attached}}",
+      "submit": "Submit application",
+      "resubmit": "Resubmit application",
+      "confirmTitle": "Submit this application?",
+      "confirmBody": "It moves to the completeness check. Details can no longer be edited unless it is returned for correction.",
+      "noDocsWarning": "No documents are attached. Submit anyway?",
+      "done": "Application submitted."
+    },
+    "capturedBy": "Captured by",
+    "noActionsOwnWork": "Separation of duties: you reviewed or captured this application, so another authorised officer must record the decision."
+  },
+  "register": {
+    "title": "Business register",
+    "subtitle": "Businesses registered with SERVE, and their current standing.",
+    "searchPlaceholder": "Search by business name",
+    "anyStatus": "Any status",
+    "col": {
+      "number": "Business number",
+      "name": "Business name",
+      "type": "Type",
+      "status": "Status",
+      "registered": "Registered"
+    },
+    "noNumber": "Not yet issued",
+    "empty": "No businesses match these filters."
+  },
+  "record": {
+    "back": "Business register",
+    "number": "Business number",
+    "type": "Business type",
+    "registered": "Registered",
+    "updated": "Last updated",
+    "expires": "Registration expires",
+    "renewed": "Last renewed",
+    "tabs": {
+      "activities": "Activities",
+      "representatives": "Representatives",
+      "history": "Change history",
+      "documents": "Documents"
+    },
+    "activities": {
+      "empty": "No business activities recorded.",
+      "code": "Activity code",
+      "description": "Description",
+      "primary": "Primary activity",
+      "since": "Since {date}",
+      "ended": "Ended {date}",
+      "add": "Add activity",
+      "end": "End",
+      "endConfirm": "End this activity? It stays in the history.",
+      "added": "Activity added.",
+      "endedDone": "Activity ended."
+    },
+    "representatives": {
+      "empty": "No representatives recorded.",
+      "name": "Full name",
+      "idNumber": "Identification number",
+      "role": "Role",
+      "rolePlaceholder": "e.g. Director",
+      "notes": "Notes",
+      "appointed": "Appointed {date}",
+      "revoked": "Removed {date}",
+      "add": "Add representative",
+      "remove": "Remove",
+      "removeTitle": "Remove representative",
+      "removeReason": "Reason",
+      "added": "Representative added.",
+      "removed": "Representative removed."
+    },
+    "history": {
+      "empty": "No changes recorded.",
+      "change": "{field} changed",
+      "from": "From",
+      "to": "To",
+      "reason": "Reason: {reason}"
+    },
+    "actions": {
+      "activate": "Activate",
+      "activateConfirm": "Activate this business? It will show as active on the register.",
+      "suspend": "Suspend",
+      "suspendTitle": "Suspend business",
+      "suspendHelp": "A suspended business stays on the register but is not in good standing.",
+      "revoke": "Revoke registration",
+      "revokeTitle": "Revoke registration",
+      "revokeHelp": "Revoking removes the business's legal registration. This cannot be reversed here.",
+      "reason": "Reason",
+      "done": "Business status updated."
+    },
+    "address": "Registered address"
+  },
+  "documents": {
+    "title": "Documents",
+    "subtitle": "Files attached to applications and registered businesses. Each version is fingerprinted (SHA-256) so changes can be detected.",
+    "upload": "Upload document",
+    "uploadTitle": "Upload a document",
+    "file": "File",
+    "fileHint": "PDF, PNG, JPG, DOCX, TXT or CSV. Maximum 10 MB.",
+    "docTitle": "Title",
+    "docTitlePlaceholder": "Defaults to the file name",
+    "type": "Document type",
+    "attachTo": "Attach to application reference",
+    "attachToPlaceholder": "Optional — paste the application ID",
+    "description": "Description",
+    "submit": "Upload",
+    "uploaded": "Document uploaded.",
+    "anyType": "Any type",
+    "col": {
+      "title": "Document",
+      "type": "Type",
+      "version": "Version",
+      "size": "Size",
+      "added": "Added"
+    },
+    "version": "v{n}",
+    "empty": "No documents yet.",
+    "details": "Document details",
+    "versions": "Versions",
+    "fingerprint": "SHA-256 fingerprint",
+    "copy": "Copy",
+    "copied": "Copied",
+    "uploadedAt": "Uploaded {date} by",
+    "fileTooBig": "This file is larger than 10 MB.",
+    "attachToInvalid": "Enter a valid application ID, or leave this empty."
+  },
+  "reports": {
+    "title": "Reports",
+    "subtitle": "Filter applications and export the result as CSV.",
+    "from": "From",
+    "to": "To",
+    "status": "Status",
+    "type": "Application type",
+    "anyStatus": "Any status",
+    "anyType": "Any type",
+    "export": "Export CSV",
+    "resultCount": "{count, plural, =0 {No applications} one {# application} other {# applications}}",
+    "empty": "No applications match these filters."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Messages about applications and businesses you work on.",
+    "markAllRead": "Mark all as read",
+    "markRead": "Mark as read",
+    "empty": "You have no notifications.",
+    "unread": "{count} unread",
+    "unreadMarker": "Unread",
+    "open": "Open notifications",
+    "type": {
+      "Information": "Information",
+      "Warning": "Warning",
+      "ActionRequired": "Action required"
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "message": "The page you are looking for does not exist or has moved.",
+    "home": "Back to overview"
+  },
+  "idDocumentType": {
+    "NationalId": "National identity card (Bilhete de Identidade)",
+    "ElectoralCard": "Electoral card",
+    "Passport": "Passport",
+    "ResidencePermit": "Residence permit"
+  },
+  "applicantCapacity": {
+    "Owner": "Owner",
+    "Director": "Director",
+    "LegalRepresentative": "Legal representative",
+    "AuthorisedAgent": "Authorised agent (power of attorney)"
+  },
+  "personRole": {
+    "Owner": "Owner",
+    "Partner": "Partner",
+    "Shareholder": "Shareholder",
+    "Director": "Director",
+    "Manager": "Manager",
+    "LegalRepresentative": "Legal representative"
+  },
+  "intake": {
+    "title": "New business registration",
+    "subtitle": "Capture the application for an applicant at the SERVE office. You can save it as a draft, attach documents, and submit when it is complete.",
+    "back": "Applications",
+    "steps": {
+      "applicant": "Applicant",
+      "business": "Business",
+      "activities": "Activities",
+      "people": "Owners & representatives",
+      "review": "Review"
+    },
+    "stepOf": "Step {n} of {total}",
+    "next": "Next",
+    "previous": "Back",
+    "create": "Create application",
+    "created": "Application created. Attach the documents, then submit it.",
+    "applicant": {
+      "title": "Who is applying?",
+      "help": "The person at the counter. They do not need a SERVE account.",
+      "fullName": "Full name",
+      "idType": "Identity document",
+      "idNumber": "Document number",
+      "phone": "Phone number",
+      "email": "Email",
+      "contactHint": "Give at least a phone number or an email so SERVE can contact the applicant.",
+      "capacity": "Applying as"
+    },
+    "business": {
+      "title": "About the business",
+      "name": "Proposed business name",
+      "nameHint": "As it should appear on the business register.",
+      "type": "Type of business",
+      "typeNote": "Business types are provisional pending confirmation of Timor-Leste legal forms.",
+      "duplicatesTitle": "Similar names already on the register",
+      "duplicatesHelp": "Check with the applicant that this is a different business before continuing.",
+      "noDuplicates": "No similar names found on the register.",
+      "address": "Registered address",
+      "municipality": "Municipality",
+      "chooseMunicipality": "Choose a municipality",
+      "adminPost": "Administrative post",
+      "suco": "Suco",
+      "street": "Street address",
+      "streetPlaceholder": "Street, number, building or landmark"
+    },
+    "activities": {
+      "title": "What will the business do?",
+      "help": "Add each economic activity. Mark one as the primary activity.",
+      "code": "Activity code",
+      "codePlaceholder": "e.g. 5610",
+      "description": "Description",
+      "descriptionPlaceholder": "e.g. Restaurant and café",
+      "primary": "Primary activity",
+      "add": "Add activity",
+      "remove": "Remove",
+      "item": "Activity {n}"
+    },
+    "people": {
+      "title": "Owners and representatives",
+      "help": "Everyone who owns or legally represents the business.",
+      "fullName": "Full name",
+      "idNumber": "Identity document number",
+      "role": "Role",
+      "nationality": "Nationality",
+      "add": "Add person",
+      "addApplicant": "Add the applicant",
+      "remove": "Remove",
+      "item": "Person {n}"
+    },
+    "review": {
+      "title": "Check the application",
+      "help": "Confirm the details with the applicant. After creating the application you will attach documents and submit it.",
+      "edit": "Change"
+    },
+    "errors": {
+      "required": "Required.",
+      "contact": "Enter a phone number or an email.",
+      "email": "Enter a valid email address.",
+      "activities": "Add at least one activity.",
+      "primary": "Mark one activity as primary.",
+      "people": "Add at least one owner or representative."
+    },
+    "edit": {
+      "title": "Edit application",
+      "save": "Save changes",
+      "saved": "Application details saved."
+    }
+  }
+}

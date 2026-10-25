@@ -1,0 +1,379 @@
+"use client";
+
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
+import { api, unwrap, type Schemas } from "./api/client";
+
+// ── Query keys ───────────────────────────────────────────────────────────────
+
+export const keys = {
+  dashboard: ["dashboard"] as const,
+  applications: (filters?: object) => ["applications", filters ?? {}] as const,
+  application: (id: string) => ["applications", "detail", id] as const,
+  records: (filters?: object) => ["records", filters ?? {}] as const,
+  record: (id: string) => ["records", "detail", id] as const,
+  recordActivities: (id: string) => ["records", "detail", id, "activities"] as const,
+  recordRepresentatives: (id: string) => ["records", "detail", id, "representatives"] as const,
+  documents: (filters?: object) => ["documents", filters ?? {}] as const,
+  document: (id: string) => ["documents", "detail", id] as const,
+  report: (filters?: object) => ["report", filters ?? {}] as const,
+  notifications: ["notifications"] as const,
+  users: ["users"] as const,
+};
+
+// ── Dashboard ────────────────────────────────────────────────────────────────
+
+export const useDashboard = (enabled = true) =>
+  useQuery({
+    queryKey: keys.dashboard,
+    queryFn: () => unwrap(api.GET("/api/v1/dashboard/summary")),
+    enabled,
+  });
+
+// ── Applications ─────────────────────────────────────────────────────────────
+
+export type ApplicationFilters = {
+  status?: string; // one status or comma-separated list
+  searchTerm?: string;
+  assignedToUserId?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export const useApplications = (filters: ApplicationFilters) =>
+  useQuery({
+    queryKey: keys.applications(filters),
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/v1/registration-cases", {
+          params: { query: { pageSize: 20, ...filters, searchTerm: filters.searchTerm || undefined } },
+        }),
+      ),
+    placeholderData: keepPreviousData,
+  });
+
+export const useApplication = (id: string) =>
+  useQuery({
+    queryKey: keys.application(id),
+    queryFn: () => unwrap(api.GET("/api/v1/registration-cases/{id}", { params: { path: { id } } })),
+  });
+
+/** Invalidates everything an application workflow action can change. */
+function useInvalidateApplication(id: string) {
+  const qc = useQueryClient();
+  return () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: keys.application(id) }),
+      qc.invalidateQueries({ queryKey: ["applications"] }),
+      qc.invalidateQueries({ queryKey: keys.dashboard }),
+      qc.invalidateQueries({ queryKey: ["records"] }),
+      qc.invalidateQueries({ queryKey: ["documents"] }),
+      qc.invalidateQueries({ queryKey: keys.notifications }),
+    ]);
+}
+
+// ── Counter intake ───────────────────────────────────────────────────────────
+
+export type ApplicationInput = Schemas["ApplicationRequest"];
+
+export function useCaptureApplication() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: ApplicationInput) => unwrap(api.POST("/api/v1/registration-cases/intake", { body })),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ["applications"] }),
+        qc.invalidateQueries({ queryKey: keys.dashboard }),
+      ]),
+  });
+}
+
+/** Possible duplicates of a proposed business name (FR-011). Runs once the name is 3+ characters. */
+export function useDuplicateNames(legalName: string) {
+  const name = legalName.trim();
+  return useQuery({
+    queryKey: ["duplicates", name.toLowerCase()],
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/business-records/check-duplicate", { params: { query: { legalName: name } } })),
+    enabled: name.length >= 3,
+    staleTime: 60_000,
+  });
+}
+
+export function useApplicationActions(id: string) {
+  const invalidate = useInvalidateApplication(id);
+  const path = { params: { path: { id } } };
+  const opts = { onSuccess: invalidate };
+
+  return {
+    updateApplication: useMutation({
+      mutationFn: (body: ApplicationInput) =>
+        unwrap(api.PUT("/api/v1/registration-cases/{id}/application", { ...path, body })),
+      ...opts,
+    }),
+    submit: useMutation({
+      mutationFn: () => unwrap(api.POST("/api/v1/registration-cases/{id}/submit", path)),
+      ...opts,
+    }),
+    assign: useMutation({
+      mutationFn: (body: Schemas["AssignCaseRequest"]) =>
+        unwrap(api.POST("/api/v1/registration-cases/{id}/assignments", { ...path, body })),
+      ...opts,
+    }),
+    completeness: useMutation({
+      mutationFn: (body: Schemas["RecordCompletenessRequest"]) =>
+        unwrap(api.POST("/api/v1/registration-cases/{id}/completeness-review", { ...path, body })),
+      ...opts,
+    }),
+    correction: useMutation({
+      mutationFn: (body: Schemas["RequestCorrectionRequest"]) =>
+        unwrap(api.POST("/api/v1/registration-cases/{id}/correction-requests", { ...path, body })),
+      ...opts,
+    }),
+    review: useMutation({
+      mutationFn: (body: Schemas["RecordReviewRequest"]) =>
+        unwrap(api.POST("/api/v1/registration-cases/{id}/reviews", { ...path, body })),
+      ...opts,
+    }),
+    decision: useMutation({
+      mutationFn: (body: Schemas["RecordDecisionRequest"]) =>
+        unwrap(api.POST("/api/v1/registration-cases/{id}/decisions", { ...path, body })),
+      ...opts,
+    }),
+    certificate: useMutation({
+      mutationFn: () =>
+        unwrap(
+          api.POST("/api/v1/documents/cases/{caseId}/generate-provisional", {
+            params: { path: { caseId: id } },
+          }),
+        ),
+      ...opts,
+    }),
+  };
+}
+
+// ── Business register ────────────────────────────────────────────────────────
+
+export type RecordFilters = { status?: string; searchTerm?: string; page?: number; pageSize?: number };
+
+export const useRecords = (filters: RecordFilters) =>
+  useQuery({
+    queryKey: keys.records(filters),
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/v1/business-records", {
+          params: { query: { pageSize: 20, ...filters, searchTerm: filters.searchTerm || undefined } },
+        }),
+      ),
+    placeholderData: keepPreviousData,
+  });
+
+export const useRecord = (id: string) =>
+  useQuery({
+    queryKey: keys.record(id),
+    queryFn: () => unwrap(api.GET("/api/v1/business-records/{id}", { params: { path: { id } } })),
+  });
+
+export const useRecordActivities = (id: string) =>
+  useQuery({
+    queryKey: keys.recordActivities(id),
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/business-records/{id}/activities", { params: { path: { id } } })),
+  });
+
+export const useRecordRepresentatives = (id: string) =>
+  useQuery({
+    queryKey: keys.recordRepresentatives(id),
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/business-records/{id}/representatives", { params: { path: { id } } })),
+  });
+
+export function useRecordActions(id: string) {
+  const qc = useQueryClient();
+  const path = { params: { path: { id } } };
+  const onSuccess = () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: ["records"] }),
+      qc.invalidateQueries({ queryKey: keys.dashboard }),
+    ]);
+
+  return {
+    activate: useMutation({
+      mutationFn: () => unwrap(api.POST("/api/v1/business-records/{id}/activate", path)),
+      onSuccess,
+    }),
+    suspend: useMutation({
+      mutationFn: (reason: string) =>
+        unwrap(api.POST("/api/v1/business-records/{id}/suspend", { ...path, body: { reason } })),
+      onSuccess,
+    }),
+    revoke: useMutation({
+      mutationFn: (reason: string) =>
+        unwrap(api.POST("/api/v1/business-records/{id}/revoke", { ...path, body: { reason } })),
+      onSuccess,
+    }),
+    addActivity: useMutation({
+      mutationFn: (body: Schemas["AddBusinessActivityRequest"]) =>
+        unwrap(api.POST("/api/v1/business-records/{id}/activities", { ...path, body })),
+      onSuccess,
+    }),
+    endActivity: useMutation({
+      mutationFn: (activityId: string) =>
+        unwrap(
+          api.DELETE("/api/v1/business-records/{id}/activities/{activityId}", {
+            params: { path: { id, activityId } },
+          }),
+        ),
+      onSuccess,
+    }),
+    addRepresentative: useMutation({
+      mutationFn: (body: Schemas["AddBusinessRepresentativeRequest"]) =>
+        unwrap(api.POST("/api/v1/business-records/{id}/representatives", { ...path, body })),
+      onSuccess,
+    }),
+    revokeRepresentative: useMutation({
+      mutationFn: ({ repId, reason }: { repId: string; reason: string }) =>
+        unwrap(
+          api.POST("/api/v1/business-records/{id}/representatives/{repId}/revoke", {
+            params: { path: { id, repId } },
+            body: { reason, revokedDate: null },
+          }),
+        ),
+      onSuccess,
+    }),
+  };
+}
+
+// ── Documents ────────────────────────────────────────────────────────────────
+
+export type DocumentFilters = {
+  caseId?: string;
+  businessRecordId?: string;
+  documentType?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export const useDocuments = (filters: DocumentFilters, enabled = true) =>
+  useQuery({
+    queryKey: keys.documents(filters),
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/documents", { params: { query: { pageSize: 20, ...filters } } })),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+
+export const useDocument = (id: string | null) =>
+  useQuery({
+    queryKey: keys.document(id ?? ""),
+    queryFn: () => unwrap(api.GET("/api/v1/documents/{id}", { params: { path: { id: id! } } })),
+    enabled: !!id,
+  });
+
+export type UploadInput = {
+  file: File;
+  title: string;
+  documentType: string;
+  caseId?: string;
+  businessRecordId?: string;
+  description?: string;
+};
+
+export function useUploadDocument() {
+  const qc = useQueryClient();
+  return useMutation({
+    // Multipart upload: sent with plain fetch, since the generated client models the body as JSON
+    mutationFn: async (input: UploadInput) => {
+      const form = new FormData();
+      form.append("file", input.file);
+      form.append("title", input.title);
+      form.append("documentType", input.documentType);
+      if (input.caseId) form.append("caseId", input.caseId);
+      if (input.businessRecordId) form.append("businessRecordId", input.businessRecordId);
+      if (input.description) form.append("description", input.description);
+      return unwrap<Schemas["UploadDocumentResult"]>(
+        fetch("/api/v1/documents", { method: "POST", body: form, credentials: "include" }).then(
+          async (response) => ({
+            response,
+            data: response.ok ? await response.json() : undefined,
+            error: response.ok ? undefined : await response.json().catch(() => ({})),
+          }),
+        ),
+      );
+    },
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ["documents"] }),
+        qc.invalidateQueries({ queryKey: ["applications"] }),
+      ]),
+  });
+}
+
+export const documentDownloadUrl = (id: string) => `/api/v1/documents/${id}/download`;
+
+// ── Reports ──────────────────────────────────────────────────────────────────
+
+export type ReportFilters = {
+  fromDateUtc?: string;
+  toDateUtc?: string;
+  status?: string;
+  caseType?: string;
+  page?: number;
+  pageSize?: number;
+};
+
+export const useCaseReport = (filters: ReportFilters) =>
+  useQuery({
+    queryKey: keys.report(filters),
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/reports/cases", { params: { query: { pageSize: 25, ...filters } } })),
+    placeholderData: keepPreviousData,
+  });
+
+export function caseReportExportUrl(filters: Omit<ReportFilters, "page" | "pageSize">) {
+  const qs = new URLSearchParams(
+    Object.entries(filters).filter(([, v]) => !!v) as [string, string][],
+  ).toString();
+  return `/api/v1/reports/cases/export${qs ? `?${qs}` : ""}`;
+}
+
+// ── Notifications ────────────────────────────────────────────────────────────
+
+export const useNotifications = () =>
+  useQuery({
+    queryKey: keys.notifications,
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/notifications", { params: { query: { page: 1, pageSize: 20 } } })),
+    refetchInterval: 60_000,
+  });
+
+export function useNotificationActions() {
+  const qc = useQueryClient();
+  const onSuccess = () => qc.invalidateQueries({ queryKey: keys.notifications });
+  return {
+    markRead: useMutation({
+      mutationFn: (id: string) =>
+        unwrap(api.POST("/api/v1/notifications/{id}/read", { params: { path: { id } } })),
+      onSuccess,
+    }),
+    markAllRead: useMutation({
+      mutationFn: () => unwrap(api.POST("/api/v1/notifications/read-all")),
+      onSuccess,
+    }),
+  };
+}
+
+// ── User directory ───────────────────────────────────────────────────────────
+
+export type DirectoryUser = Schemas["UserDirectoryEntryDto"];
+
+/** The staff-visible user directory, cached for the session; used to show names instead of IDs. */
+export function useUserDirectory() {
+  const query = useQuery({
+    queryKey: keys.users,
+    queryFn: () => unwrap(api.GET("/api/v1/users")),
+    staleTime: 10 * 60_000,
+  });
+  const byId = useMemo(() => new Map((query.data ?? []).map((u) => [u.id, u])), [query.data]);
+  return { ...query, byId };
+}
