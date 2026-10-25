@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using ServeDigital.Api.Security;
 using ServeDigital.Application.Authorization;
 using ServeDigital.Application.Documents.Commands.GenerateProvisionalCertificate;
 using ServeDigital.Application.Documents.Commands.UploadDocument;
@@ -22,6 +23,7 @@ public class DocumentsController : ControllerBase
     private readonly GetDocumentsHandler _getDocumentsHandler;
     private readonly DownloadDocumentHandler _downloadHandler;
     private readonly GenerateProvisionalCertificateHandler _generateProvisionalHandler;
+    private readonly ApplicantAccess _applicantAccess;
     private readonly ILogger<DocumentsController> _logger;
 
     public DocumentsController(
@@ -30,8 +32,10 @@ public class DocumentsController : ControllerBase
         GetDocumentsHandler getDocumentsHandler,
         DownloadDocumentHandler downloadHandler,
         GenerateProvisionalCertificateHandler generateProvisionalHandler,
+        ApplicantAccess applicantAccess,
         ILogger<DocumentsController> logger)
     {
+        _applicantAccess = applicantAccess;
         _uploadHandler = uploadHandler;
         _getByIdHandler = getByIdHandler;
         _getDocumentsHandler = getDocumentsHandler;
@@ -42,13 +46,16 @@ public class DocumentsController : ControllerBase
 
     // ── POST /api/v1/documents ──────────────────────────────────────────────────
 
-    /// <summary>Uploads a new document or document version.</summary>
+    /// <summary>
+    /// Uploads a new document or document version. Staff may attach to any case or business;
+    /// applicants only to their own case while it is a draft or returned for correction.
+    /// </summary>
     [HttpPost]
-    [Authorize(Policy = Policies.CanManageCases)]
     [Consumes("multipart/form-data")]
     [ProducesResponseType(typeof(UploadDocumentResult), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> Upload(
         [FromForm] UploadDocumentRequest request,
         CancellationToken cancellationToken = default)
@@ -66,6 +73,21 @@ public class DocumentsController : ControllerBase
         if (userId == Guid.Empty)
             return Unauthorized();
 
+        if (!User.IsStaff())
+        {
+            if (request.CaseId is null || request.BusinessRecordId is not null)
+                return BadRequest(new { error = "Attach the document to one of your applications." });
+
+            if (!await _applicantAccess.OwnsCaseAsync(request.CaseId.Value, userId, cancellationToken))
+                return Forbid();
+
+            if (!await _applicantAccess.CanEditCaseAsync(request.CaseId.Value, userId, cancellationToken))
+                return BadRequest(new { error = "Documents can only be added while the application is a draft or returned for correction." });
+
+            if (docType == DocumentType.ProvisionalRegistrationCertificate)
+                return BadRequest(new { error = "Certificates are issued by SERVE and cannot be uploaded." });
+        }
+
         try
         {
             await using var stream = request.File.OpenReadStream();
@@ -73,7 +95,7 @@ public class DocumentsController : ControllerBase
                 request.Title,
                 docType,
                 request.File.FileName,
-                request.File.ContentType,
+                ContentTypeFor(request.File.FileName),
                 stream,
                 userId,
                 request.CaseId,
@@ -101,10 +123,10 @@ public class DocumentsController : ControllerBase
 
     // ── GET /api/v1/documents ───────────────────────────────────────────────────
 
-    /// <summary>Lists documents matching optional filters.</summary>
+    /// <summary>Lists documents matching optional filters. Applicants must filter by one of their own cases.</summary>
     [HttpGet]
-    [Authorize(Policy = Policies.CanViewBusinessRecords)]
     [ProducesResponseType(typeof(GetDocumentsResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> GetDocuments(
         [FromQuery] Guid? caseId = null,
         [FromQuery] Guid? businessRecordId = null,
@@ -113,6 +135,13 @@ public class DocumentsController : ControllerBase
         [FromQuery] int pageSize = 25,
         CancellationToken cancellationToken = default)
     {
+        if (!User.IsStaff())
+        {
+            if (caseId is null || businessRecordId is not null ||
+                !await _applicantAccess.OwnsCaseAsync(caseId.Value, GetCurrentUserId(), cancellationToken))
+                return Forbid();
+        }
+
         DocumentType? typeFilter = null;
         if (!string.IsNullOrWhiteSpace(documentType))
         {
@@ -131,13 +160,15 @@ public class DocumentsController : ControllerBase
 
     /// <summary>Gets a document's details and versions by ID.</summary>
     [HttpGet("{id:guid}")]
-    [Authorize(Policy = Policies.CanViewBusinessRecords)]
     [ProducesResponseType(typeof(DocumentDetailDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(
         Guid id,
         CancellationToken cancellationToken = default)
     {
+        if (!User.IsStaff() && !await _applicantAccess.CanViewDocumentAsync(id, GetCurrentUserId(), cancellationToken))
+            return NotFound(new { error = $"Document with ID '{id}' was not found." });
+
         var result = await _getByIdHandler.HandleAsync(new GetDocumentByIdQuery(id), cancellationToken);
         if (result is null)
             return NotFound(new { error = $"Document with ID '{id}' was not found." });
@@ -149,7 +180,6 @@ public class DocumentsController : ControllerBase
 
     /// <summary>Downloads a document file stream.</summary>
     [HttpGet("{id:guid}/download")]
-    [Authorize(Policy = Policies.CanViewBusinessRecords)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Download(
@@ -157,6 +187,9 @@ public class DocumentsController : ControllerBase
         [FromQuery] int? versionNumber = null,
         CancellationToken cancellationToken = default)
     {
+        if (!User.IsStaff() && !await _applicantAccess.CanViewDocumentAsync(id, GetCurrentUserId(), cancellationToken))
+            return NotFound(new { error = $"Document with ID '{id}' was not found." });
+
         try
         {
             var result = await _downloadHandler.HandleAsync(
@@ -208,6 +241,22 @@ public class DocumentsController : ControllerBase
     }
 
     // ── Helper ──────────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Content type derived from the (allowlisted) extension, never from the uploading client,
+    /// so a file cannot be stored and served as a different type than its extension implies.
+    /// </summary>
+    private static string ContentTypeFor(string fileName) =>
+        Path.GetExtension(fileName).ToLowerInvariant() switch
+        {
+            ".pdf" => "application/pdf",
+            ".png" => "image/png",
+            ".jpg" or ".jpeg" => "image/jpeg",
+            ".docx" => "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            ".txt" => "text/plain",
+            ".csv" => "text/csv",
+            _ => "application/octet-stream",
+        };
 
     private Guid GetCurrentUserId()
     {

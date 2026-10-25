@@ -93,6 +93,24 @@ public class BusinessRecord : AuditableEntity
     /// </summary>
     public DateTime? LastRenewedAtUtc { get; private set; }
 
+    /// <summary>Registered business address. Null for records created before addresses were captured.</summary>
+    public BusinessAddress? RegisteredAddress { get; private set; }
+
+    /// <summary>Sets or changes the registered address, recording the change in history.</summary>
+    public void SetRegisteredAddress(BusinessAddress address, Guid actorUserId, string? reason = null)
+    {
+        ArgumentNullException.ThrowIfNull(address);
+        if (Status == BusinessStatus.Revoked || Status == BusinessStatus.Archived)
+            throw new InvalidOperationException($"Cannot change the address of a business in '{Status}' status.");
+
+        var previous = RegisteredAddress?.ToString();
+        RegisteredAddress = address;
+        var now = DateTime.UtcNow;
+        UpdatedAtUtc = now;
+        UpdatedByUserId = actorUserId;
+        _history.Add(new BusinessRecordHistory(Id, "RegisteredAddress", previous, address.ToString(), actorUserId, reason ?? "Registered address set", now));
+    }
+
     /// <summary>
     /// Material change history for this business record.
     /// </summary>

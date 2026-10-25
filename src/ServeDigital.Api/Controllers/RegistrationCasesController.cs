@@ -8,6 +8,10 @@ using ServeDigital.Application.Cases.Commands.RecordReview;
 using ServeDigital.Application.Cases.Commands.RequestCorrection;
 using ServeDigital.Application.Cases.Commands.ReviewCompleteness;
 using ServeDigital.Application.Cases.Commands.SubmitCase;
+using ServeDigital.Application.Cases;
+using ServeDigital.Application.Cases.Commands.CaptureApplication;
+using ServeDigital.Application.Cases.Commands.UpdateDraft;
+using ServeDigital.Api.Security;
 using ServeDigital.Application.Cases.Queries.GetCaseById;
 using ServeDigital.Application.Cases.Queries.GetCases;
 using ServeDigital.Domain.CaseManagement;
@@ -36,6 +40,9 @@ public class RegistrationCasesController : ControllerBase
     private readonly RecordDecisionHandler _decisionHandler;
     private readonly GetCasesHandler _getCasesHandler;
     private readonly GetCaseByIdHandler _getCaseByIdHandler;
+    private readonly UpdateDraftHandler _updateDraftHandler;
+    private readonly CaptureApplicationHandler _captureHandler;
+    private readonly ApplicantAccess _applicantAccess;
     private readonly ILogger<RegistrationCasesController> _logger;
 
     public RegistrationCasesController(
@@ -50,6 +57,9 @@ public class RegistrationCasesController : ControllerBase
         RecordDecisionHandler decisionHandler,
         GetCasesHandler getCasesHandler,
         GetCaseByIdHandler getCaseByIdHandler,
+        UpdateDraftHandler updateDraftHandler,
+        CaptureApplicationHandler captureHandler,
+        ApplicantAccess applicantAccess,
         ILogger<RegistrationCasesController> logger)
     {
         _createHandler = createHandler;
@@ -63,6 +73,9 @@ public class RegistrationCasesController : ControllerBase
         _decisionHandler = decisionHandler;
         _getCasesHandler = getCasesHandler;
         _getCaseByIdHandler = getCaseByIdHandler;
+        _updateDraftHandler = updateDraftHandler;
+        _captureHandler = captureHandler;
+        _applicantAccess = applicantAccess;
         _logger = logger;
     }
 
@@ -103,6 +116,130 @@ public class RegistrationCasesController : ControllerBase
         }
     }
 
+    // ── POST /api/v1/registration-cases/intake ────────────────────────────────
+
+    /// <summary>
+    /// Captures a complete new-registration application on behalf of an applicant who came to
+    /// a SERVE office. The case starts as a draft so documents can be attached before submission.
+    /// </summary>
+    [HttpPost("intake")]
+    [Authorize(Policy = Policies.CanManageCases)]
+    [ProducesResponseType(typeof(CreateCaseResult), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> CaptureApplication(
+        [FromBody] ApplicationRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        if (!TryParseApplication(request, out var businessType, out var applicant, out var error))
+            return BadRequest(new { error });
+
+        try
+        {
+            var result = await _captureHandler.HandleAsync(
+                new CaptureApplicationCommand(
+                    request.LegalName,
+                    businessType,
+                    applicant,
+                    ToInput(request.Address),
+                    request.Activities.Select(ToInput).ToList(),
+                    request.People.Select(ToInput).ToList(),
+                    GetCurrentUserId()),
+                cancellationToken);
+
+            return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    // ── PUT /api/v1/registration-cases/{id}/application ───────────────────────
+
+    /// <summary>Replaces the captured application details while the case is a draft or returned for correction.</summary>
+    [HttpPut("{id:guid}/application")]
+    [Authorize(Policy = Policies.CanManageCases)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateApplication(
+        Guid id,
+        [FromBody] ApplicationRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        if (!TryParseApplication(request, out var businessType, out var applicant, out var error))
+            return BadRequest(new { error });
+
+        try
+        {
+            await _captureHandler.HandleAsync(
+                new UpdateApplicationCommand(
+                    id,
+                    request.LegalName,
+                    businessType,
+                    applicant,
+                    ToInput(request.Address),
+                    request.Activities.Select(ToInput).ToList(),
+                    request.People.Select(ToInput).ToList(),
+                    GetCurrentUserId()),
+                cancellationToken);
+            return Ok(new { message = "Application details saved." });
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new { error = $"Registration case '{id}' was not found." });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    private static bool TryParseApplication(
+        ApplicationRequest request,
+        out BusinessType businessType,
+        out ApplicantInput applicant,
+        out string? error)
+    {
+        applicant = null!;
+        error = null;
+        if (!Enum.TryParse(request.BusinessType, ignoreCase: true, out businessType))
+        {
+            error = $"Invalid business type '{request.BusinessType}'.";
+            return false;
+        }
+        if (!Enum.TryParse<ApplicantCapacity>(request.Applicant.Capacity, ignoreCase: true, out var capacity))
+        {
+            error = $"Invalid applicant capacity '{request.Applicant.Capacity}'.";
+            return false;
+        }
+        applicant = new ApplicantInput(
+            request.Applicant.FullName,
+            request.Applicant.IdentificationType,
+            request.Applicant.IdentificationNumber,
+            request.Applicant.PhoneNumber,
+            request.Applicant.Email,
+            capacity);
+        return true;
+    }
+
+    private static AddressInput ToInput(AddressRequest a) =>
+        new(a.Municipality, a.AdministrativePost, a.Suco, a.StreetAddress);
+
+    private static ActivityInput ToInput(ActivityRequest a) => new(a.ActivityCode, a.Description, a.IsPrimary);
+
+    private static PersonInput ToInput(PersonRequest p) => new(p.FullName, p.IdentificationNumber, p.Role, p.Nationality);
+
     // ── POST /api/v1/registration-cases/amendments ─────────────────────────────
 
     /// <summary>Creates a new amendment case for an active or suspended business.</summary>
@@ -123,6 +260,10 @@ public class RegistrationCasesController : ControllerBase
 
         var userId = GetCurrentUserId();
         if (userId == Guid.Empty) return Unauthorized();
+
+        // Applicants may only amend businesses they registered
+        if (!User.IsStaff() && !await _applicantAccess.OwnsBusinessAsync(request.BusinessRecordId, userId, cancellationToken))
+            return Forbid();
 
         try
         {
@@ -172,6 +313,10 @@ public class RegistrationCasesController : ControllerBase
         var userId = GetCurrentUserId();
         if (userId == Guid.Empty) return Unauthorized();
 
+        // Applicants may only renew businesses they registered
+        if (!User.IsStaff() && !await _applicantAccess.OwnsBusinessAsync(request.BusinessRecordId, userId, cancellationToken))
+            return Forbid();
+
         try
         {
             var command = new CreateRenewalCaseCommand(
@@ -203,6 +348,8 @@ public class RegistrationCasesController : ControllerBase
     // ── GET /api/v1/registration-cases ─────────────────────────────────────────
 
     /// <summary>Lists registration cases matching filters.</summary>
+    /// <param name="status">One status, or several separated by commas (e.g. "Submitted,InReview").</param>
+    /// <param name="searchTerm">Matches the case reference or the business's legal name.</param>
     [HttpGet]
     [ProducesResponseType(typeof(GetCasesResult), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll(
@@ -211,24 +358,28 @@ public class RegistrationCasesController : ControllerBase
         [FromQuery] Guid? assignedToUserId = null,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 25,
+        [FromQuery] string? searchTerm = null,
         CancellationToken cancellationToken = default)
     {
-        CaseStatus? statusFilter = null;
+        var statusFilter = new List<CaseStatus>();
         if (!string.IsNullOrWhiteSpace(status))
         {
-            if (!Enum.TryParse<CaseStatus>(status, ignoreCase: true, out var parsed))
-                return BadRequest(new { error = $"Invalid status value '{status}'." });
-            statusFilter = parsed;
+            foreach (var part in status.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                if (!Enum.TryParse<CaseStatus>(part, ignoreCase: true, out var parsed))
+                    return BadRequest(new { error = $"Invalid status value '{part}'." });
+                statusFilter.Add(parsed);
+            }
         }
 
         // If user is solely an Applicant, restrict to their own cases
         var userId = GetCurrentUserId();
-        if (User.IsInRole("Applicant") && !User.IsInRole("Administrator") && !User.IsInRole("RegistrationOfficer") && !User.IsInRole("Supervisor"))
+        if (!User.IsStaff())
         {
             applicantId = userId;
         }
 
-        var query = new GetCasesQuery(statusFilter, applicantId, assignedToUserId, page, pageSize);
+        var query = new GetCasesQuery(statusFilter, applicantId, assignedToUserId, page, pageSize, searchTerm);
         var result = await _getCasesHandler.HandleAsync(query, cancellationToken);
         return Ok(result);
     }
@@ -248,13 +399,71 @@ public class RegistrationCasesController : ControllerBase
             return NotFound(new { error = $"Registration case '{id}' was not found." });
 
         var userId = GetCurrentUserId();
-        if (User.IsInRole("Applicant") && !User.IsInRole("Administrator") && !User.IsInRole("RegistrationOfficer") && !User.IsInRole("Supervisor"))
+        if (!User.IsStaff())
         {
             if (caseDetail.ApplicantId != userId)
                 return Forbid();
+
+            // Applicants see what is addressed to them (status, correction requests, decision
+            // reasons) but not SERVE's internal working: reviewer findings, completeness notes,
+            // or who the case is assigned to.
+            caseDetail = caseDetail with
+            {
+                AssignedToUserId = null,
+                Assignments = [],
+                CompletenessReviews = [],
+                Reviews = [],
+            };
         }
 
         return Ok(caseDetail);
+    }
+
+    // ── PUT /api/v1/registration-cases/{id} ───────────────────────────────────
+
+    /// <summary>Updates the business name and type of the applicant's own draft.</summary>
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> UpdateDraft(
+        Guid id,
+        [FromBody] UpdateDraftRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        if (!Enum.TryParse<BusinessType>(request.BusinessType, ignoreCase: true, out var businessType))
+            return BadRequest(new { error = $"Invalid business type '{request.BusinessType}'." });
+
+        var userId = GetCurrentUserId();
+        if (userId == Guid.Empty) return Unauthorized();
+
+        // Only the applicant edits their draft; staff record findings instead
+        if (!await _applicantAccess.OwnsCaseAsync(id, userId, cancellationToken))
+            return Forbid();
+
+        try
+        {
+            await _updateDraftHandler.HandleAsync(
+                new UpdateDraftCommand(id, request.LegalName, businessType, userId),
+                cancellationToken);
+            return Ok(new { message = "Draft updated." });
+        }
+        catch (KeyNotFoundException)
+        {
+            return NotFound(new { error = $"Registration case '{id}' was not found." });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
     }
 
     // ── POST /api/v1/registration-cases/{id}/submit ───────────────────────────
@@ -270,6 +479,9 @@ public class RegistrationCasesController : ControllerBase
     {
         var userId = GetCurrentUserId();
         if (userId == Guid.Empty) return Unauthorized();
+
+        if (!User.IsStaff() && !await _applicantAccess.OwnsCaseAsync(id, userId, cancellationToken))
+            return Forbid();
 
         try
         {
@@ -501,6 +713,43 @@ public class RegistrationCasesController : ControllerBase
 // ── Request DTOs ─────────────────────────────────────────────────────────────
 
 public sealed record CreateRegistrationCaseRequest(
+    [Required][MaxLength(200)] string LegalName,
+    [Required] string BusinessType);
+
+public sealed record ApplicationRequest(
+    [Required][MaxLength(200)] string LegalName,
+    [Required] string BusinessType,
+    [Required] ApplicantRequest Applicant,
+    [Required] AddressRequest Address,
+    [Required][MaxLength(20)] List<ActivityRequest> Activities,
+    [Required][MaxLength(50)] List<PersonRequest> People);
+
+public sealed record ApplicantRequest(
+    [Required][MaxLength(200)] string FullName,
+    [Required][MaxLength(50)] string IdentificationType,
+    [Required][MaxLength(50)] string IdentificationNumber,
+    [MaxLength(50)] string? PhoneNumber,
+    [MaxLength(256)][EmailAddress] string? Email,
+    [Required] string Capacity);
+
+public sealed record AddressRequest(
+    [Required][MaxLength(100)] string Municipality,
+    [MaxLength(100)] string? AdministrativePost,
+    [MaxLength(100)] string? Suco,
+    [Required][MaxLength(300)] string StreetAddress);
+
+public sealed record ActivityRequest(
+    [Required][MaxLength(20)] string ActivityCode,
+    [Required][MaxLength(500)] string Description,
+    bool IsPrimary);
+
+public sealed record PersonRequest(
+    [Required][MaxLength(200)] string FullName,
+    [Required][MaxLength(50)] string IdentificationNumber,
+    [Required][MaxLength(100)] string Role,
+    [MaxLength(100)] string? Nationality);
+
+public sealed record UpdateDraftRequest(
     [Required][MaxLength(200)] string LegalName,
     [Required] string BusinessType);
 

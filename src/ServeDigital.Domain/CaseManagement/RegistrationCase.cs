@@ -15,6 +15,8 @@ public sealed class RegistrationCase : AuditableEntity
     private readonly List<CorrectionRequest> _correctionRequests = [];
     private readonly List<ReviewRecord> _reviews = [];
     private readonly List<DecisionRecord> _decisions = [];
+    private readonly List<ProposedActivity> _proposedActivities = [];
+    private readonly List<ProposedPerson> _proposedPeople = [];
 
     public string CaseReference { get; private set; } = string.Empty;
     public CaseType CaseType { get; private set; }
@@ -26,6 +28,11 @@ public sealed class RegistrationCase : AuditableEntity
     public BusinessType BusinessType { get; private set; }
     public DateTime? SubmittedAtUtc { get; private set; }
     public string? ChangeReason { get; private set; }
+    public IntakeChannel IntakeChannel { get; private set; } = IntakeChannel.Online;
+    public ApplicantDetails? Applicant { get; private set; }
+    public BusinessAddress? Address { get; private set; }
+    public IReadOnlyCollection<ProposedActivity> ProposedActivities => _proposedActivities.AsReadOnly();
+    public IReadOnlyCollection<ProposedPerson> ProposedPeople => _proposedPeople.AsReadOnly();
 
     public IReadOnlyCollection<CaseStatusHistory> StatusHistory => _statusHistory.AsReadOnly();
     public IReadOnlyCollection<CaseAssignment> Assignments => _assignments.AsReadOnly();
@@ -80,6 +87,32 @@ public sealed class RegistrationCase : AuditableEntity
             changedByUserId: applicantId,
             reason: "Draft case initiated"));
 
+        return registrationCase;
+    }
+
+    /// <summary>
+    /// Factory method for an application captured by an officer at a SERVE office. The officer is
+    /// recorded as creator; the person applying is held in <see cref="Applicant"/>.
+    /// </summary>
+    public static RegistrationCase CreateAtCounter(
+        string legalName,
+        BusinessType businessType,
+        ApplicantDetails applicant,
+        BusinessAddress address,
+        IEnumerable<ProposedActivity> activities,
+        IEnumerable<ProposedPerson> people,
+        Guid intakeOfficerId,
+        string caseReference)
+    {
+        var registrationCase = Create(legalName, businessType, intakeOfficerId, caseReference);
+        registrationCase.IntakeChannel = IntakeChannel.Counter;
+        registrationCase.UpdateApplication(legalName, businessType, applicant, address, activities, people, intakeOfficerId);
+        registrationCase._statusHistory[0] = new CaseStatusHistory(
+            registrationCase.Id,
+            fromStatus: CaseStatus.Draft,
+            toStatus: CaseStatus.Draft,
+            changedByUserId: intakeOfficerId,
+            reason: $"Application captured at SERVE office for {applicant.FullName}");
         return registrationCase;
     }
 
@@ -211,6 +244,59 @@ public sealed class RegistrationCase : AuditableEntity
     }
 
     /// <summary>
+    /// Replaces the captured application details (applicant, business, address, activities, people).
+    /// Permitted while the case is a draft or has been returned for correction.
+    /// </summary>
+    public void UpdateApplication(
+        string legalName,
+        BusinessType businessType,
+        ApplicantDetails applicant,
+        BusinessAddress address,
+        IEnumerable<ProposedActivity> activities,
+        IEnumerable<ProposedPerson> people,
+        Guid actorUserId)
+    {
+        if (CaseType != CaseType.NewRegistration)
+            throw new InvalidOperationException("Application details are only captured for new registrations.");
+
+        if (Status != CaseStatus.Draft && Status != CaseStatus.ReturnedForCorrection)
+            throw new InvalidOperationException($"Application details cannot be changed when the case is '{Status}'.");
+
+        if (string.IsNullOrWhiteSpace(legalName))
+            throw new ArgumentException("Proposed legal name must not be empty.", nameof(legalName));
+        var trimmed = legalName.Trim();
+        if (trimmed.Length > 200)
+            throw new ArgumentException("Proposed legal name must not exceed 200 characters.", nameof(legalName));
+
+        var activityList = activities.ToList();
+        if (activityList.Count(a => a.IsPrimary) > 1)
+            throw new ArgumentException("Only one activity can be the primary activity.", nameof(activities));
+
+        LegalName = trimmed;
+        BusinessType = businessType;
+        Applicant = applicant ?? throw new ArgumentNullException(nameof(applicant));
+        Address = address ?? throw new ArgumentNullException(nameof(address));
+        _proposedActivities.Clear();
+        _proposedActivities.AddRange(activityList);
+        _proposedPeople.Clear();
+        _proposedPeople.AddRange(people);
+        UpdatedAtUtc = DateTime.UtcNow;
+        UpdatedByUserId = actorUserId;
+    }
+
+    /// <summary>What a counter application still lacks before it can be submitted.</summary>
+    public IReadOnlyList<string> MissingApplicationDetails()
+    {
+        var missing = new List<string>();
+        if (Applicant is null) missing.Add("applicant details");
+        if (Address is null) missing.Add("business address");
+        if (_proposedActivities.Count == 0) missing.Add("at least one business activity");
+        else if (!_proposedActivities.Any(a => a.IsPrimary)) missing.Add("a primary business activity");
+        if (_proposedPeople.Count == 0) missing.Add("at least one owner or representative");
+        return missing;
+    }
+
+    /// <summary>
     /// Submits the case for formal intake and review.
     /// Permitted from Draft or ReturnedForCorrection.
     /// </summary>
@@ -221,6 +307,14 @@ public sealed class RegistrationCase : AuditableEntity
 
         if (string.IsNullOrWhiteSpace(LegalName))
             throw new InvalidOperationException("Cannot submit a case without a valid legal name.");
+
+        // Doc 05 FR-015: counter applications must carry the full application before submission
+        if (IntakeChannel == IntakeChannel.Counter && CaseType == CaseType.NewRegistration)
+        {
+            var missing = MissingApplicationDetails();
+            if (missing.Count > 0)
+                throw new InvalidOperationException($"The application is incomplete: {string.Join(", ", missing)}.");
+        }
 
         var fromStatus = Status;
         Status = CaseStatus.Submitted;
@@ -377,6 +471,14 @@ public sealed class RegistrationCase : AuditableEntity
         Guid? businessRecordId = null)
     {
         EnsureStatus(CaseStatus.AwaitingDecision, "A decision can only be recorded when in AwaitingDecision status.");
+
+        // Doc 05 FR-004 separation of duties: nobody decides on work they performed themselves
+        if (_reviews.Any(r => r.ReviewerUserId == decisionMakerUserId))
+            throw new InvalidOperationException(
+                "Separation of duties: the officer who reviewed this application cannot also record its decision.");
+        if (IntakeChannel == IntakeChannel.Counter && CreatedByUserId == decisionMakerUserId)
+            throw new InvalidOperationException(
+                "Separation of duties: the officer who captured this application cannot also record its decision.");
 
         if (outcome == DecisionOutcome.Approved)
         {

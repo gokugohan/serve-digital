@@ -75,6 +75,53 @@ public class AuthController : ControllerBase
             roles.ToList()));
     }
 
+    // ── POST /api/v1/auth/register ────────────────────────────────────────────
+
+    /// <summary>
+    /// Creates an applicant account and signs it in. Staff accounts are never created here.
+    /// </summary>
+    [HttpPost("register")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(LoginResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Register([FromBody] RegisterRequest request)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var email = request.Email.Trim();
+        if (await _userManager.FindByEmailAsync(email) is not null)
+            return Conflict(new { error = "An account with this email already exists. Sign in instead." });
+
+        var user = new ApplicationUser
+        {
+            Id = Guid.NewGuid(),
+            UserName = email,
+            Email = email,
+            DisplayName = request.DisplayName.Trim(),
+            IsActive = true,
+        };
+
+        var created = await _userManager.CreateAsync(user, request.Password);
+        if (!created.Succeeded)
+            return BadRequest(new { error = string.Join(" ", created.Errors.Select(e => e.Description)) });
+
+        var roleResult = await _userManager.AddToRoleAsync(user, "Applicant");
+        if (!roleResult.Succeeded)
+        {
+            await _userManager.DeleteAsync(user);
+            _logger.LogError("Applicant role assignment failed for new user {UserId}", user.Id);
+            return Problem("The account could not be created. Please try again.");
+        }
+
+        await _signInManager.SignInAsync(user, isPersistent: false);
+        _logger.LogInformation("Applicant account {UserId} registered", user.Id);
+
+        return StatusCode(StatusCodes.Status201Created,
+            new LoginResponse(user.Id, user.Email, user.DisplayName, ["Applicant"]));
+    }
+
     // ── POST /api/v1/auth/logout ──────────────────────────────────────────────
 
     /// <summary>Sign out the current user and clear the session cookie.</summary>
@@ -84,9 +131,39 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Logout()
     {
         var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+        // Rotating the security stamp revokes every session of this user, so a copied cookie
+        // cannot be replayed after sign-out (validated in SessionValidator).
+        var user = userId is null ? null : await _userManager.FindByIdAsync(userId);
+        if (user is not null)
+            await _userManager.UpdateSecurityStampAsync(user);
+
         await _signInManager.SignOutAsync();
-        _logger.LogInformation("User {UserId} signed out", userId);
+        _logger.LogInformation("User {UserId} signed out; sessions revoked", userId);
         return Ok(new { message = "Signed out successfully." });
+    }
+
+    // ── GET /api/v1/auth/session ──────────────────────────────────────────────
+
+    /// <summary>
+    /// Reports whether the caller has a valid session. Always 200, so clients can check on
+    /// start-up without provoking a 401; use /me when authentication is required.
+    /// </summary>
+    [HttpGet("session")]
+    [AllowAnonymous]
+    [ProducesResponseType(typeof(SessionResponse), StatusCodes.Status200OK)]
+    public async Task<IActionResult> Session()
+    {
+        var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+        if (userId is null) return Ok(new SessionResponse(false, null));
+
+        var user = await _userManager.FindByIdAsync(userId);
+        if (user is null || !user.IsActive) return Ok(new SessionResponse(false, null));
+
+        var roles = await _userManager.GetRolesAsync(user);
+        return Ok(new SessionResponse(
+            true,
+            new LoginResponse(user.Id, user.Email ?? string.Empty, user.DisplayName, roles.ToList())));
     }
 
     // ── GET /api/v1/auth/me ───────────────────────────────────────────────────
@@ -125,8 +202,27 @@ public sealed record LoginRequest(
     [System.ComponentModel.DataAnnotations.MinLength(1)]
     string Password);
 
+public sealed record RegisterRequest(
+    [System.ComponentModel.DataAnnotations.Required]
+    [System.ComponentModel.DataAnnotations.MaxLength(200)]
+    string DisplayName,
+
+    [System.ComponentModel.DataAnnotations.Required]
+    [System.ComponentModel.DataAnnotations.EmailAddress]
+    [System.ComponentModel.DataAnnotations.MaxLength(256)]
+    string Email,
+
+    [System.ComponentModel.DataAnnotations.Required]
+    [System.ComponentModel.DataAnnotations.MinLength(8)]
+    [System.ComponentModel.DataAnnotations.MaxLength(128)]
+    string Password);
+
 public sealed record LoginResponse(
     Guid UserId,
     string Email,
     string DisplayName,
     IReadOnlyList<string> Roles);
+
+public sealed record SessionResponse(
+    bool Authenticated,
+    LoginResponse? User);

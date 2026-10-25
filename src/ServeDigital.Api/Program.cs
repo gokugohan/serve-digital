@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using System.Threading.RateLimiting;
 using Serilog;
 using ServeDigital.Api.Middleware;
+using ServeDigital.Api.Security;
 using ServeDigital.Application.Authorization;
 using ServeDigital.Infrastructure;
 using ServeDigital.Infrastructure.Identity;
@@ -74,6 +75,9 @@ try
             options.Cookie.Name = "serve.session";
             options.ExpireTimeSpan = TimeSpan.FromHours(8);
             options.SlidingExpiration = true;
+
+            // Revocable sessions: reject cookies of deactivated users or with a stale security stamp
+            options.Events.OnValidatePrincipal = SessionValidator.ValidateAsync;
 
             // Return 401/403 JSON instead of redirect for API clients
             options.Events.OnRedirectToLogin = ctx =>
@@ -219,34 +223,25 @@ try
     // ------------------------------------------------------------------
     // API v1 health endpoint (JSON, detailed)
     // ------------------------------------------------------------------
-    app.MapGet("/api/v1/health", async (ApplicationDbContext dbContext) =>
+    // Anonymous: reports status only. Exception details and environment stay in the server log.
+    app.MapGet("/api/v1/health", async (ApplicationDbContext dbContext, ILogger<Program> logger) =>
     {
         var dbHealthy = false;
-        string? dbError = null;
-
         try
         {
             dbHealthy = await dbContext.Database.CanConnectAsync();
         }
         catch (Exception ex)
         {
-            dbError = ex.Message;
+            logger.LogError(ex, "Health check: database connection failed");
         }
 
         return Results.Ok(new
         {
             status = dbHealthy ? "healthy" : "unhealthy",
             timestamp = DateTimeOffset.UtcNow,
-            application = new
-            {
-                name = "SERVE Digital API",
-                environment = app.Environment.EnvironmentName,
-            },
-            database = new
-            {
-                connected = dbHealthy,
-                error = dbError,
-            }
+            application = new { name = "SERVE Digital API" },
+            database = new { connected = dbHealthy },
         });
     })
     .WithName("GetHealth")

@@ -44,7 +44,7 @@ public sealed class ExportCaseReportHandler
 
         foreach (var c in cases)
         {
-            var legalNameEscaped = $"\"{c.LegalName.Replace("\"", "\"\"")}\"";
+            var legalNameEscaped = CsvText(c.LegalName);
             var assigned = c.AssignedToUserId?.ToString() ?? "";
             var submitted = c.SubmittedAtUtc?.ToString("yyyy-MM-dd HH:mm:ss") ?? "";
             var businessRecord = c.BusinessRecordId?.ToString() ?? "";
@@ -67,5 +67,18 @@ public sealed class ExportCaseReportHandler
         var fileName = $"cases_report_{DateTime.UtcNow:yyyyMMdd_HHmmss}.csv";
 
         return new ExportCaseReportResult(fileName, "text/csv; charset=utf-8", bytes);
+    }
+
+    private static readonly char[] FormulaPrefixes = ['=', '+', '-', '@', '\t', '\r'];
+
+    /// <summary>
+    /// Quotes a free-text CSV cell and neutralises spreadsheet formulas (CSV injection): a value
+    /// starting with = + - @ tab or carriage return is prefixed with an apostrophe so it is shown
+    /// as text, not executed, when the export is opened in a spreadsheet.
+    /// </summary>
+    internal static string CsvText(string value)
+    {
+        var safe = value.Length > 0 && FormulaPrefixes.Contains(value[0]) ? "'" + value : value;
+        return $"\"{safe.Replace("\"", "\"\"")}\"";
     }
 }

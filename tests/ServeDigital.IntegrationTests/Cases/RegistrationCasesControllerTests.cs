@@ -107,6 +107,55 @@ public class RegistrationCasesControllerTests : IClassFixture<ServeDigitalFactor
     }
 
     [Fact]
+    public async Task GetCases_WithSearchTerm_MatchesLegalNameAndReference()
+    {
+        var client = await _factory.CreateOfficerClientAsync();
+        var marker = Guid.NewGuid().ToString("N")[..12];
+        var createResp = await client.PostAsJsonAsync("/api/v1/registration-cases", new
+        {
+            legalName = $"Search Probe {marker}",
+            businessType = "SoleTrader"
+        });
+        createResp.EnsureSuccessStatusCode();
+        var created = await createResp.Content.ReadFromJsonAsync<JsonElement>();
+        var reference = created.GetProperty("caseReference").GetString();
+
+        var byName = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/v1/registration-cases?searchTerm={marker.ToUpperInvariant()}");
+        var byReference = await client.GetFromJsonAsync<JsonElement>(
+            $"/api/v1/registration-cases?searchTerm={Uri.EscapeDataString(reference!)}");
+
+        Assert.Equal(1, byName.GetProperty("totalCount").GetInt32());
+        Assert.Contains(
+            byReference.GetProperty("items").EnumerateArray(),
+            i => i.GetProperty("caseReference").GetString() == reference);
+    }
+
+    [Fact]
+    public async Task GetCases_WithMultipleStatuses_ReturnsOnlyThoseStatuses()
+    {
+        var client = await _factory.CreateOfficerClientAsync();
+
+        var response = await client.GetAsync("/api/v1/registration-cases?status=Draft,Submitted&pageSize=100");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.All(
+            body.GetProperty("items").EnumerateArray(),
+            i => Assert.Contains(i.GetProperty("status").GetString(), new[] { "Draft", "Submitted" }));
+    }
+
+    [Fact]
+    public async Task GetCases_WithInvalidStatusInList_Returns400()
+    {
+        var client = await _factory.CreateOfficerClientAsync();
+
+        var response = await client.GetAsync("/api/v1/registration-cases?status=Draft,Bogus");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
     public async Task GetCaseById_WhenExists_Returns200WithDetails()
     {
         var client = await _factory.CreateOfficerClientAsync();
@@ -226,8 +275,8 @@ public class RegistrationCasesControllerTests : IClassFixture<ServeDigitalFactor
         });
         Assert.Equal(HttpStatusCode.OK, reviewResp.StatusCode);
 
-        // 6. Officer records Decision (Approved)
-        var decisionResp = await officerClient.PostAsJsonAsync($"/api/v1/registration-cases/{caseId}/decisions", new
+        // 6. A different officer (administrator) records the decision — separation of duties
+        var decisionResp = await (await _factory.CreateAdminClientAsync()).PostAsJsonAsync($"/api/v1/registration-cases/{caseId}/decisions", new
         {
             outcome = "Approved",
             reasons = "Company fulfills all statutory registration criteria"
@@ -291,7 +340,7 @@ public class RegistrationCasesControllerTests : IClassFixture<ServeDigitalFactor
         });
 
         // Decision -> Rejected
-        var decisionResp = await officerClient.PostAsJsonAsync($"/api/v1/registration-cases/{caseId}/decisions", new
+        var decisionResp = await (await _factory.CreateAdminClientAsync()).PostAsJsonAsync($"/api/v1/registration-cases/{caseId}/decisions", new
         {
             outcome = "Rejected",
             reasons = "Proposed activity is not permitted under applicable commercial code"

@@ -4,11 +4,12 @@ using ServeDigital.Domain.Registry;
 namespace ServeDigital.Application.Cases.Queries.GetCases;
 
 public sealed record GetCasesQuery(
-    CaseStatus? Status = null,
+    IReadOnlyCollection<CaseStatus>? Statuses = null,
     Guid? ApplicantId = null,
     Guid? AssignedToUserId = null,
     int Page = 1,
-    int PageSize = 25);
+    int PageSize = 25,
+    string? SearchTerm = null);
 
 public sealed record CaseSummaryDto(
     Guid Id,

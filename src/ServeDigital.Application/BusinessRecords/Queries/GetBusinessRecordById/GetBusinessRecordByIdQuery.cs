@@ -1,3 +1,4 @@
+using ServeDigital.Application.Cases;
 namespace ServeDigital.Application.BusinessRecords.Queries.GetBusinessRecordById;
 
 public sealed record GetBusinessRecordByIdQuery(Guid Id);
@@ -24,4 +25,5 @@ public sealed record BusinessRecordDetailDto(
     Guid? UpdatedByUserId,
     IReadOnlyList<BusinessRecordHistoryDto> History,
     DateTime? ExpirationDateUtc = null,
-    DateTime? LastRenewedAtUtc = null);
+    DateTime? LastRenewedAtUtc = null,
+    AddressDto? RegisteredAddress = null);

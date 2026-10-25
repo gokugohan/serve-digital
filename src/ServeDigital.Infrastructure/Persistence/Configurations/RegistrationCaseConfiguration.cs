@@ -44,6 +44,55 @@ public class RegistrationCaseConfiguration : IEntityTypeConfiguration<Registrati
         builder.Property(c => c.SubmittedAtUtc).IsRequired(false);
         builder.Property(c => c.ChangeReason).HasMaxLength(2000).IsRequired(false);
 
+        builder.Property(c => c.IntakeChannel)
+            .HasConversion<string>()
+            .HasMaxLength(20)
+            .HasDefaultValue(IntakeChannel.Online)
+            .IsRequired();
+
+        // Captured application details (Doc 05 §7 step 2)
+        builder.OwnsOne(c => c.Applicant, a =>
+        {
+            a.Property(p => p.FullName).HasColumnName("ApplicantFullName").HasMaxLength(200);
+            a.Property(p => p.IdentificationType).HasColumnName("ApplicantIdType").HasMaxLength(50);
+            a.Property(p => p.IdentificationNumber).HasColumnName("ApplicantIdNumber").HasMaxLength(50);
+            a.Property(p => p.PhoneNumber).HasColumnName("ApplicantPhone").HasMaxLength(50);
+            a.Property(p => p.Email).HasColumnName("ApplicantEmail").HasMaxLength(256);
+            a.Property(p => p.Capacity).HasColumnName("ApplicantCapacity").HasConversion<string>().HasMaxLength(50);
+        });
+        builder.Navigation(c => c.Applicant).IsRequired(false);
+
+        builder.OwnsOne(c => c.Address, a =>
+        {
+            a.Property(p => p.Municipality).HasColumnName("AddressMunicipality").HasMaxLength(100);
+            a.Property(p => p.AdministrativePost).HasColumnName("AddressAdministrativePost").HasMaxLength(100);
+            a.Property(p => p.Suco).HasColumnName("AddressSuco").HasMaxLength(100);
+            a.Property(p => p.StreetAddress).HasColumnName("AddressStreet").HasMaxLength(300);
+        });
+        builder.Navigation(c => c.Address).IsRequired(false);
+
+        builder.OwnsMany(c => c.ProposedActivities, a =>
+        {
+            a.ToTable("CaseProposedActivities", "cases");
+            a.WithOwner().HasForeignKey("CaseId");
+            a.HasKey(p => p.Id);
+            a.Property(p => p.Id).ValueGeneratedNever();
+            a.Property(p => p.ActivityCode).HasMaxLength(20).IsRequired();
+            a.Property(p => p.Description).HasMaxLength(500).IsRequired();
+        });
+
+        builder.OwnsMany(c => c.ProposedPeople, p =>
+        {
+            p.ToTable("CaseProposedPeople", "cases");
+            p.WithOwner().HasForeignKey("CaseId");
+            p.HasKey(x => x.Id);
+            p.Property(x => x.Id).ValueGeneratedNever();
+            p.Property(x => x.FullName).HasMaxLength(200).IsRequired();
+            p.Property(x => x.IdentificationNumber).HasMaxLength(50).IsRequired();
+            p.Property(x => x.Role).HasMaxLength(100).IsRequired();
+            p.Property(x => x.Nationality).HasMaxLength(100);
+        });
+
         builder.Property(c => c.CreatedAtUtc).IsRequired();
         builder.Property(c => c.UpdatedAtUtc).IsRequired();
         builder.Property(c => c.CreatedByUserId).IsRequired(false);

@@ -355,6 +355,13 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("CreatedByUserId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("IntakeChannel")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("Online");
+
                     b.Property<string>("LegalName")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -1051,6 +1058,167 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("ServeDigital.Domain.CaseManagement.RegistrationCase", b =>
+                {
+                    b.OwnsMany("ServeDigital.Domain.CaseManagement.ProposedActivity", "ProposedActivities", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("ActivityCode")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
+                            b1.Property<Guid>("CaseId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Description")
+                                .IsRequired()
+                                .HasMaxLength(500)
+                                .HasColumnType("character varying(500)");
+
+                            b1.Property<bool>("IsPrimary")
+                                .HasColumnType("boolean");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("CaseId");
+
+                            b1.ToTable("CaseProposedActivities", "cases");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CaseId");
+                        });
+
+                    b.OwnsMany("ServeDigital.Domain.CaseManagement.ProposedPerson", "ProposedPeople", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("CaseId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("FullName")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)");
+
+                            b1.Property<string>("IdentificationNumber")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)");
+
+                            b1.Property<string>("Nationality")
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)");
+
+                            b1.Property<string>("Role")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("CaseId");
+
+                            b1.ToTable("CaseProposedPeople", "cases");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CaseId");
+                        });
+
+                    b.OwnsOne("ServeDigital.Domain.CaseManagement.ApplicantDetails", "Applicant", b1 =>
+                        {
+                            b1.Property<Guid>("RegistrationCaseId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Capacity")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)")
+                                .HasColumnName("ApplicantCapacity");
+
+                            b1.Property<string>("Email")
+                                .HasMaxLength(256)
+                                .HasColumnType("character varying(256)")
+                                .HasColumnName("ApplicantEmail");
+
+                            b1.Property<string>("FullName")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)")
+                                .HasColumnName("ApplicantFullName");
+
+                            b1.Property<string>("IdentificationNumber")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)")
+                                .HasColumnName("ApplicantIdNumber");
+
+                            b1.Property<string>("IdentificationType")
+                                .IsRequired()
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)")
+                                .HasColumnName("ApplicantIdType");
+
+                            b1.Property<string>("PhoneNumber")
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)")
+                                .HasColumnName("ApplicantPhone");
+
+                            b1.HasKey("RegistrationCaseId");
+
+                            b1.ToTable("RegistrationCases", "cases");
+
+                            b1.WithOwner()
+                                .HasForeignKey("RegistrationCaseId");
+                        });
+
+                    b.OwnsOne("ServeDigital.Domain.Registry.BusinessAddress", "Address", b1 =>
+                        {
+                            b1.Property<Guid>("RegistrationCaseId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("AdministrativePost")
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)")
+                                .HasColumnName("AddressAdministrativePost");
+
+                            b1.Property<string>("Municipality")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)")
+                                .HasColumnName("AddressMunicipality");
+
+                            b1.Property<string>("StreetAddress")
+                                .IsRequired()
+                                .HasMaxLength(300)
+                                .HasColumnType("character varying(300)")
+                                .HasColumnName("AddressStreet");
+
+                            b1.Property<string>("Suco")
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)")
+                                .HasColumnName("AddressSuco");
+
+                            b1.HasKey("RegistrationCaseId");
+
+                            b1.ToTable("RegistrationCases", "cases");
+
+                            b1.WithOwner()
+                                .HasForeignKey("RegistrationCaseId");
+                        });
+
+                    b.Navigation("Address");
+
+                    b.Navigation("Applicant");
+
+                    b.Navigation("ProposedActivities");
+
+                    b.Navigation("ProposedPeople");
+                });
+
             modelBuilder.Entity("ServeDigital.Domain.CaseManagement.ReviewRecord", b =>
                 {
                     b.HasOne("ServeDigital.Domain.CaseManagement.RegistrationCase", null)
@@ -1076,6 +1244,46 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                         .HasForeignKey("BusinessRecordId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("ServeDigital.Domain.Registry.BusinessRecord", b =>
+                {
+                    b.OwnsOne("ServeDigital.Domain.Registry.BusinessAddress", "RegisteredAddress", b1 =>
+                        {
+                            b1.Property<Guid>("BusinessRecordId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("AdministrativePost")
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)")
+                                .HasColumnName("AddressAdministrativePost");
+
+                            b1.Property<string>("Municipality")
+                                .IsRequired()
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)")
+                                .HasColumnName("AddressMunicipality");
+
+                            b1.Property<string>("StreetAddress")
+                                .IsRequired()
+                                .HasMaxLength(300)
+                                .HasColumnType("character varying(300)")
+                                .HasColumnName("AddressStreet");
+
+                            b1.Property<string>("Suco")
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)")
+                                .HasColumnName("AddressSuco");
+
+                            b1.HasKey("BusinessRecordId");
+
+                            b1.ToTable("BusinessRecords", "registry");
+
+                            b1.WithOwner()
+                                .HasForeignKey("BusinessRecordId");
+                        });
+
+                    b.Navigation("RegisteredAddress");
                 });
 
             modelBuilder.Entity("ServeDigital.Domain.Registry.BusinessRecordHistory", b =>

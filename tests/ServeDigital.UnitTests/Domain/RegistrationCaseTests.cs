@@ -211,7 +211,7 @@ public class RegistrationCaseTests
         regCase.RecordReview("Conforms", "Approve", TestOfficerId);
 
         var businessRecordId = Guid.NewGuid();
-        regCase.RecordDecision(DecisionOutcome.Approved, "All legal requirements satisfied", TestOfficerId, businessRecordId);
+        regCase.RecordDecision(DecisionOutcome.Approved, "All legal requirements satisfied", TestSupervisorId, businessRecordId);
 
         Assert.Equal(CaseStatus.Approved, regCase.Status);
         Assert.Equal(businessRecordId, regCase.BusinessRecordId);
@@ -230,7 +230,7 @@ public class RegistrationCaseTests
         regCase.RecordReview("Conforms", "Approve", TestOfficerId);
 
         Assert.Throws<ArgumentException>(() =>
-            regCase.RecordDecision(DecisionOutcome.Approved, "Reasons", TestOfficerId, null));
+            regCase.RecordDecision(DecisionOutcome.Approved, "Reasons", TestSupervisorId, null));
     }
 
     [Fact]
@@ -242,7 +242,7 @@ public class RegistrationCaseTests
         regCase.RecordCompletenessReview(CompletenessOutcome.Complete, "OK", TestOfficerId);
         regCase.RecordReview("Failed eligibility", "Reject", TestOfficerId);
 
-        regCase.RecordDecision(DecisionOutcome.Rejected, "Prohibited business object", TestOfficerId);
+        regCase.RecordDecision(DecisionOutcome.Rejected, "Prohibited business object", TestSupervisorId);
 
         Assert.Equal(CaseStatus.Rejected, regCase.Status);
         Assert.Null(regCase.BusinessRecordId);
@@ -255,7 +255,7 @@ public class RegistrationCaseTests
         var regCase = RegistrationCase.Create("Valid Name", BusinessType.SoleTrader, TestApplicantId, "CASE-20261021-0001");
 
         Assert.Throws<InvalidOperationException>(() =>
-            regCase.RecordDecision(DecisionOutcome.Approved, "Reasons", TestOfficerId, Guid.NewGuid()));
+            regCase.RecordDecision(DecisionOutcome.Approved, "Reasons", TestSupervisorId, Guid.NewGuid()));
     }
 
     [Fact]
@@ -266,7 +266,7 @@ public class RegistrationCaseTests
         regCase.StartCompletenessCheck(TestOfficerId);
         regCase.RecordCompletenessReview(CompletenessOutcome.Complete, "OK", TestOfficerId);
         regCase.RecordReview("Conforms", "Approve", TestOfficerId);
-        regCase.RecordDecision(DecisionOutcome.Approved, "Approved", TestOfficerId, Guid.NewGuid());
+        regCase.RecordDecision(DecisionOutcome.Approved, "Approved", TestSupervisorId, Guid.NewGuid());
 
         regCase.Close(TestOfficerId, "Processing completed and certificate issued");
 

@@ -45,6 +45,15 @@ public class BusinessRecordConfiguration : IEntityTypeConfiguration<BusinessReco
         builder.Property(b => b.ExpirationDateUtc).IsRequired(false);
         builder.Property(b => b.LastRenewedAtUtc).IsRequired(false);
 
+        builder.OwnsOne(b => b.RegisteredAddress, a =>
+        {
+            a.Property(p => p.Municipality).HasColumnName("AddressMunicipality").HasMaxLength(100);
+            a.Property(p => p.AdministrativePost).HasColumnName("AddressAdministrativePost").HasMaxLength(100);
+            a.Property(p => p.Suco).HasColumnName("AddressSuco").HasMaxLength(100);
+            a.Property(p => p.StreetAddress).HasColumnName("AddressStreet").HasMaxLength(300);
+        });
+        builder.Navigation(b => b.RegisteredAddress).IsRequired(false);
+
         builder.HasIndex(b => b.Status);
         builder.HasIndex(b => b.CreatedAtUtc);
         builder.HasIndex(b => b.ExpirationDateUtc);

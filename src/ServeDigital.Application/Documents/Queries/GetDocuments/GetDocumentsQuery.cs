@@ -19,6 +19,7 @@ public sealed record DocumentSummaryDto(
     int LatestVersionNumber,
     string? LatestFileName,
     long? LatestFileSizeBytes,
+    string? LatestSha256Checksum,
     DateTime CreatedAtUtc);
 
 public sealed record GetDocumentsResult(

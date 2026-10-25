@@ -157,7 +157,7 @@ public class DocumentsControllerTests : IClassFixture<ServeDigitalFactory>
         Assert.Equal(HttpStatusCode.OK, revResp.StatusCode);
 
         // 5. Record decision -> Approved
-        var decisionResponse = await officerClient.PostAsJsonAsync($"/api/v1/registration-cases/{caseId}/decisions", new
+        var decisionResponse = await (await _factory.CreateAdminClientAsync()).PostAsJsonAsync($"/api/v1/registration-cases/{caseId}/decisions", new
         {
             outcome = "Approved",
             reasons = "All legal criteria satisfied"

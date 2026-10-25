@@ -1,3 +1,4 @@
+using ServeDigital.Application.Cases;
 using Microsoft.EntityFrameworkCore;
 using ServeDigital.Application.Common.Interfaces;
 
@@ -49,6 +50,7 @@ public sealed class GetBusinessRecordByIdHandler
             record.UpdatedByUserId,
             historyDtos,
             record.ExpirationDateUtc,
-            record.LastRenewedAtUtc);
+            record.LastRenewedAtUtc,
+            record.RegisteredAddress.ToDto());
     }
 }

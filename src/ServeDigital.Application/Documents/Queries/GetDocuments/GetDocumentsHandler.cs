@@ -46,6 +46,7 @@ public sealed class GetDocumentsHandler
                 d.Versions.OrderByDescending(v => v.VersionNumber).Select(v => v.VersionNumber).FirstOrDefault(),
                 d.Versions.OrderByDescending(v => v.VersionNumber).Select(v => v.FileName).FirstOrDefault(),
                 d.Versions.OrderByDescending(v => v.VersionNumber).Select(v => (long?)v.FileSizeBytes).FirstOrDefault(),
+                d.Versions.OrderByDescending(v => v.VersionNumber).Select(v => v.Sha256Checksum).FirstOrDefault(),
                 d.CreatedAtUtc))
             .ToListAsync(cancellationToken);
 

@@ -89,4 +89,24 @@ public class DashboardAndReportsControllerTests : IClassFixture<ServeDigitalFact
         var csv = await response.Content.ReadAsStringAsync();
         Assert.Contains("CaseReference,LegalName,BusinessType,CaseType,Status", csv);
     }
+
+    [Fact]
+    public async Task ExportCases_NeutralisesSpreadsheetFormulasInNames()
+    {
+        // Applicants choose business names, so a name must never run as a spreadsheet formula
+        var applicant = await _factory.CreateApplicantClientAsync();
+        var marker = Guid.NewGuid().ToString("N")[..8];
+        var formulaName = $"=1+1 Formula {marker}";
+        (await applicant.PostAsJsonAsync("/api/v1/registration-cases", new
+        {
+            legalName = formulaName,
+            businessType = "SoleTrader",
+        })).EnsureSuccessStatusCode();
+
+        var supervisor = await _factory.CreateSupervisorClientAsync();
+        var csv = await (await supervisor.GetAsync("/api/v1/reports/cases/export")).Content.ReadAsStringAsync();
+
+        Assert.Contains($",\"'{formulaName}\",", csv);
+        Assert.DoesNotContain($",\"{formulaName}\",", csv);
+    }
 }

@@ -20,7 +20,9 @@ public sealed class RecordDecisionHandler
         RecordDecisionCommand command,
         CancellationToken cancellationToken = default)
     {
+        // Reviews are needed for the separation-of-duties check in RecordDecision
         var registrationCase = await _db.RegistrationCases
+            .Include(c => c.Reviews)
             .FirstOrDefaultAsync(c => c.Id == command.CaseId, cancellationToken)
             ?? throw new KeyNotFoundException($"Registration case '{command.CaseId}' was not found.");
 
@@ -39,6 +41,36 @@ public sealed class RecordDecisionHandler
                 // Assign a provisional official business number based on the case reference
                 var businessNumber = "TL-" + registrationCase.CaseReference.Replace("CASE-", string.Empty);
                 businessRecord.AssignBusinessNumber(businessNumber, command.DecisionMakerUserId);
+
+                // Carry the approved application's details onto the new business record
+                var approvedOn = DateTime.UtcNow;
+                if (registrationCase.Address is not null)
+                {
+                    var a = registrationCase.Address;
+                    businessRecord.SetRegisteredAddress(
+                        new BusinessAddress(a.Municipality, a.AdministrativePost, a.Suco, a.StreetAddress),
+                        command.DecisionMakerUserId,
+                        $"From approved application {registrationCase.CaseReference}");
+                }
+                foreach (var activity in registrationCase.ProposedActivities.OrderByDescending(a => a.IsPrimary))
+                {
+                    businessRecord.AddActivity(
+                        activity.ActivityCode,
+                        activity.Description,
+                        activity.IsPrimary,
+                        approvedOn,
+                        command.DecisionMakerUserId);
+                }
+                foreach (var person in registrationCase.ProposedPeople)
+                {
+                    businessRecord.AddRepresentative(
+                        person.FullName,
+                        person.IdentificationNumber,
+                        person.Role,
+                        approvedOn,
+                        person.Nationality is null ? null : $"Nationality: {person.Nationality}",
+                        command.DecisionMakerUserId);
+                }
 
                 _db.BusinessRecords.Add(businessRecord);
 

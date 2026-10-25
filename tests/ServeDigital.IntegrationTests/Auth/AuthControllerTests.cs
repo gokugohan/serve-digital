@@ -101,6 +101,35 @@ public class AuthControllerTests : IClassFixture<ServeDigitalFactory>
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 
+    // ── GET /api/v1/auth/session ──────────────────────────────────────────────
+
+    [Fact]
+    public async Task GetSession_WhenUnauthenticated_Returns200NotAuthenticated()
+    {
+        var client = _factory.CreateClient();
+
+        var response = await client.GetAsync("/api/v1/auth/session");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<SessionResponse>();
+        Assert.NotNull(body);
+        Assert.False(body!.Authenticated);
+        Assert.Null(body.User);
+    }
+
+    [Fact]
+    public async Task GetSession_WhenAuthenticated_ReturnsUser()
+    {
+        var client = await _factory.CreateSupervisorClientAsync();
+
+        var body = await client.GetFromJsonAsync<SessionResponse>("/api/v1/auth/session");
+
+        Assert.NotNull(body);
+        Assert.True(body!.Authenticated);
+        Assert.Equal(ServeDigitalFactory.SupervisorEmail, body.User!.Email);
+        Assert.Contains("Supervisor", body.User.Roles);
+    }
+
     // ── POST /api/v1/auth/logout ──────────────────────────────────────────────
 
     [Fact]
@@ -118,4 +147,5 @@ public class AuthControllerTests : IClassFixture<ServeDigitalFactory>
 
     // Helper DTO matching the API response shape
     private sealed record LoginResponse(Guid UserId, string Email, string DisplayName, List<string> Roles);
+    private sealed record SessionResponse(bool Authenticated, LoginResponse? User);
 }

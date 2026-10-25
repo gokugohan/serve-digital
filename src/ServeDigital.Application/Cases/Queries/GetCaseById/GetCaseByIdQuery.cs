@@ -1,3 +1,5 @@
+using ServeDigital.Application.Cases;
+
 namespace ServeDigital.Application.Cases.Queries.GetCaseById;
 
 public sealed record GetCaseByIdQuery(Guid Id);
@@ -20,7 +22,9 @@ public sealed record CaseDetailDto(
     IReadOnlyList<CompletenessReviewDto> CompletenessReviews,
     IReadOnlyList<CorrectionRequestDto> CorrectionRequests,
     IReadOnlyList<ReviewRecordDto> Reviews,
-    IReadOnlyList<DecisionRecordDto> Decisions);
+    IReadOnlyList<DecisionRecordDto> Decisions,
+    string IntakeChannel,
+    ApplicationDetailsDto Application);
 
 public sealed record CaseStatusHistoryDto(
     Guid Id,

@@ -94,9 +94,16 @@ public static class DependencyInjection
         services.AddScoped<
             ServeDigital.Application.BusinessRecords.Queries.CheckDuplicateBusinessName.CheckDuplicateBusinessNameHandler>();
 
+        // Applicant ownership rules
+        services.AddScoped<ServeDigital.Application.Authorization.ApplicantAccess>();
+
         // Case Management
         services.AddScoped<
             ServeDigital.Application.Cases.Commands.CreateCase.CreateCaseHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Cases.Commands.UpdateDraft.UpdateDraftHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Cases.Commands.CaptureApplication.CaptureApplicationHandler>();
         services.AddScoped<
             ServeDigital.Application.Cases.Commands.CreateAmendmentCase.CreateAmendmentCaseHandler>();
         services.AddScoped<

@@ -366,6 +366,32 @@ AND ""TargetEntityId"" = '{id}';
     }
 
     [Fact]
+    public async Task CheckDuplicate_IgnoresLegalFormWordsPunctuationAndCase()
+    {
+        var client = await _factory.CreateOfficerClientAsync();
+        var marker = Guid.NewGuid().ToString("N")[..10];
+        var createResp = await client.PostAsJsonAsync("/api/v1/business-records", new
+        {
+            legalName = $"Kafe Matebian {marker} Lda",
+            businessType = "LimitedLiabilityCompany",
+        });
+        createResp.EnsureSuccessStatusCode();
+        var id = (await createResp.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString();
+
+        foreach (var proposed in new[]
+                 {
+                     $"Kafe Matebian {marker}",
+                     $"KAFE MATEBIAN {marker.ToUpperInvariant()}, LDA.",
+                     $"kafe matebian {marker} unipessoal",
+                 })
+        {
+            var matches = await client.GetFromJsonAsync<JsonElement>(
+                $"/api/v1/business-records/check-duplicate?legalName={Uri.EscapeDataString(proposed)}");
+            Assert.Contains(matches.EnumerateArray(), m => m.GetProperty("id").GetString() == id);
+        }
+    }
+
+    [Fact]
     public async Task CheckDuplicate_WithUniqueName_Returns200WithEmptyList()
     {
         var client = await _factory.CreateOfficerClientAsync();

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ServeDigital.Application.Common.Interfaces;
+using ServeDigital.Application.Cases;
 
 namespace ServeDigital.Application.Cases.Queries.GetCaseById;
 
@@ -101,6 +102,8 @@ public sealed class GetCaseByIdHandler
                     d.DecidedAtUtc,
                     d.Outcome.ToString(),
                     d.Reasons))
-                .ToList());
+                .ToList(),
+            registrationCase.IntakeChannel.ToString(),
+            registrationCase.ToApplicationDto());
     }
 }

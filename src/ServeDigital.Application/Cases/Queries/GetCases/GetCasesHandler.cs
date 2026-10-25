@@ -21,8 +21,16 @@ public sealed class GetCasesHandler
 
         var dbQuery = _db.RegistrationCases.AsNoTracking();
 
-        if (query.Status.HasValue)
-            dbQuery = dbQuery.Where(c => c.Status == query.Status.Value);
+        if (query.Statuses is { Count: > 0 })
+            dbQuery = dbQuery.Where(c => query.Statuses.Contains(c.Status));
+
+        // Matches the case reference or the business's legal name
+        if (!string.IsNullOrWhiteSpace(query.SearchTerm))
+        {
+            var term = query.SearchTerm.Trim().ToLower();
+            dbQuery = dbQuery.Where(c =>
+                c.CaseReference.ToLower().Contains(term) || c.LegalName.ToLower().Contains(term));
+        }
 
         if (query.ApplicantId.HasValue)
             dbQuery = dbQuery.Where(c => c.ApplicantId == query.ApplicantId.Value);

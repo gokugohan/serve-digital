@@ -36,7 +36,9 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
     public async Task CreateAmendmentCase_WhenBusinessInDraftStatus_ReturnsBadRequest()
     {
         var officerClient = await _factory.CreateOfficerClientAsync();
-        var applicantClient = await _factory.CreateApplicantClientAsync();
+        // These businesses are created directly by an officer, so no applicant owns them;
+        // the amendment or renewal is filed by staff on the owner's behalf (counter service).
+        var filingClient = officerClient;
 
         // Create draft record
         var createResp = await officerClient.PostAsJsonAsync("/api/v1/business-records", new
@@ -47,7 +49,7 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
         var recordId = (await createResp.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString()!;
 
         // Try to create amendment case for draft business
-        var amendmentResp = await applicantClient.PostAsJsonAsync("/api/v1/registration-cases/amendments", new
+        var amendmentResp = await filingClient.PostAsJsonAsync("/api/v1/registration-cases/amendments", new
         {
             businessRecordId = recordId,
             legalName = "New Proposed Name Lda",
@@ -59,15 +61,17 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
     }
 
     [Fact]
-    public async Task CreateAmendmentCase_AsApplicant_Returns201WithDraftCase()
+    public async Task CreateAmendmentCase_FiledByStaff_Returns201WithDraftCase()
     {
         var officerClient = await _factory.CreateOfficerClientAsync();
-        var applicantClient = await _factory.CreateApplicantClientAsync();
+        // These businesses are created directly by an officer, so no applicant owns them;
+        // the amendment or renewal is filed by staff on the owner's behalf (counter service).
+        var filingClient = officerClient;
 
         var originalName = $"Active Business {Guid.NewGuid():N}";
         var recordId = await CreateActiveBusinessRecordAsync(officerClient, originalName);
 
-        var amendmentResp = await applicantClient.PostAsJsonAsync("/api/v1/registration-cases/amendments", new
+        var amendmentResp = await filingClient.PostAsJsonAsync("/api/v1/registration-cases/amendments", new
         {
             businessRecordId = recordId,
             legalName = $"Amended Name {Guid.NewGuid():N}",
@@ -80,7 +84,7 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
         var caseId = body.GetProperty("id").GetString()!;
 
         // Verify case is Draft and linked to businessRecordId
-        var caseResp = await applicantClient.GetAsync($"/api/v1/registration-cases/{caseId}");
+        var caseResp = await filingClient.GetAsync($"/api/v1/registration-cases/{caseId}");
         Assert.Equal(HttpStatusCode.OK, caseResp.StatusCode);
         var caseDetail = await caseResp.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("Draft", caseDetail.GetProperty("status").GetString());
@@ -92,12 +96,14 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
     public async Task CreateAmendmentCase_WhenAnotherCaseInFlight_ReturnsBadRequest()
     {
         var officerClient = await _factory.CreateOfficerClientAsync();
-        var applicantClient = await _factory.CreateApplicantClientAsync();
+        // These businesses are created directly by an officer, so no applicant owns them;
+        // the amendment or renewal is filed by staff on the owner's behalf (counter service).
+        var filingClient = officerClient;
 
         var recordId = await CreateActiveBusinessRecordAsync(officerClient, $"Concurrent Test {Guid.NewGuid():N}");
 
         // First amendment case
-        var firstResp = await applicantClient.PostAsJsonAsync("/api/v1/registration-cases/amendments", new
+        var firstResp = await filingClient.PostAsJsonAsync("/api/v1/registration-cases/amendments", new
         {
             businessRecordId = recordId,
             legalName = $"First Amend {Guid.NewGuid():N}",
@@ -107,7 +113,7 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
         Assert.Equal(HttpStatusCode.Created, firstResp.StatusCode);
 
         // Second amendment case (should fail because first case is in Draft / active)
-        var secondResp = await applicantClient.PostAsJsonAsync("/api/v1/registration-cases/amendments", new
+        var secondResp = await filingClient.PostAsJsonAsync("/api/v1/registration-cases/amendments", new
         {
             businessRecordId = recordId,
             legalName = $"Second Amend {Guid.NewGuid():N}",
@@ -124,7 +130,9 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
     public async Task FullAmendmentLifecycle_ApprovalUpdatesBusinessRecord()
     {
         var officerClient = await _factory.CreateOfficerClientAsync();
-        var applicantClient = await _factory.CreateApplicantClientAsync();
+        // These businesses are created directly by an officer, so no applicant owns them;
+        // the amendment or renewal is filed by staff on the owner's behalf (counter service).
+        var filingClient = officerClient;
 
         var originalName = $"Original Company {Guid.NewGuid():N}";
         var recordId = await CreateActiveBusinessRecordAsync(officerClient, originalName, "LimitedLiabilityCompany");
@@ -132,7 +140,7 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
         var updatedName = $"Updated Corporation {Guid.NewGuid():N}";
 
         // 1. Create amendment case
-        var createResp = await applicantClient.PostAsJsonAsync("/api/v1/registration-cases/amendments", new
+        var createResp = await filingClient.PostAsJsonAsync("/api/v1/registration-cases/amendments", new
         {
             businessRecordId = recordId,
             legalName = updatedName,
@@ -143,7 +151,7 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
         var caseId = (await createResp.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString()!;
 
         // 2. Submit case
-        var submitResp = await applicantClient.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null);
+        var submitResp = await filingClient.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null);
         Assert.Equal(HttpStatusCode.OK, submitResp.StatusCode);
 
         // 3. Completeness review
@@ -163,7 +171,7 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
         Assert.Equal(HttpStatusCode.OK, revResp.StatusCode);
 
         // 5. Decision: Approved
-        var decisionResp = await officerClient.PostAsJsonAsync($"/api/v1/registration-cases/{caseId}/decisions", new
+        var decisionResp = await (await _factory.CreateAdminClientAsync()).PostAsJsonAsync($"/api/v1/registration-cases/{caseId}/decisions", new
         {
             outcome = "Approved",
             reasons = "All amendment filings in statutory compliance."
@@ -190,7 +198,9 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
     public async Task FullRenewalLifecycle_ApprovalExtendsExpirationDate()
     {
         var officerClient = await _factory.CreateOfficerClientAsync();
-        var applicantClient = await _factory.CreateApplicantClientAsync();
+        // These businesses are created directly by an officer, so no applicant owns them;
+        // the amendment or renewal is filed by staff on the owner's behalf (counter service).
+        var filingClient = officerClient;
 
         var recordId = await CreateActiveBusinessRecordAsync(officerClient, $"Renewal Target {Guid.NewGuid():N}");
 
@@ -200,7 +210,7 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
         Assert.Equal(JsonValueKind.Null, initialRecord.GetProperty("expirationDateUtc").ValueKind);
 
         // 1. Create renewal case
-        var createResp = await applicantClient.PostAsJsonAsync("/api/v1/registration-cases/renewals", new
+        var createResp = await filingClient.PostAsJsonAsync("/api/v1/registration-cases/renewals", new
         {
             businessRecordId = recordId,
             notes = "Annual compliance renewal for year 2026-2027"
@@ -209,7 +219,7 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
         var caseId = (await createResp.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString()!;
 
         // 2. Submit case
-        var submitResp = await applicantClient.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null);
+        var submitResp = await filingClient.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null);
         Assert.Equal(HttpStatusCode.OK, submitResp.StatusCode);
 
         // 3. Completeness review
@@ -229,7 +239,7 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
         Assert.Equal(HttpStatusCode.OK, revResp.StatusCode);
 
         // 5. Decision: Approved
-        var decisionResp = await officerClient.PostAsJsonAsync($"/api/v1/registration-cases/{caseId}/decisions", new
+        var decisionResp = await (await _factory.CreateAdminClientAsync()).PostAsJsonAsync($"/api/v1/registration-cases/{caseId}/decisions", new
         {
             outcome = "Approved",
             reasons = "Approved renewal for 1-year registration cycle."
