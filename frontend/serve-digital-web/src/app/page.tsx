@@ -10,42 +10,29 @@ import {
   FileSpreadsheet,
   ShieldAlert,
   Search,
-  Filter,
   ArrowUpRight,
   CheckCircle2,
   Clock,
   AlertTriangle,
-  XCircle,
   FileText,
   ChevronRight,
-  ChevronDown,
-  User,
   Download,
   RefreshCw,
   Shield,
-  ExternalLink,
   Lock,
-  Hash,
-  Calendar,
   Building,
-  Users,
-  History,
   UploadCloud,
   Check,
   Copy,
   LogOut,
-  KeyRound,
   Activity,
-  Layers,
   ArrowRight,
   FileCode2,
   Server,
   Database,
-  SlidersHorizontal,
   X,
-  BadgeAlert,
-  HelpCircle,
 } from "lucide-react";
+import SignInScreen from "@/components/auth/SignInScreen";
 
 // --- Types & Interfaces ---
 interface UserSession {
@@ -53,13 +40,6 @@ interface UserSession {
   email: string;
   displayName: string;
   roles: string[];
-}
-
-interface HealthTelemetry {
-  status: string;
-  timestamp: string;
-  application: { name: string; environment: string };
-  database: { connected: boolean; error: string | null };
 }
 
 interface DashboardMetrics {
@@ -104,17 +84,19 @@ interface CaseDetail extends RegistrationCase {
     reason?: string | null;
     changedByUserId: string;
   }>;
+  // Mirrors CaseDetailDto (GET /api/v1/registration-cases/{id})
   completenessReviews: Array<{
     id: string;
-    isComplete: boolean;
-    notes?: string | null;
+    reviewerUserId: string;
     reviewedAtUtc: string;
-    reviewedByUserId: string;
+    outcome: "Complete" | "Incomplete";
+    notes: string | null;
   }>;
   correctionRequests: Array<{
     id: string;
-    instructions: string;
+    requestedByUserId: string;
     requestedAtUtc: string;
+    instructions: string;
     items: Array<{
       id: string;
       fieldOrDocument: string;
@@ -124,15 +106,17 @@ interface CaseDetail extends RegistrationCase {
   }>;
   reviews: Array<{
     id: string;
-    reviewNotes: string;
-    recommendation: string;
+    reviewerUserId: string;
     reviewedAtUtc: string;
+    findings: string;
+    recommendation: string | null;
   }>;
   decisions: Array<{
     id: string;
-    decision: string;
-    justification: string;
+    decisionMakerUserId: string;
     decidedAtUtc: string;
+    outcome: "Approved" | "Rejected";
+    reasons: string;
   }>;
 }
 
@@ -178,32 +162,122 @@ interface BusinessRepresentative {
   isRevoked: boolean;
 }
 
+// Mirrors DocumentSummaryDto (GET /api/v1/documents)
 interface DocumentItem {
   id: string;
-  caseId?: string | null;
+  title: string;
   documentType: string;
-  fileName: string;
-  contentType: string;
-  fileSizeBytes: number;
-  sha256Checksum: string;
-  currentVersionNumber: number;
+  description: string | null;
+  caseId: string | null;
+  businessRecordId: string | null;
+  latestVersionNumber: number;
+  latestFileName: string | null;
+  latestFileSizeBytes: number | null;
+  latestSha256Checksum: string | null;
   createdAtUtc: string;
 }
 
+const DOCUMENT_TYPES = [
+  { value: "ArticlesOfIncorporation", label: "Statutes / Articles of Incorporation" },
+  { value: "Identification", label: "National Identity Card / Passport" },
+  { value: "ProofOfAddress", label: "Proof of Commercial Address" },
+  { value: "PowerOfAttorney", label: "Power of Attorney" },
+  { value: "SupportingDocument", label: "Supporting Document" },
+  { value: "Other", label: "Other" },
+] as const;
+
+// A "case" is one application to SERVE (new registration, amendment or renewal) moving through
+// the review workflow. Mirrors ServeDigital.Domain.CaseManagement.CaseStatus.
+const CASE_STATUSES = [
+  {
+    key: "Draft",
+    label: "Draft",
+    help: "Being prepared by the applicant. Not yet sent to SERVE.",
+    next: "Applicant submits the application.",
+    bar: "bg-slate-500",
+  },
+  {
+    key: "Submitted",
+    label: "Submitted",
+    help: "Received by SERVE and waiting for an officer to check it.",
+    next: "Officer checks that all required documents are present.",
+    bar: "bg-blue-500",
+  },
+  {
+    key: "CompletenessCheck",
+    label: "Completeness check",
+    help: "An officer is checking that all required documents are present.",
+    next: "Officer marks it complete, or returns it for correction.",
+    bar: "bg-sky-500",
+  },
+  {
+    key: "ReturnedForCorrection",
+    label: "Returned for correction",
+    help: "Sent back to the applicant to fix missing or incorrect items.",
+    next: "Applicant corrects the items and resubmits.",
+    bar: "bg-rose-500",
+  },
+  {
+    key: "InReview",
+    label: "In review",
+    help: "Complete. An officer is examining the content against legal requirements.",
+    next: "Officer records review findings and a recommendation.",
+    bar: "bg-amber-500",
+  },
+  {
+    key: "AwaitingDecision",
+    label: "Awaiting decision",
+    help: "Review finished. Waiting for the formal approve / reject decision.",
+    next: "Authorised officer approves or rejects, with reasons.",
+    bar: "bg-violet-500",
+  },
+  {
+    key: "Approved",
+    label: "Approved",
+    help: "Approved. The business is now on the commercial register.",
+    next: "None — the case can be closed.",
+    bar: "bg-emerald-500",
+  },
+  {
+    key: "Rejected",
+    label: "Rejected",
+    help: "Rejected. The reasons are recorded on the case.",
+    next: "None — the case can be closed.",
+    bar: "bg-red-600",
+  },
+  {
+    key: "Closed",
+    label: "Closed",
+    help: "Finished and archived.",
+    next: "None.",
+    bar: "bg-slate-600",
+  },
+] as const;
+
+const caseStatusInfo = (status: string) => CASE_STATUSES.find((s) => s.key === status);
+
+type Workspace =
+  | "dashboard"
+  | "cases"
+  | "new-registration"
+  | "registry"
+  | "documents"
+  | "reports"
+  | "security";
+
+// Back-office links (Hangfire, OpenAPI) are served by the API host, not proxied by Next.js
+const API_ORIGIN = process.env.NEXT_PUBLIC_API_ORIGIN ?? "http://localhost:5000";
+
 export default function EnterpriseApp() {
   // Navigation & Workspace
-  const [activeWorkspace, setActiveWorkspace] = useState<
-    "dashboard" | "cases" | "new-registration" | "registry" | "documents" | "reports" | "security"
-  >("dashboard");
+  const [activeWorkspace, setActiveWorkspace] = useState<Workspace>("dashboard");
 
   // User Authentication
   const [user, setUser] = useState<UserSession | null>(null);
   const [authLoading, setAuthLoading] = useState<boolean>(true);
   const [authError, setAuthError] = useState<string | null>(null);
-  const [showRoleModal, setShowRoleModal] = useState(false);
 
-  // Health & Operational Telemetry
-  const [health, setHealth] = useState<HealthTelemetry | null>(null);
+  // Operational Telemetry
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
 
   // Executive Dashboard
@@ -216,17 +290,18 @@ export default function EnterpriseApp() {
   const [caseFilterStatus, setCaseFilterStatus] = useState<string>("All");
   const [caseSearchQuery, setCaseSearchQuery] = useState("");
   const [selectedCase, setSelectedCase] = useState<CaseDetail | null>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
   const [activeDossierTab, setActiveDossierTab] = useState<"actions" | "history" | "documents">("actions");
 
   // Case Actions Inside Dossier
   const [reviewNotes, setReviewNotes] = useState("");
   const [reviewComplete, setReviewComplete] = useState(true);
-  const [correctionField, setCorrectionField] = useState("Statutes / Contrato Social");
-  const [correctionDesc, setCorrectionDesc] = useState("Missing certified legal representative signature page.");
-  const [correctionInstructions, setCorrectionInstructions] = useState("Please upload the signed and notarized statutory documentation.");
+  const [reviewFindings, setReviewFindings] = useState("");
+  const [reviewRecommendation, setReviewRecommendation] = useState("");
+  const [correctionField, setCorrectionField] = useState("");
+  const [correctionDesc, setCorrectionDesc] = useState("");
+  const [correctionInstructions, setCorrectionInstructions] = useState("");
   const [decisionChoice, setDecisionChoice] = useState<"Approved" | "Rejected">("Approved");
-  const [decisionJustification, setDecisionJustification] = useState("All legal incorporation requirements met under Commercial Code Decree-Law No. 16/2017.");
+  const [decisionJustification, setDecisionJustification] = useState("");
   const [actionSuccess, setActionSuccess] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [actionLoading, setActionLoading] = useState(false);
@@ -250,8 +325,9 @@ export default function EnterpriseApp() {
   // Document Vault
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [docLoading, setDocLoading] = useState(false);
+  const [uploadTitle, setUploadTitle] = useState("");
   const [uploadCaseId, setUploadCaseId] = useState("");
-  const [uploadDocType, setUploadDocType] = useState("Statutes");
+  const [uploadDocType, setUploadDocType] = useState<string>(DOCUMENT_TYPES[0].value);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [docMessage, setDocMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [copiedChecksum, setCopiedChecksum] = useState<string | null>(null);
@@ -277,51 +353,6 @@ export default function EnterpriseApp() {
   };
 
   // ── Authentication Handlers ──
-  const checkCurrentUser = useCallback(async () => {
-    try {
-      setAuthLoading(true);
-      const res = await apiFetch("/api/v1/auth/me");
-      if (res.ok) {
-        const data = await res.json();
-        setUser(data);
-        return data;
-      }
-
-      // If no active session exists yet in the browser, auto-authenticate
-      // with RegistrationOfficer (or last saved role) to hydrate the portal smoothly
-      const savedRole =
-        (typeof window !== "undefined" && localStorage.getItem("serve_dev_role")) ||
-        "RegistrationOfficer";
-      const credsMap: Record<string, { email: string; pass: string }> = {
-        Applicant: { email: "applicant@test.serve.tl", pass: "Applicant1234" },
-        RegistrationOfficer: { email: "officer@test.serve.tl", pass: "Officer1234" },
-        Supervisor: { email: "supervisor@test.serve.tl", pass: "Supervisor1234" },
-        Administrator: { email: "admin@test.serve.tl", pass: "Admin1234" },
-      };
-      const creds = credsMap[savedRole] || credsMap["RegistrationOfficer"];
-
-      const loginRes = await apiFetch("/api/v1/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: creds.email, password: creds.pass }),
-      });
-
-      if (loginRes.ok) {
-        const data = await loginRes.json();
-        setUser(data);
-        return data;
-      }
-
-      setUser(null);
-      return null;
-    } catch {
-      setUser(null);
-      return null;
-    } finally {
-      setAuthLoading(false);
-    }
-  }, []);
-
   const handleLogin = async (email: string, pass: string) => {
     setAuthError(null);
     try {
@@ -336,11 +367,9 @@ export default function EnterpriseApp() {
       }
       const data = await res.json();
       setUser(data);
-      setShowRoleModal(false);
-      // Refresh current workspace data
+      setActiveWorkspace("dashboard");
       loadDashboard();
       loadCases();
-      loadRecords();
     } catch (e: unknown) {
       if (e instanceof Error) setAuthError(e.message);
       else setAuthError("Failed to authenticate with SERVE Identity.");
@@ -348,39 +377,10 @@ export default function EnterpriseApp() {
   };
 
   const handleLogout = async () => {
-    if (typeof window !== "undefined") {
-      localStorage.removeItem("serve_dev_role");
-    }
     await apiFetch("/api/v1/auth/logout", { method: "POST" });
     setUser(null);
     setSelectedCase(null);
     setSelectedRecord(null);
-  };
-
-  const switchRole = (role: "Applicant" | "RegistrationOfficer" | "Supervisor" | "Administrator") => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("serve_dev_role", role);
-    }
-    const creds = {
-      Applicant: { email: "applicant@test.serve.tl", pass: "Applicant1234" },
-      RegistrationOfficer: { email: "officer@test.serve.tl", pass: "Officer1234" },
-      Supervisor: { email: "supervisor@test.serve.tl", pass: "Supervisor1234" },
-      Administrator: { email: "admin@test.serve.tl", pass: "Admin1234" },
-    }[role];
-
-    handleLogin(creds.email, creds.pass);
-  };
-
-  // ── Telemetry & Health ──
-  const fetchHealth = async () => {
-    try {
-      const res = await apiFetch("/api/v1/health");
-      if (res.ok) {
-        setHealth(await res.json());
-      }
-    } catch {
-      // ignore
-    }
   };
 
   // ── Data Loaders ──
@@ -418,16 +418,11 @@ export default function EnterpriseApp() {
   }, [caseFilterStatus]);
 
   const loadCaseDetail = async (id: string) => {
-    setDetailLoading(true);
     setActionSuccess(null);
     setActionError(null);
-    try {
-      const res = await apiFetch(`/api/v1/registration-cases/${id}`);
-      if (res.ok) {
-        setSelectedCase(await res.json());
-      }
-    } finally {
-      setDetailLoading(false);
+    const res = await apiFetch(`/api/v1/registration-cases/${id}`);
+    if (res.ok) {
+      setSelectedCase(await res.json());
     }
   };
 
@@ -479,90 +474,100 @@ export default function EnterpriseApp() {
   }, []);
 
   // ── Workflow Action Handlers ──
-  const handleSubmitCase = async (id: string) => {
+  // POSTs a workflow action for a case, then refreshes it. Shows the API's own error message
+  // (e.g. "A decision can only be recorded when in AwaitingDecision status.") on failure.
+  const runCaseAction = async (
+    caseId: string,
+    action: string,
+    body: unknown,
+    successMessage: string,
+  ) => {
     setActionLoading(true);
     setActionSuccess(null);
     setActionError(null);
     try {
-      const res = await apiFetch(`/api/v1/registration-cases/${id}/submit`, { method: "POST" });
-      if (!res.ok) throw new Error("Submission rejected by statutory workflow rules.");
-      setActionSuccess("Case dossier successfully transitioned to SERVE Official Intake Queue.");
-      loadCaseDetail(id);
+      const res = await apiFetch(`/api/v1/registration-cases/${caseId}/${action}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || err.title || `Action failed (HTTP ${res.status}).`);
+      }
+      await loadCaseDetail(caseId);
+      setActionSuccess(successMessage);
       loadCases();
+      return true;
     } catch (err: unknown) {
-      if (err instanceof Error) setActionError(err.message);
+      setActionError(err instanceof Error ? err.message : "Action failed.");
+      return false;
     } finally {
       setActionLoading(false);
     }
   };
 
+  const handleSubmitCase = (id: string) =>
+    runCaseAction(id, "submit", undefined, "Application submitted to SERVE.");
+
   const handleCompletenessReview = async () => {
     if (!selectedCase) return;
-    setActionLoading(true);
-    setActionSuccess(null);
-    setActionError(null);
-    try {
-      const res = await apiFetch(`/api/v1/registration-cases/${selectedCase.id}/completeness-review`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isComplete: reviewComplete, notes: reviewNotes }),
-      });
-      if (!res.ok) throw new Error("Completeness determination could not be recorded.");
-      setActionSuccess("Completeness determination successfully recorded on legal case file.");
-      loadCaseDetail(selectedCase.id);
-      loadCases();
-    } catch (err: unknown) {
-      if (err instanceof Error) setActionError(err.message);
-    } finally {
-      setActionLoading(false);
-    }
+    const ok = await runCaseAction(
+      selectedCase.id,
+      "completeness-review",
+      { outcome: reviewComplete ? "Complete" : "Incomplete", notes: reviewNotes || null },
+      reviewComplete
+        ? "Marked complete. The case is now in review."
+        : "Marked incomplete. The case was returned to the applicant for correction.",
+    );
+    if (ok) setReviewNotes("");
   };
 
   const handleRequestCorrection = async () => {
     if (!selectedCase) return;
-    setActionLoading(true);
-    setActionSuccess(null);
-    setActionError(null);
-    try {
-      const res = await apiFetch(`/api/v1/registration-cases/${selectedCase.id}/request-correction`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          instructions: correctionInstructions,
-          items: [{ fieldOrDocument: correctionField, description: correctionDesc }],
-        }),
-      });
-      if (!res.ok) throw new Error("Deficiency notice could not be issued.");
-      setActionSuccess("Official Deficiency Notice dispatched. Status changed to CorrectionRequired.");
-      loadCaseDetail(selectedCase.id);
-      loadCases();
-    } catch (err: unknown) {
-      if (err instanceof Error) setActionError(err.message);
-    } finally {
-      setActionLoading(false);
+    const ok = await runCaseAction(
+      selectedCase.id,
+      "correction-requests",
+      {
+        instructions: correctionInstructions,
+        items: [{ fieldOrDocument: correctionField, description: correctionDesc }],
+      },
+      "Correction request sent. The case was returned to the applicant.",
+    );
+    if (ok) {
+      setCorrectionField("");
+      setCorrectionDesc("");
+      setCorrectionInstructions("");
+    }
+  };
+
+  const handleRecordReview = async () => {
+    if (!selectedCase) return;
+    const ok = await runCaseAction(
+      selectedCase.id,
+      "reviews",
+      { findings: reviewFindings, recommendation: reviewRecommendation || null },
+      "Review recorded. The case is now awaiting a decision.",
+    );
+    if (ok) {
+      setReviewFindings("");
+      setReviewRecommendation("");
     }
   };
 
   const handleRecordDecision = async () => {
     if (!selectedCase) return;
-    setActionLoading(true);
-    setActionSuccess(null);
-    setActionError(null);
-    try {
-      const res = await apiFetch(`/api/v1/registration-cases/${selectedCase.id}/record-decision`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ decision: decisionChoice, justification: decisionJustification }),
-      });
-      if (!res.ok) throw new Error("Final determination could not be recorded.");
-      setActionSuccess(`Official determination '${decisionChoice}' executed. If approved, Business Record is generated.`);
-      loadCaseDetail(selectedCase.id);
-      loadCases();
+    const ok = await runCaseAction(
+      selectedCase.id,
+      "decisions",
+      { outcome: decisionChoice, reasons: decisionJustification },
+      decisionChoice === "Approved"
+        ? "Approved. The business has been added to the commercial register."
+        : "Rejected. The reasons have been recorded on the case.",
+    );
+    if (ok) {
+      setDecisionJustification("");
       loadRecords();
-    } catch (err: unknown) {
-      if (err instanceof Error) setActionError(err.message);
-    } finally {
-      setActionLoading(false);
     }
   };
 
@@ -586,11 +591,11 @@ export default function EnterpriseApp() {
   };
 
   // ── Duplicate Check Debounce ──
+  const dupCheckEnabled = newLegalName.trim().length >= 3;
+  const visibleDuplicates = dupCheckEnabled ? duplicateMatches : [];
+
   useEffect(() => {
-    if (!newLegalName.trim() || newLegalName.length < 3) {
-      setDuplicateMatches([]);
-      return;
-    }
+    if (!dupCheckEnabled) return;
     const timer = setTimeout(async () => {
       setDupChecking(true);
       try {
@@ -609,7 +614,7 @@ export default function EnterpriseApp() {
     }, 350);
 
     return () => clearTimeout(timer);
-  }, [newLegalName]);
+  }, [newLegalName, dupCheckEnabled]);
 
   const handleCreateCase = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -634,7 +639,7 @@ export default function EnterpriseApp() {
       loadCases();
       // Jump to cases view
       setTimeout(() => {
-        setActiveWorkspace("cases");
+        navigate("cases");
       }, 1200);
     } catch (err: unknown) {
       if (err instanceof Error) {
@@ -652,6 +657,7 @@ export default function EnterpriseApp() {
     try {
       const formData = new FormData();
       formData.append("file", selectedFile);
+      formData.append("title", uploadTitle.trim() || selectedFile.name);
       formData.append("documentType", uploadDocType);
       if (uploadCaseId.trim()) formData.append("caseId", uploadCaseId.trim());
 
@@ -670,6 +676,7 @@ export default function EnterpriseApp() {
         text: `Statutory file successfully ingested and verified with cryptographic SHA256 checksum.`,
       });
       setSelectedFile(null);
+      setUploadTitle("");
       loadDocuments();
     } catch (err: unknown) {
       if (err instanceof Error) setDocMessage({ type: "error", text: err.message });
@@ -700,25 +707,43 @@ export default function EnterpriseApp() {
     return result;
   }, [cases, caseFilterStatus, caseSearchQuery]);
 
-  // Initial Startup
+  // Initial Startup — restores an existing session only; signing in always goes through SignInScreen
   useEffect(() => {
-    fetchHealth();
-    checkCurrentUser().then((currentUser) => {
-      if (currentUser) {
-        loadDashboard();
-        loadCases();
-      }
-    });
-  }, [checkCurrentUser, loadDashboard, loadCases]);
+    let cancelled = false;
+    fetch("/api/v1/auth/me", { credentials: "include", headers: { Accept: "application/json" } })
+      .then((res) => (res.ok ? (res.json() as Promise<UserSession>) : null))
+      .catch(() => null)
+      .then((currentUser) => {
+        if (cancelled) return;
+        setUser(currentUser);
+        setAuthLoading(false);
+        if (currentUser) {
+          loadDashboard();
+          loadCases();
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on mount
+  }, []);
 
-  // Tab switching triggers
+  // Workspace navigation — loads the target workspace's data on entry
+  const navigate = (workspace: Workspace) => {
+    setActiveWorkspace(workspace);
+    if (workspace === "dashboard") loadDashboard();
+    if (workspace === "cases") loadCases();
+    if (workspace === "registry") loadRecords();
+    if (workspace === "documents") loadDocuments();
+  };
+
+  // Registry search re-queries the API (debounced); the case status filter is applied client-side
   useEffect(() => {
-    if (!user) return;
-    if (activeWorkspace === "dashboard") loadDashboard();
-    if (activeWorkspace === "cases") loadCases();
-    if (activeWorkspace === "registry") loadRecords();
-    if (activeWorkspace === "documents") loadDocuments();
-  }, [activeWorkspace, user, loadDashboard, loadCases, loadRecords, loadDocuments]);
+    if (!user || activeWorkspace !== "registry") return;
+    const timer = setTimeout(loadRecords, 350);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- re-run only when the search term changes
+  }, [recordSearch]);
 
   // Enterprise Status Badges
   const renderStatusBadge = (status: string) => {
@@ -731,42 +756,63 @@ export default function EnterpriseApp() {
         text: "text-slate-300",
         border: "border-slate-700",
         dot: "bg-slate-400",
-        label: "Draft Dossier",
+        label: "Draft",
       },
       Submitted: {
         bg: "bg-blue-500/10",
         text: "text-blue-400",
         border: "border-blue-500/20",
         dot: "bg-blue-400",
-        label: "Intake Submitted",
+        label: "Submitted",
       },
-      UnderReview: {
-        bg: "bg-amber-500/10",
-        text: "text-amber-400",
-        border: "border-amber-500/20",
-        dot: "bg-amber-400 animate-pulse",
-        label: "Under Verification",
+      CompletenessCheck: {
+        bg: "bg-sky-500/10",
+        text: "text-sky-400",
+        border: "border-sky-500/20",
+        dot: "bg-sky-400",
+        label: "Completeness check",
       },
-      CorrectionRequired: {
+      ReturnedForCorrection: {
         bg: "bg-rose-500/10",
         text: "text-rose-400",
         border: "border-rose-500/20",
         dot: "bg-rose-400",
-        label: "Deficiency Notice",
+        label: "Returned for correction",
+      },
+      InReview: {
+        bg: "bg-amber-500/10",
+        text: "text-amber-400",
+        border: "border-amber-500/20",
+        dot: "bg-amber-400 animate-pulse",
+        label: "In review",
+      },
+      AwaitingDecision: {
+        bg: "bg-violet-500/10",
+        text: "text-violet-400",
+        border: "border-violet-500/20",
+        dot: "bg-violet-400",
+        label: "Awaiting decision",
       },
       Approved: {
         bg: "bg-emerald-500/10",
         text: "text-emerald-400",
         border: "border-emerald-500/20",
         dot: "bg-emerald-400",
-        label: "Approved & Registered",
+        label: "Approved",
       },
       Rejected: {
         bg: "bg-red-500/10",
         text: "text-red-400",
         border: "border-red-500/20",
         dot: "bg-red-400",
-        label: "Rejected Application",
+        label: "Rejected",
+      },
+      Closed: {
+        bg: "bg-slate-800/80",
+        text: "text-slate-400",
+        border: "border-slate-700",
+        dot: "bg-slate-500",
+        label: "Closed",
       },
       Active: {
         bg: "bg-emerald-500/10",
@@ -809,13 +855,35 @@ export default function EnterpriseApp() {
     );
   };
 
+  if (authLoading) {
+    return (
+      <div
+        role="status"
+        className="min-h-screen bg-[#070b12] text-slate-400 flex items-center justify-center text-xs gap-2"
+      >
+        <RefreshCw className="w-4 h-4 animate-spin" aria-hidden="true" />
+        <span>Restoring session…</span>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <SignInScreen onSignIn={handleLogin} error={authError} />;
+  }
+
+  const isAdministrator = user.roles.includes("Administrator");
+
+  // Sum of dashboard case counts for the given statuses; "—" until the dashboard has loaded
+  const countCases = (...statuses: string[]) =>
+    dashboard ? statuses.reduce((sum, s) => sum + (dashboard.casesByStatus?.[s] ?? 0), 0) : "—";
+
   return (
     <div className="min-h-screen bg-[#070b12] text-slate-100 font-sans flex antialiased">
       {/* ── High-End Enterprise Sidebar ── */}
       <aside className="w-64 bg-[#0c121e] border-r border-slate-800/80 flex flex-col shrink-0 select-none z-30">
         {/* Institutional Crest & Brand */}
         <div className="h-16 px-5 border-b border-slate-800/80 flex items-center gap-3">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center font-bold text-white shadow-lg shadow-emerald-950/60 ring-1 ring-emerald-400/30">
+          <div className="w-9 h-9 rounded-xl bg-linear-to-br from-emerald-500 to-teal-700 flex items-center justify-center font-bold text-white shadow-lg shadow-emerald-950/60 ring-1 ring-emerald-400/30">
             <Building2 className="w-5 h-5 text-emerald-100" />
           </div>
           <div className="overflow-hidden">
@@ -840,7 +908,7 @@ export default function EnterpriseApp() {
             </div>
             <nav className="space-y-1">
               <button
-                onClick={() => setActiveWorkspace("dashboard")}
+                onClick={() => navigate("dashboard")}
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
                   activeWorkspace === "dashboard"
                     ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold"
@@ -852,7 +920,7 @@ export default function EnterpriseApp() {
               </button>
 
               <button
-                onClick={() => setActiveWorkspace("cases")}
+                onClick={() => navigate("cases")}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all ${
                   activeWorkspace === "cases"
                     ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold"
@@ -871,7 +939,7 @@ export default function EnterpriseApp() {
               </button>
 
               <button
-                onClick={() => setActiveWorkspace("new-registration")}
+                onClick={() => navigate("new-registration")}
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
                   activeWorkspace === "new-registration"
                     ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold"
@@ -883,7 +951,7 @@ export default function EnterpriseApp() {
               </button>
 
               <button
-                onClick={() => setActiveWorkspace("registry")}
+                onClick={() => navigate("registry")}
                 className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all ${
                   activeWorkspace === "registry"
                     ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold"
@@ -910,7 +978,7 @@ export default function EnterpriseApp() {
             </div>
             <nav className="space-y-1">
               <button
-                onClick={() => setActiveWorkspace("documents")}
+                onClick={() => navigate("documents")}
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
                   activeWorkspace === "documents"
                     ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold"
@@ -922,7 +990,7 @@ export default function EnterpriseApp() {
               </button>
 
               <button
-                onClick={() => setActiveWorkspace("reports")}
+                onClick={() => navigate("reports")}
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
                   activeWorkspace === "reports"
                     ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold"
@@ -934,7 +1002,7 @@ export default function EnterpriseApp() {
               </button>
 
               <button
-                onClick={() => setActiveWorkspace("security")}
+                onClick={() => navigate("security")}
                 className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
                   activeWorkspace === "security"
                     ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold"
@@ -950,9 +1018,7 @@ export default function EnterpriseApp() {
 
         {/* User Profile & Role Switcher */}
         <div className="p-3 border-t border-slate-800/80 bg-[#090d16]">
-          {user ? (
-            <div className="space-y-2">
-              <div className="flex items-center justify-between p-2 rounded-lg bg-slate-900/80 border border-slate-800">
+          <div className="flex items-center justify-between p-2 rounded-lg bg-slate-900/80 border border-slate-800">
                 <div className="flex items-center gap-2.5 overflow-hidden">
                   <div className="w-7 h-7 rounded-full bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 flex items-center justify-center font-bold text-xs shrink-0">
                     {user.displayName.charAt(0)}
@@ -969,29 +1035,12 @@ export default function EnterpriseApp() {
                 <button
                   onClick={handleLogout}
                   title="Sign Out"
+                  aria-label="Sign out"
                   className="text-slate-400 hover:text-rose-400 p-1 rounded transition-colors"
                 >
-                  <LogOut className="w-3.5 h-3.5" />
+                  <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
-              </div>
-
-              <button
-                onClick={() => setShowRoleModal(true)}
-                className="w-full flex items-center justify-center gap-1.5 py-1.5 px-3 bg-slate-800 hover:bg-slate-700/80 border border-slate-700 rounded-lg text-[11px] font-medium text-slate-200 transition-colors"
-              >
-                <KeyRound className="w-3 h-3 text-emerald-400" />
-                <span>Switch Role Profile</span>
-              </button>
-            </div>
-          ) : (
-            <button
-              onClick={() => setShowRoleModal(true)}
-              className="w-full flex items-center justify-center gap-2 py-2 px-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold shadow-sm transition-colors"
-            >
-              <User className="w-3.5 h-3.5" />
-              <span>Sign In to SERVE</span>
-            </button>
-          )}
+          </div>
 
           {/* Latency & Telemetry */}
           <div className="mt-3 flex items-center justify-between text-[10px] text-slate-400 px-1 font-mono">
@@ -1018,21 +1067,10 @@ export default function EnterpriseApp() {
           </div>
 
           {/* Institutional Telemetry & Deep-Links */}
+          {isAdministrator && (
           <div className="flex items-center gap-3">
-            <div className="hidden md:flex items-center gap-2 bg-slate-900/90 border border-slate-800 px-3 py-1 rounded-full text-[11px] text-slate-300">
-              <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                <span>.NET 10 LTS</span>
-              </span>
-              <span className="text-slate-400">·</span>
-              <span className="flex items-center gap-1.5">
-                <Database className="w-3 h-3 text-slate-400" />
-                <span>PostgreSQL 14 (Port 5432)</span>
-              </span>
-            </div>
-
             <a
-              href="http://localhost:5000/admin/jobs"
+              href={`${API_ORIGIN}/admin/jobs`}
               target="_blank"
               rel="noreferrer"
               className="hidden lg:flex items-center gap-1 px-2.5 py-1 text-[11px] text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 rounded-lg transition-colors"
@@ -1043,7 +1081,7 @@ export default function EnterpriseApp() {
             </a>
 
             <a
-              href="http://localhost:5000/openapi/v1.json"
+              href={`${API_ORIGIN}/openapi/v1.json`}
               target="_blank"
               rel="noreferrer"
               className="hidden lg:flex items-center gap-1 px-2.5 py-1 text-[11px] text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 rounded-lg transition-colors"
@@ -1053,6 +1091,7 @@ export default function EnterpriseApp() {
               <ArrowUpRight className="w-3 h-3 text-slate-400" />
             </a>
           </div>
+          )}
         </header>
 
         {/* ── Dynamic Workspace Contents ── */}
@@ -1063,7 +1102,7 @@ export default function EnterpriseApp() {
           {activeWorkspace === "dashboard" && (
             <div className="space-y-6">
               {/* Top Banner */}
-              <div className="p-6 bg-gradient-to-r from-emerald-950/40 via-slate-900 to-slate-900 border border-emerald-500/20 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+              <div className="p-6 bg-linear-to-r from-emerald-950/40 via-slate-900 to-slate-900 border border-emerald-500/20 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div>
                   <h1 className="text-xl font-bold text-white tracking-tight">
                     Executive Registry Dashboard
@@ -1081,7 +1120,7 @@ export default function EnterpriseApp() {
                     <span>Synchronize Telemetry</span>
                   </button>
                   <button
-                    onClick={() => setActiveWorkspace("new-registration")}
+                    onClick={() => navigate("new-registration")}
                     className="flex items-center gap-2 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold transition-colors shadow-sm"
                   >
                     <PlusCircle className="w-3.5 h-3.5" />
@@ -1100,11 +1139,7 @@ export default function EnterpriseApp() {
                     </div>
                   </div>
                   <div className="text-2xl font-bold text-white">
-                    {dashboard ? dashboard.totalCases : "35"}
-                  </div>
-                  <div className="text-[11px] text-slate-400 flex items-center gap-1">
-                    <span className="text-emerald-400 font-semibold">100%</span>
-                    <span>synchronized across schemas</span>
+                    {dashboard ? dashboard.totalCases : "—"}
                   </div>
                 </div>
 
@@ -1116,7 +1151,7 @@ export default function EnterpriseApp() {
                     </div>
                   </div>
                   <div className="text-2xl font-bold text-emerald-400">
-                    {dashboard ? dashboard.totalBusinessRecords : "58"}
+                    {dashboard ? dashboard.totalBusinessRecords : "—"}
                   </div>
                   <div className="text-[11px] text-slate-400">
                     Active legal entities in registry
@@ -1125,28 +1160,28 @@ export default function EnterpriseApp() {
 
                 <div className="p-5 bg-[#0c121e] border border-slate-800/80 rounded-xl space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-400">Under Legal Review</span>
+                    <span className="text-xs font-medium text-slate-400">In Progress</span>
                     <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center">
                       <Clock className="w-4 h-4" />
                     </div>
                   </div>
                   <div className="text-2xl font-bold text-amber-400">
-                    {dashboard?.casesByStatus?.UnderReview || dashboard?.casesByStatus?.Submitted || "12"}
+                    {countCases("Submitted", "CompletenessCheck", "InReview", "AwaitingDecision")}
                   </div>
                   <div className="text-[11px] text-slate-400">
-                    Substantive determination pending
+                    Submitted, being checked, in review or awaiting decision
                   </div>
                 </div>
 
                 <div className="p-5 bg-[#0c121e] border border-slate-800/80 rounded-xl space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-400">Deficiency Notices</span>
+                    <span className="text-xs font-medium text-slate-400">Returned for Correction</span>
                     <div className="w-7 h-7 rounded-lg bg-rose-500/10 text-rose-400 flex items-center justify-center">
                       <AlertTriangle className="w-4 h-4" />
                     </div>
                   </div>
                   <div className="text-2xl font-bold text-rose-400">
-                    {dashboard?.casesByStatus?.CorrectionRequired || "4"}
+                    {countCases("ReturnedForCorrection")}
                   </div>
                   <div className="text-[11px] text-slate-400">
                     Awaiting applicant document correction
@@ -1162,18 +1197,11 @@ export default function EnterpriseApp() {
                     <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300">
                       Case Lifecycle Funnel
                     </h3>
-                    <span className="text-[11px] text-slate-400">9-State FSM</span>
+                    <span className="text-[11px] text-slate-400">Cases by status</span>
                   </div>
 
                   <div className="space-y-3 pt-2">
-                    {[
-                      { key: "Draft", label: "Draft Dossier", color: "bg-slate-600" },
-                      { key: "Submitted", label: "Intake Submitted", color: "bg-blue-500" },
-                      { key: "UnderReview", label: "Under Verification", color: "bg-amber-500" },
-                      { key: "CorrectionRequired", label: "Deficiency Notice", color: "bg-rose-500" },
-                      { key: "Approved", label: "Approved & Registered", color: "bg-emerald-500" },
-                      { key: "Rejected", label: "Application Rejected", color: "bg-red-600" },
-                    ].map((item) => {
+                    {CASE_STATUSES.map(({ key, label, bar }) => ({ key, label, color: bar })).map((item) => {
                       const count = dashboard?.casesByStatus?.[item.key] || 0;
                       const total = dashboard?.totalCases || 1;
                       const pct = Math.round((count / total) * 100);
@@ -1271,7 +1299,7 @@ export default function EnterpriseApp() {
                 </div>
 
                 <button
-                  onClick={() => setActiveWorkspace("new-registration")}
+                  onClick={() => navigate("new-registration")}
                   className="flex items-center gap-2 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-semibold shadow-sm transition-colors self-start"
                 >
                   <PlusCircle className="w-3.5 h-3.5" />
@@ -1282,25 +1310,18 @@ export default function EnterpriseApp() {
               {/* Filter Tabs & Search Bar */}
               <div className="p-3 bg-[#0c121e] border border-slate-800/80 rounded-xl flex flex-wrap items-center justify-between gap-3">
                 <div className="flex items-center gap-1 overflow-x-auto text-xs">
-                  {[
-                    "All",
-                    "Draft",
-                    "Submitted",
-                    "UnderReview",
-                    "CorrectionRequired",
-                    "Approved",
-                    "Rejected",
-                  ].map((st) => (
+                  {["All", ...CASE_STATUSES.map((s) => s.key)].map((st) => (
                     <button
                       key={st}
                       onClick={() => setCaseFilterStatus(st)}
+                      title={caseStatusInfo(st)?.help}
                       className={`px-3 py-1.5 rounded-lg font-medium transition-colors whitespace-nowrap ${
                         caseFilterStatus === st
                           ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-semibold"
                           : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
                       }`}
                     >
-                      {st === "UnderReview" ? "Under Review" : st === "CorrectionRequired" ? "Deficiencies" : st}
+                      {caseStatusInfo(st)?.label ?? st}
                     </button>
                   ))}
                 </div>
@@ -1435,15 +1456,51 @@ export default function EnterpriseApp() {
                     {/* TAB: Actions */}
                     {activeDossierTab === "actions" && (
                       <div className="space-y-4">
-                        {/* 1. Applicant Action: Submit Draft */}
-                        {selectedCase.status === "Draft" && (
+                        {/* Where the case is now, and what happens next */}
+                        {(() => {
+                          const info = caseStatusInfo(selectedCase.status);
+                          const latestCorrection =
+                            selectedCase.correctionRequests?.[selectedCase.correctionRequests.length - 1];
+                          return (
+                            <div className="p-4 bg-[#090d16] border border-slate-800 rounded-xl space-y-2 text-xs">
+                              <div className="flex items-center gap-2">
+                                <span className="text-slate-400">Current stage:</span>
+                                {renderStatusBadge(selectedCase.status)}
+                              </div>
+                              {info && (
+                                <>
+                                  <p className="text-slate-300">{info.help}</p>
+                                  <p className="text-slate-400">
+                                    <span className="font-semibold text-slate-300">Next step:</span> {info.next}
+                                  </p>
+                                </>
+                              )}
+                              {selectedCase.status === "ReturnedForCorrection" && latestCorrection && (
+                                <div className="mt-2 p-3 bg-rose-500/5 border border-rose-500/20 rounded-lg space-y-1.5">
+                                  <div className="font-semibold text-rose-300">Requested corrections</div>
+                                  <p className="text-slate-300">{latestCorrection.instructions}</p>
+                                  <ul className="list-disc pl-4 text-slate-400">
+                                    {latestCorrection.items.map((i) => (
+                                      <li key={i.id}>
+                                        <span className="text-slate-200">{i.fieldOrDocument}:</span> {i.description}
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })()}
+
+                        {/* Applicant: submit a draft, or resubmit after correction */}
+                        {(selectedCase.status === "Draft" || selectedCase.status === "ReturnedForCorrection") && (
                           <div className="p-4 bg-[#090d16] border border-slate-800 rounded-xl flex items-center justify-between gap-4">
                             <div>
                               <div className="text-xs font-semibold text-white">
-                                Submit Dossier for Official Review
+                                {selectedCase.status === "Draft" ? "Submit application" : "Resubmit after correction"}
                               </div>
                               <div className="text-[11px] text-slate-400">
-                                Officially submits case to the SERVE commercial intake queue.
+                                Sends the application to SERVE for checking.
                               </div>
                             </div>
                             <button
@@ -1451,42 +1508,51 @@ export default function EnterpriseApp() {
                               onClick={() => handleSubmitCase(selectedCase.id)}
                               className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-semibold rounded-lg text-xs transition-colors"
                             >
-                              Submit Case Dossier
+                              {selectedCase.status === "Draft" ? "Submit" : "Resubmit"}
                             </button>
                           </div>
                         )}
 
-                        {/* 2. Officer Action: Completeness Review */}
-                        {(selectedCase.status === "Submitted" || selectedCase.status === "UnderReview") && (
-                          <div className="p-4 bg-[#090d16] border border-slate-800 rounded-xl space-y-3">
-                            <div className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                              Step 1: Formal Completeness Examination
-                            </div>
+                        {/* Officer: completeness check */}
+                        {(selectedCase.status === "Submitted" || selectedCase.status === "CompletenessCheck") && (
+                          <fieldset className="p-4 bg-[#090d16] border border-slate-800 rounded-xl space-y-3">
+                            <legend className="px-1 text-xs font-bold uppercase tracking-wider text-slate-300">
+                              Step 1 · Completeness check
+                            </legend>
+                            <p className="text-[11px] text-slate-400">
+                              Are all required documents present? Complete moves the case to review; incomplete
+                              returns it to the applicant.
+                            </p>
                             <div className="flex items-center gap-6 text-xs">
                               <label className="flex items-center gap-2 cursor-pointer text-slate-200">
                                 <input
                                   type="radio"
-                                  name="isComplete"
+                                  name="completenessOutcome"
                                   checked={reviewComplete}
                                   onChange={() => setReviewComplete(true)}
                                   className="accent-emerald-500"
                                 />
-                                <span>Statutory Documents Complete & Valid</span>
+                                <span>Complete</span>
                               </label>
                               <label className="flex items-center gap-2 cursor-pointer text-slate-200">
                                 <input
                                   type="radio"
-                                  name="isComplete"
+                                  name="completenessOutcome"
                                   checked={!reviewComplete}
                                   onChange={() => setReviewComplete(false)}
                                   className="accent-rose-500"
                                 />
-                                <span>Formal Deficiency Detected</span>
+                                <span>Incomplete</span>
                               </label>
                             </div>
+                            <label htmlFor="completeness-notes" className="sr-only">
+                              Completeness notes
+                            </label>
                             <input
+                              id="completeness-notes"
                               type="text"
-                              placeholder="Officer verification notes & statutory observations..."
+                              maxLength={1000}
+                              placeholder="Notes (optional)"
                               value={reviewNotes}
                               onChange={(e) => setReviewNotes(e.target.value)}
                               className="w-full bg-[#070a12] border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500/60"
@@ -1496,57 +1562,156 @@ export default function EnterpriseApp() {
                               onClick={handleCompletenessReview}
                               className="px-4 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded-lg text-xs font-semibold transition-colors"
                             >
-                              Record Completeness Finding
+                              Record completeness result
                             </button>
-                          </div>
+                          </fieldset>
                         )}
 
-                        {/* 3. Officer Action: Request Correction / Deficiency Notice */}
-                        {selectedCase.status === "UnderReview" && (
-                          <div className="p-4 bg-[#090d16] border border-rose-950/40 rounded-xl space-y-3">
-                            <div className="text-xs font-bold uppercase tracking-wider text-rose-400">
-                              Step 2: Issue Formal Deficiency Notice
+                        {/* Officer: substantive review */}
+                        {selectedCase.status === "InReview" && (
+                          <fieldset className="p-4 bg-[#090d16] border border-amber-950/40 rounded-xl space-y-3">
+                            <legend className="px-1 text-xs font-bold uppercase tracking-wider text-amber-400">
+                              Step 2 · Review
+                            </legend>
+                            <p className="text-[11px] text-slate-400">
+                              Record what you found when examining the application, and your recommendation.
+                              The case then waits for a decision.
+                            </p>
+                            <div>
+                              <label htmlFor="review-findings" className="text-[11px] text-slate-400 block mb-1">
+                                Findings
+                              </label>
+                              <textarea
+                                id="review-findings"
+                                rows={3}
+                                maxLength={4000}
+                                value={reviewFindings}
+                                onChange={(e) => setReviewFindings(e.target.value)}
+                                className="w-full bg-[#070a12] border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200"
+                              />
                             </div>
+                            <div>
+                              <label
+                                htmlFor="review-recommendation"
+                                className="text-[11px] text-slate-400 block mb-1"
+                              >
+                                Recommendation (optional)
+                              </label>
+                              <input
+                                id="review-recommendation"
+                                type="text"
+                                maxLength={1000}
+                                placeholder="e.g. Approve"
+                                value={reviewRecommendation}
+                                onChange={(e) => setReviewRecommendation(e.target.value)}
+                                className="w-full bg-[#070a12] border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200"
+                              />
+                            </div>
+                            <button
+                              disabled={actionLoading || !reviewFindings.trim()}
+                              onClick={handleRecordReview}
+                              className="px-4 py-2 bg-amber-600 hover:bg-amber-500 disabled:opacity-50 text-white rounded-lg text-xs font-semibold transition-colors"
+                            >
+                              Record review
+                            </button>
+                          </fieldset>
+                        )}
+
+                        {/* Officer: return for correction (allowed until the review is recorded) */}
+                        {(selectedCase.status === "Submitted" ||
+                          selectedCase.status === "CompletenessCheck" ||
+                          selectedCase.status === "InReview") && (
+                          <fieldset className="p-4 bg-[#090d16] border border-rose-950/40 rounded-xl space-y-3">
+                            <legend className="px-1 text-xs font-bold uppercase tracking-wider text-rose-400">
+                              Return for correction
+                            </legend>
+                            <p className="text-[11px] text-slate-400">
+                              Sends the case back to the applicant with a list of what to fix.
+                            </p>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                               <div>
-                                <label className="text-[11px] text-slate-400 block mb-1">
-                                  Deficient Field or Document
+                                <label htmlFor="correction-field" className="text-[11px] text-slate-400 block mb-1">
+                                  Field or document
                                 </label>
                                 <input
+                                  id="correction-field"
                                   type="text"
+                                  maxLength={200}
+                                  placeholder="e.g. Articles of Incorporation"
                                   value={correctionField}
                                   onChange={(e) => setCorrectionField(e.target.value)}
                                   className="w-full bg-[#070a12] border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200"
                                 />
                               </div>
                               <div>
-                                <label className="text-[11px] text-slate-400 block mb-1">
-                                  Deficiency Description
+                                <label htmlFor="correction-desc" className="text-[11px] text-slate-400 block mb-1">
+                                  What is wrong
                                 </label>
                                 <input
+                                  id="correction-desc"
                                   type="text"
+                                  maxLength={1000}
+                                  placeholder="e.g. Signature page missing"
                                   value={correctionDesc}
                                   onChange={(e) => setCorrectionDesc(e.target.value)}
                                   className="w-full bg-[#070a12] border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200"
                                 />
                               </div>
+                              <div className="sm:col-span-2">
+                                <label
+                                  htmlFor="correction-instructions"
+                                  className="text-[11px] text-slate-400 block mb-1"
+                                >
+                                  Instructions to applicant
+                                </label>
+                                <textarea
+                                  id="correction-instructions"
+                                  rows={2}
+                                  maxLength={2000}
+                                  value={correctionInstructions}
+                                  onChange={(e) => setCorrectionInstructions(e.target.value)}
+                                  className="w-full bg-[#070a12] border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200"
+                                />
+                              </div>
                             </div>
                             <button
-                              disabled={actionLoading}
+                              disabled={
+                                actionLoading ||
+                                !correctionField.trim() ||
+                                !correctionDesc.trim() ||
+                                !correctionInstructions.trim()
+                              }
                               onClick={handleRequestCorrection}
                               className="px-4 py-2 bg-rose-700 hover:bg-rose-600 disabled:opacity-50 text-white rounded-lg text-xs font-semibold transition-colors"
                             >
-                              Dispatch Deficiency Notice to Applicant
+                              Return to applicant
                             </button>
-                          </div>
+                          </fieldset>
                         )}
 
-                        {/* 4. Substantive Executive Decision */}
-                        {selectedCase.status === "UnderReview" && (
-                          <div className="p-4 bg-[#090d16] border border-emerald-950/40 rounded-xl space-y-3">
-                            <div className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                              Step 3: Executive Determination & Final Decision
-                            </div>
+                        {/* Decision (CanRecordDecisions policy: Administrator, RegistrationOfficer) */}
+                        {selectedCase.status === "AwaitingDecision" &&
+                          (user.roles.includes("Administrator") || user.roles.includes("RegistrationOfficer")) && (
+                          <fieldset className="p-4 bg-[#090d16] border border-emerald-950/40 rounded-xl space-y-3">
+                            <legend className="px-1 text-xs font-bold uppercase tracking-wider text-emerald-400">
+                              Step 3 · Decision
+                            </legend>
+                            {selectedCase.reviews?.length > 0 && (
+                              <div className="p-3 bg-[#070a12] border border-slate-800 rounded-lg text-[11px] space-y-1">
+                                <div className="text-slate-400">Reviewer findings</div>
+                                <p className="text-slate-200 whitespace-pre-line">
+                                  {selectedCase.reviews[selectedCase.reviews.length - 1].findings}
+                                </p>
+                                {selectedCase.reviews[selectedCase.reviews.length - 1].recommendation && (
+                                  <p className="text-slate-400">
+                                    Recommendation:{" "}
+                                    <span className="text-slate-200">
+                                      {selectedCase.reviews[selectedCase.reviews.length - 1].recommendation}
+                                    </span>
+                                  </p>
+                                )}
+                              </div>
+                            )}
                             <div className="flex items-center gap-6 text-xs">
                               <label className="flex items-center gap-2 cursor-pointer text-slate-200">
                                 <input
@@ -1557,7 +1722,7 @@ export default function EnterpriseApp() {
                                   onChange={(e) => setDecisionChoice(e.target.value as "Approved")}
                                   className="accent-emerald-500"
                                 />
-                                <span>Approve Business Registration</span>
+                                <span>Approve</span>
                               </label>
                               <label className="flex items-center gap-2 cursor-pointer text-slate-200">
                                 <input
@@ -1568,24 +1733,30 @@ export default function EnterpriseApp() {
                                   onChange={(e) => setDecisionChoice(e.target.value as "Rejected")}
                                   className="accent-rose-500"
                                 />
-                                <span>Reject Business Application</span>
+                                <span>Reject</span>
                               </label>
                             </div>
-                            <input
-                              type="text"
-                              placeholder="Statutory grounds & legal justification..."
-                              value={decisionJustification}
-                              onChange={(e) => setDecisionJustification(e.target.value)}
-                              className="w-full bg-[#070a12] border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500/60"
-                            />
+                            <div>
+                              <label htmlFor="decision-reasons" className="text-[11px] text-slate-400 block mb-1">
+                                Reasons (recorded on the case)
+                              </label>
+                              <textarea
+                                id="decision-reasons"
+                                rows={2}
+                                maxLength={2000}
+                                value={decisionJustification}
+                                onChange={(e) => setDecisionJustification(e.target.value)}
+                                className="w-full bg-[#070a12] border border-slate-800 rounded-lg p-2.5 text-xs text-slate-200 focus:outline-none focus:border-emerald-500/60"
+                              />
+                            </div>
                             <button
-                              disabled={actionLoading}
+                              disabled={actionLoading || !decisionJustification.trim()}
                               onClick={handleRecordDecision}
                               className="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white rounded-lg text-xs font-semibold transition-colors"
                             >
-                              Execute Official Determination
+                              Record decision
                             </button>
-                          </div>
+                          </fieldset>
                         )}
 
                         {/* 5. Generate Provisional Certificate */}
@@ -1630,7 +1801,7 @@ export default function EnterpriseApp() {
                             </div>
                             <div className="text-right text-[11px] text-slate-400 font-mono">
                               <div>{new Date(h.changedAtUtc).toLocaleString()}</div>
-                              <div className="text-[10px]">Actor: {h.changedByUserId.slice(0, 8)}...</div>
+                              <div className="text-[10px]">Actor: {h.changedByUserId?.slice(0, 8) || "System"}...</div>
                             </div>
                           </div>
                         ))}
@@ -1699,16 +1870,16 @@ export default function EnterpriseApp() {
                   </div>
 
                   {/* Duplicate Check Alerts */}
-                  {duplicateMatches.length > 0 && (
+                  {visibleDuplicates.length > 0 && (
                     <div className="mt-2.5 p-3 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-300 text-xs flex items-start gap-2">
                       <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
                       <div>
                         <strong>Statutory Conflict Warning:</strong> Potential collision with existing
-                        registered entity: <em>{duplicateMatches.join(", ")}</em>. Name review required.
+                        registered entity: <em>{visibleDuplicates.join(", ")}</em>. Name review required.
                       </div>
                     </div>
                   )}
-                  {newLegalName.length >= 3 && !dupChecking && duplicateMatches.length === 0 && (
+                  {dupCheckEnabled && !dupChecking && visibleDuplicates.length === 0 && (
                     <div className="mt-2 text-[11px] text-emerald-400 flex items-center gap-1.5 font-medium">
                       <Check className="w-3.5 h-3.5" />
                       <span>Commercial firm name is available for registration.</span>
@@ -1998,21 +2169,37 @@ export default function EnterpriseApp() {
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
                   <div>
-                    <label className="text-[11px] text-slate-400 block mb-1">
+                    <label htmlFor="upload-title" className="text-[11px] text-slate-400 block mb-1">
+                      Document Title
+                    </label>
+                    <input
+                      id="upload-title"
+                      type="text"
+                      maxLength={200}
+                      placeholder="Defaults to file name"
+                      value={uploadTitle}
+                      onChange={(e) => setUploadTitle(e.target.value)}
+                      className="w-full bg-[#080d16] border border-slate-800 rounded-lg p-2.5 text-xs text-white"
+                    />
+                  </div>
+
+                  <div>
+                    <label htmlFor="upload-doc-type" className="text-[11px] text-slate-400 block mb-1">
                       Document Classification
                     </label>
                     <select
+                      id="upload-doc-type"
                       value={uploadDocType}
                       onChange={(e) => setUploadDocType(e.target.value)}
                       className="w-full bg-[#080d16] border border-slate-800 rounded-lg p-2.5 text-xs text-white"
                     >
-                      <option value="Statutes">Statutes / Articles of Association</option>
-                      <option value="IdentityDocument">National Identity Card / Passport</option>
-                      <option value="TaxClearance">Tax Clearance Certificate</option>
-                      <option value="ProofOfAddress">Proof of Commercial Address</option>
-                      <option value="Other">Other Supporting File</option>
+                      {DOCUMENT_TYPES.map((t) => (
+                        <option key={t.value} value={t.value}>
+                          {t.label}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
@@ -2066,28 +2253,40 @@ export default function EnterpriseApp() {
                   <tbody className="divide-y divide-slate-800/60 font-mono">
                     {documents.map((d) => (
                       <tr key={d.id} className="hover:bg-slate-800/30 transition-colors">
-                        <td className="py-3 px-4 font-sans font-semibold text-white">
-                          {d.fileName}
+                        <td className="py-3 px-4 font-sans">
+                          <div className="font-semibold text-white">{d.title}</div>
+                          <div className="text-[11px] text-slate-400">
+                            {d.latestFileName ?? "—"} · v{d.latestVersionNumber}
+                          </div>
                         </td>
                         <td className="py-3 px-4 font-sans text-slate-400">{d.documentType}</td>
                         <td className="py-3 px-4 text-slate-400 text-[11px]">
-                          <div className="flex items-center gap-1.5">
-                            <span>{d.sha256Checksum.slice(0, 16)}...</span>
-                            <button
-                              onClick={() => copyToClipboard(d.sha256Checksum, d.id)}
-                              title="Copy SHA256"
-                              className="text-slate-400 hover:text-white"
-                            >
-                              {copiedChecksum === d.id ? (
-                                <Check className="w-3 h-3 text-emerald-400" />
-                              ) : (
-                                <Copy className="w-3 h-3" />
-                              )}
-                            </button>
-                          </div>
+                          {d.latestSha256Checksum ? (
+                            <div className="flex items-center gap-1.5">
+                              <span title={d.latestSha256Checksum}>
+                                {d.latestSha256Checksum.slice(0, 16)}...
+                              </span>
+                              <button
+                                onClick={() => copyToClipboard(d.latestSha256Checksum!, d.id)}
+                                title="Copy SHA256"
+                                aria-label="Copy SHA256 checksum"
+                                className="text-slate-400 hover:text-white"
+                              >
+                                {copiedChecksum === d.id ? (
+                                  <Check className="w-3 h-3 text-emerald-400" aria-hidden="true" />
+                                ) : (
+                                  <Copy className="w-3 h-3" aria-hidden="true" />
+                                )}
+                              </button>
+                            </div>
+                          ) : (
+                            "—"
+                          )}
                         </td>
                         <td className="py-3 px-4 text-slate-400 font-sans">
-                          {(d.fileSizeBytes / 1024).toFixed(1)} KB
+                          {d.latestFileSizeBytes != null
+                            ? `${(d.latestFileSizeBytes / 1024).toFixed(1)} KB`
+                            : "—"}
                         </td>
                         <td className="py-3 px-4 text-right">
                           <a
@@ -2143,8 +2342,8 @@ export default function EnterpriseApp() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div className="p-5 bg-[#0c121e] border border-slate-800/80 rounded-xl space-y-2">
                   <div className="text-xs font-medium text-slate-400">Total Statutory Submissions</div>
-                  <div className="text-2xl font-bold text-white">{dashboard?.totalCases || 35}</div>
-                  <div className="text-[11px] text-slate-400">Processed across all districts</div>
+                  <div className="text-2xl font-bold text-white">{dashboard ? dashboard.totalCases : "—"}</div>
+                  <div className="text-[11px] text-slate-400">All time</div>
                 </div>
 
                 <div className="p-5 bg-[#0c121e] border border-slate-800/80 rounded-xl space-y-2">
@@ -2154,18 +2353,18 @@ export default function EnterpriseApp() {
                       ? Math.round(
                           ((dashboard.casesByStatus?.Approved || 0) / dashboard.totalCases) * 100
                         )
-                      : 46}
+                      : "—"}
                     %
                   </div>
-                  <div className="text-[11px] text-slate-400">Compliant under Commercial Code</div>
+                  <div className="text-[11px] text-slate-400">Share of all cases approved</div>
                 </div>
 
                 <div className="p-5 bg-[#0c121e] border border-slate-800/80 rounded-xl space-y-2">
-                  <div className="text-xs font-medium text-slate-400">Audited Security Events</div>
+                  <div className="text-xs font-medium text-slate-400">Recent Audit Events</div>
                   <div className="text-2xl font-bold text-blue-400">
-                    {dashboard?.recentEvents?.length || 10}+
+                    {dashboard ? dashboard.recentEvents.length : "—"}
                   </div>
-                  <div className="text-[11px] text-slate-400">Full tamper-evident provenance</div>
+                  <div className="text-[11px] text-slate-400">Latest entries in the audit log</div>
                 </div>
               </div>
             </div>
@@ -2278,81 +2477,6 @@ export default function EnterpriseApp() {
           )}
         </main>
       </div>
-
-      {/* ── Quick Role Profile Switcher Modal ── */}
-      {showRoleModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0c121e] border border-slate-700/80 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-5">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <div>
-                <h3 className="text-base font-bold text-white tracking-tight">
-                  Institutional Profile Switcher
-                </h3>
-                <p className="text-xs text-slate-400">
-                  Select a test identity to simulate role-based authorization policies
-                </p>
-              </div>
-              <button
-                onClick={() => setShowRoleModal(false)}
-                className="text-slate-400 hover:text-white p-1 rounded"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {authError && (
-              <div className="p-3 bg-rose-500/10 border border-rose-500/20 rounded-lg text-rose-400 text-xs">
-                {authError}
-              </div>
-            )}
-
-            <div className="space-y-2.5">
-              {[
-                {
-                  role: "Applicant" as const,
-                  title: "Commercial Applicant (Public)",
-                  desc: "Submit draft registration dossiers and respond to deficiencies",
-                  color: "border-slate-700 hover:border-emerald-500/60",
-                },
-                {
-                  role: "RegistrationOfficer" as const,
-                  title: "Registration Officer (Intake)",
-                  desc: "Examine completeness, issue deficiency notices, review dossiers",
-                  color: "border-slate-700 hover:border-blue-500/60",
-                },
-                {
-                  role: "Supervisor" as const,
-                  title: "Supervisor / Legal Counsel",
-                  desc: "Approve or reject dossiers, assign officers, generate certificates",
-                  color: "border-slate-700 hover:border-amber-500/60",
-                },
-                {
-                  role: "Administrator" as const,
-                  title: "System Administrator",
-                  desc: "Access Hangfire dashboard, reports, security policies, and audits",
-                  color: "border-slate-700 hover:border-purple-500/60",
-                },
-              ].map((item) => (
-                <button
-                  key={item.role}
-                  onClick={() => switchRole(item.role)}
-                  className={`w-full text-left p-3 rounded-xl border bg-[#080d16] hover:bg-slate-800/40 transition-all ${item.color}`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-white">{item.title}</span>
-                    {user?.roles?.includes(item.role) && (
-                      <span className="px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">
-                        Current Active
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-[11px] text-slate-400 mt-1">{item.desc}</div>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
