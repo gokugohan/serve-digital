@@ -81,3 +81,6 @@ logs/
 *.cache
 backups/
 *.dump
+
+# --- Document storage (uploaded files; never commit) ---
+src/ServeDigital.Api/App_Data/
