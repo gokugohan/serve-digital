@@ -22,18 +22,20 @@ if ($LASTEXITCODE -ne 0) {
 }
 Write-Host "  Automated tests passed."
 
-Write-Host "[3/3] Building Next.js frontend..."
-Push-Location "$repoRoot\frontend\serve-digital-web"
-try {
-    npm run build
-    if ($LASTEXITCODE -ne 0) {
-        throw "Frontend build failed."
+Write-Host "[3/3] Building Next.js frontends..."
+foreach ($app in @("serve-backoffice", "serve-portal")) {
+    Push-Location "$repoRoot\frontend\$app"
+    try {
+        npm run build
+        if ($LASTEXITCODE -ne 0) {
+            throw "Frontend build failed: $app."
+        }
     }
+    finally {
+        Pop-Location
+    }
+    Write-Host "  $app build succeeded."
 }
-finally {
-    Pop-Location
-}
-Write-Host "  Frontend build succeeded."
 
 Write-Host "================================================="
 Write-Host "  All builds and tests completed successfully!   "

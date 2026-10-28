@@ -77,17 +77,24 @@ Expected response from `/api/v1/health`:
 }
 ```
 
-### 4. Start the Frontend
+### 4. Start the Frontends
 
-In a separate terminal:
+Each in a separate terminal:
 
 ```powershell
-cd frontend/serve-digital-web
+cd frontend/serve-backoffice
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000 — the dashboard shows live API and database health status.
+```powershell
+cd frontend/serve-portal
+npm install
+npm run dev
+```
+
+- Staff back office: http://localhost:3100
+- Applicant business portal: http://localhost:3200
 
 ---
 
@@ -102,7 +109,7 @@ Run the full automated pipeline:
 This runs:
 1. `dotnet build` — builds all 6 .NET projects
 2. `dotnet test` — runs unit and integration tests
-3. `npm run build` — builds the Next.js frontend
+3. `npm run build` — builds the back office and portal frontends
 
 ---
 
@@ -119,7 +126,8 @@ serve-digital/
 │   ├── ServeDigital.UnitTests/     # xUnit domain/application tests
 │   └── ServeDigital.IntegrationTests/ # WebApplicationFactory API tests
 ├── frontend/
-│   └── serve-digital-web/          # Next.js 16, React, TypeScript, Tailwind
+│   ├── serve-backoffice/           # Staff back office (Next.js, TailAdmin), port 3100
+│   └── serve-portal/               # Applicant business portal (Next.js), port 3200
 ├── deployment/
 │   ├── docker-compose.yml          # PostgreSQL 17 development container
 │   └── .env.example                # Environment variable template
@@ -154,7 +162,8 @@ Key settings:
 |---------|---------------------|
 | PostgreSQL port | 5433 (avoids collision with native PostgreSQL) |
 | API port | http://localhost:5000 |
-| Frontend port | http://localhost:3000 |
+| Back office port | http://localhost:3100 |
+| Applicant portal port | http://localhost:3200 |
 | ASPNETCORE_ENVIRONMENT | Development |
 
 ---

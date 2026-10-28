@@ -355,8 +355,9 @@ dotnet test tests\ServeDigital.IntegrationTests --filter "FullyQualifiedName~Reg
 # Start API
 dotnet run --project src/ServeDigital.Api
 
-# Start frontend
-cd frontend/serve-digital-web && npm run dev
+# Start frontends (back office :3100, applicant portal :3200)
+cd frontend/serve-backoffice && npm run dev
+cd frontend/serve-portal && npm run dev
 
 # Direct DB check of AuditEvents
 @"
@@ -707,8 +708,9 @@ dotnet test ServeDigital.slnx
 # Start API
 dotnet run --project src/ServeDigital.Api
 
-# Start frontend
-cd frontend/serve-digital-web && npm run dev
+# Start frontends (back office :3100, applicant portal :3200)
+cd frontend/serve-backoffice && npm run dev
+cd frontend/serve-portal && npm run dev
 
 # Direct DB check of AuditEvents
 @"
