@@ -21,7 +21,7 @@ public sealed class SetActivityStatusHandler
         var activity = await GetAsync(command.Id, cancellationToken);
         activity.Retire();
         await RecordAndSaveAsync(activity, "Activity.Retired", "retired", command.ActorUserId, cancellationToken);
-        return ToDto(activity);
+        return activity.ToDto();
     }
 
     public async Task<ActivityDto> HandleAsync(ReactivateActivityCommand command, CancellationToken cancellationToken = default)
@@ -29,7 +29,7 @@ public sealed class SetActivityStatusHandler
         var activity = await GetAsync(command.Id, cancellationToken);
         activity.Reactivate();
         await RecordAndSaveAsync(activity, "Activity.Reactivated", "reactivated", command.ActorUserId, cancellationToken);
-        return ToDto(activity);
+        return activity.ToDto();
     }
 
     private async Task<EconomicActivity> GetAsync(Guid id, CancellationToken cancellationToken) =>
@@ -50,6 +50,4 @@ public sealed class SetActivityStatusHandler
         await _db.SaveChangesAsync(cancellationToken);
     }
 
-    private static ActivityDto ToDto(EconomicActivity a) =>
-        new(a.Id, a.Code, a.Name, a.IsActive, a.CreatedAtUtc, a.UpdatedAtUtc);
 }

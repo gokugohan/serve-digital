@@ -99,7 +99,7 @@ public class SessionAndSegregationTests : IClassFixture<ServeDigitalFactory>
                 capacity = "Owner",
             },
             address = new { municipality = "Dili", streetAddress = "Rua 1" },
-            activities = new[] { new { economicActivityId = await _factory.EnsureActivityAsync("4711", "Retail shop"), isPrimary = true } },
+            activities = new[] { new { economicActivityId = await _factory.ActivityIdAsync("4711"), isPrimary = true } },
             people = new[] { new { fullName = "Ana Pereira", identificationNumber = "999", role = "Owner" } },
         });
         capture.EnsureSuccessStatusCode();

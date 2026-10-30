@@ -65,7 +65,10 @@
     "alsoAction": "Sign in",
     "nameCheckTitle": "Is your business name available?",
     "nameCheckBody": "Search the names already registered or reserved with SERVE.",
-    "nameCheckAction": "Create an account to reserve it"
+    "nameCheckAction": "Create an account to reserve it",
+    "verifyTitle": "Check a business",
+    "verifyBody": "Confirm that a business is registered with SERVE and in good standing, using its business number (NUE).",
+    "verifyAction": "Verify a business"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -145,7 +148,10 @@
     "ForeignIncorporation": "Parent company documents (legalised and translated)",
     "PowerOfAttorney": "Power of attorney",
     "SupportingDocument": "Supporting document",
-    "ProvisionalRegistrationCertificate": "Provisional registration certificate",
+    "ProvisionalRegistrationCertificate": "Case summary (not a certificate)",
+    "RegistrationCertificate": "Registration certificate (Certidão do Registo Comercial)",
+    "Endorsement": "Endorsement (averbamento)",
+    "ActivityAuthorization": "Activity authorization",
     "Other": "Other"
   },
   "journey": {
@@ -303,7 +309,9 @@
     "chooseActivity": "Choose an activity",
     "anotherActivity": "Add another activity",
     "activityNotes": "Notes for SERVE",
-    "collectCertificate": "Approved. Collect your certificate at a SERVE office and sign the declaration of commencement to activate your business."
+    "collectCertificate": "Approved. Collect your certificate at a SERVE office and sign the declaration of commencement to activate your business.",
+    "licence": "This activity also needs a licence from {authority} before the business may carry it out.",
+    "licenceUnknown": "This activity also needs a sector licence before the business may carry it out."
   },
   "notifications": {
     "title": "Notifications",
@@ -360,5 +368,39 @@
       "registered": "registered business",
       "reservedUntil": "reserved until {date}"
     }
+  },
+  "verify": {
+    "title": "Verify a business",
+    "lead": "Enter the business number (NUE) shown on the registration certificate to confirm the business is on SERVE's register.",
+    "number": "Business number (NUE)",
+    "check": "Check",
+    "notFound": "No registered business has the number {number}.",
+    "notFoundHelp": "Check the number on the certificate. A business that is still being set up is not yet on the public register.",
+    "error": "The register could not be checked right now. Please try again shortly.",
+    "type": "Type of business",
+    "registered": "Registered",
+    "activeSince": "Active since",
+    "expires": "Registration valid until",
+    "noExpiry": "No expiry",
+    "activities": "Registered activities",
+    "asOf": "Checked {date}"
+  },
+  "activityPicker": {
+    "browse": "Browse",
+    "change": "Change",
+    "close": "Close",
+    "loading": "Loading the classification…",
+    "path": "Section {section} · Division {division} · Group {group}"
+  },
+  "classification": {
+    "search": "Search the classification",
+    "searchPlaceholder": "Code or words, e.g. 5611, restaurante, farmácia",
+    "hint": "Browse by section, or search by code or words. Accents are optional.",
+    "matches": "{count, plural, =0 {No class matches} one {# class matches} other {# classes match}}",
+    "classes": "{count, plural, one {# class} other {# classes}}",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "noMatch": "No class matches your search. Try fewer or different words.",
+    "selected": "Selected"
   }
 }

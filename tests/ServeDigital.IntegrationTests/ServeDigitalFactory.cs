@@ -152,22 +152,20 @@ public class ServeDigitalFactory : WebApplicationFactory<Program>
         return await LoginAsync(ApplicantEmail, ApplicantPassword);
     }
 
-    /// <summary>Returns the ID of an active catalog activity with this code, creating it if needed.</summary>
-    public async Task<Guid> EnsureActivityAsync(string code, string name)
+    /// <summary>
+    /// Returns the ID of the official class with this code (seeded from Decree-Law 83/2022),
+    /// reactivating it if a test or an administrator retired it.
+    /// </summary>
+    public async Task<Guid> ActivityIdAsync(string code)
     {
         using var scope = Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        var activity = await db.EconomicActivities.FirstOrDefaultAsync(a => a.Code == code);
-        if (activity is null)
-        {
-            activity = new EconomicActivity(code, name);
-            db.EconomicActivities.Add(activity);
-        }
-        else if (!activity.IsActive)
+        var activity = await db.EconomicActivities.SingleAsync(a => a.Code == code);
+        if (!activity.IsActive)
         {
             activity.Reactivate();
+            await db.SaveChangesAsync();
         }
-        await db.SaveChangesAsync();
         return activity.Id;
     }
 
@@ -193,7 +191,7 @@ public class ServeDigitalFactory : WebApplicationFactory<Program>
         var activities = await staff.GetFromJsonAsync<System.Text.Json.JsonElement>($"/api/v1/business-records/{recordId}/activities");
         if (activities.GetArrayLength() == 0)
         {
-            var activityId = await EnsureActivityAsync("5610", "Restaurant and café");
+            var activityId = await ActivityIdAsync("5611");
             (await staff.PostAsJsonAsync($"/api/v1/business-records/{recordId}/activities",
                 new { economicActivityId = activityId, isPrimary = true })).EnsureSuccessStatusCode();
         }

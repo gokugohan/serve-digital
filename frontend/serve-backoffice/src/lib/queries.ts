@@ -213,6 +213,10 @@ export function useRecordActions(id: string) {
       mutationFn: () => unwrap(api.POST("/api/v1/business-records/{id}/activate", path)),
       onSuccess,
     }),
+    setTin: useMutation({
+      mutationFn: (tin: string) => unwrap(api.PUT("/api/v1/business-records/{id}/tin", { ...path, body: { tin } })),
+      onSuccess,
+    }),
     commence: useMutation({
       mutationFn: (signedBy: string) =>
         unwrap(api.POST("/api/v1/business-records/{id}/commencement", { ...path, body: { signedBy } })),
@@ -326,6 +330,31 @@ export function useUploadDocument() {
 }
 
 export const documentDownloadUrl = (id: string) => `/api/v1/documents/${id}/download`;
+
+// ── Certificates ─────────────────────────────────────────────────────────────
+
+/** Issues SERVE's certificates; each issue is archived as a document, so the document lists refresh. */
+export function useIssueCertificate() {
+  const qc = useQueryClient();
+  const onSuccess = () => qc.invalidateQueries({ queryKey: ["documents"] });
+  return {
+    registration: useMutation({
+      mutationFn: (recordId: string) =>
+        unwrap(api.POST("/api/v1/business-records/{id}/certificates/registration", { params: { path: { id: recordId } } })),
+      onSuccess,
+    }),
+    authorization: useMutation({
+      mutationFn: (recordId: string) =>
+        unwrap(api.POST("/api/v1/business-records/{id}/certificates/authorization", { params: { path: { id: recordId } } })),
+      onSuccess,
+    }),
+    endorsement: useMutation({
+      mutationFn: (caseId: string) =>
+        unwrap(api.POST("/api/v1/registration-cases/{caseId}/certificates/endorsement", { params: { path: { caseId } } })),
+      onSuccess,
+    }),
+  };
+}
 
 // ── Reports ──────────────────────────────────────────────────────────────────
 
@@ -460,14 +489,21 @@ export const useActivities = (includeInactive = false) =>
     staleTime: 60_000,
   });
 
+export type ClassificationSection = Schemas["ClassificationSectionDto"];
+
+/** The catalog arranged as Decree-Law 83/2022 lists it: section, division, group, class. */
+export const useClassification = (includeInactive = false) =>
+  useQuery({
+    queryKey: [...keys.activities(includeInactive), "classification"],
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/activities/classification", { params: { query: { includeInactive } } })),
+    staleTime: 5 * 60_000,
+  });
+
 export function useActivityActions() {
   const qc = useQueryClient();
   const onSuccess = () => qc.invalidateQueries({ queryKey: ["activities"] });
   return {
-    create: useMutation({
-      mutationFn: (body: Schemas["CreateActivityRequest"]) => unwrap(api.POST("/api/v1/activities", { body })),
-      onSuccess,
-    }),
     update: useMutation({
       mutationFn: ({ id, body }: { id: string; body: Schemas["UpdateActivityRequest"] }) =>
         unwrap(api.PUT("/api/v1/activities/{id}", { params: { path: { id } }, body })),

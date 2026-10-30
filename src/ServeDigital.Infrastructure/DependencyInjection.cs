@@ -75,6 +75,10 @@ public static class DependencyInjection
         services.AddScoped<
             ServeDigital.Application.BusinessRecords.Commands.DeclareCommencement.DeclareCommencementHandler>();
         services.AddScoped<
+            ServeDigital.Application.BusinessRecords.Commands.SetTaxIdentificationNumber.SetTaxIdentificationNumberHandler>();
+        services.AddScoped<
+            ServeDigital.Application.BusinessRecords.Queries.VerifyBusiness.VerifyBusinessHandler>();
+        services.AddScoped<
             ServeDigital.Application.BusinessRecords.Commands.SuspendBusinessRecord.SuspendBusinessRecordHandler>();
         services.AddScoped<
             ServeDigital.Application.BusinessRecords.Commands.RevokeBusinessRecord.RevokeBusinessRecordHandler>();
@@ -110,7 +114,7 @@ public static class DependencyInjection
         // Activity catalog
         services.AddScoped<ServeDigital.Application.Activities.ActivityCatalog>();
         services.AddScoped<
-            ServeDigital.Application.Activities.Commands.CreateActivity.CreateActivityHandler>();
+            ServeDigital.Application.Activities.Queries.GetClassification.GetClassificationHandler>();
         services.AddScoped<
             ServeDigital.Application.Activities.Commands.UpdateActivity.UpdateActivityHandler>();
         services.AddScoped<
@@ -153,6 +157,10 @@ public static class DependencyInjection
         // Document Storage, Generation, Notifications, Jobs
         services.AddScoped<IDocumentStorageService, LocalFileSystemDocumentStorageService>();
         services.AddScoped<IDocumentGeneratorService, ProvisionalDocumentGeneratorService>();
+        services.Configure<ServeDigital.Infrastructure.Certificates.CertificateOptions>(
+            configuration.GetSection(ServeDigital.Infrastructure.Certificates.CertificateOptions.SectionName));
+        services.AddSingleton<ICertificateRenderer, ServeDigital.Infrastructure.Certificates.QuestPdfCertificateRenderer>();
+        services.AddScoped<ServeDigital.Application.Certificates.IssueCertificateHandler>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IBackgroundJobService, HangfireBackgroundJobService>();
         services.AddScoped<OverdueApplicationsJob>();

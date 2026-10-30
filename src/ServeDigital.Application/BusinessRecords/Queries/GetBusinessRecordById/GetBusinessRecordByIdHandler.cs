@@ -53,6 +53,8 @@ public sealed class GetBusinessRecordByIdHandler
             record.LastRenewedAtUtc,
             record.RegisteredAddress.ToDto(),
             record.CommencementDeclaredAtUtc,
-            record.CommencementDeclaredBy);
+            record.CommencementDeclaredBy,
+            record.ShareCapital,
+            record.TaxIdentificationNumber);
     }
 }

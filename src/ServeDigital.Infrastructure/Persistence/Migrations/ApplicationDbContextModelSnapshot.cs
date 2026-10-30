@@ -383,6 +383,10 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("character varying(30)");
 
+                    b.Property<decimal?>("ShareCapital")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -730,10 +734,18 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<decimal?>("ShareCapital")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
+
+                    b.Property<string>("TaxIdentificationNumber")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -752,6 +764,10 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                     b.HasIndex("ExpirationDateUtc");
 
                     b.HasIndex("Status");
+
+                    b.HasIndex("TaxIdentificationNumber")
+                        .IsUnique()
+                        .HasFilter("\"TaxIdentificationNumber\" IS NOT NULL");
 
                     b.ToTable("BusinessRecords", "registry");
                 });
@@ -809,6 +825,10 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("BusinessRecordId")
                         .HasColumnType("uuid");
 
+                    b.Property<decimal?>("CapitalContribution")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -843,6 +863,33 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                     b.ToTable("BusinessRepresentatives", "registry");
                 });
 
+            modelBuilder.Entity("ServeDigital.Domain.Registry.ClassificationHeading", b =>
+                {
+                    b.Property<string>("Code")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.Property<string>("Level")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("ParentCode")
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
+                    b.HasKey("Code");
+
+                    b.HasIndex("ParentCode");
+
+                    b.ToTable("ClassificationHeadings", "registry");
+                });
+
             modelBuilder.Entity("ServeDigital.Domain.Registry.EconomicActivity", b =>
                 {
                     b.Property<Guid>("Id")
@@ -857,13 +904,40 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("GroupCode")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character varying(3)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("LicensingAuthority")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("RequiresSectorLicence")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("RiskLevel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<string>("SectionCode")
+                        .IsRequired()
+                        .HasMaxLength(1)
+                        .HasColumnType("character varying(1)");
+
+                    b.Property<string>("SectionName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
 
                     b.Property<DateTime>("UpdatedAtUtc")
                         .HasColumnType("timestamp with time zone");
@@ -874,6 +948,10 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.HasIndex("IsActive");
+
+                    b.HasIndex("SectionCode");
+
+                    b.HasIndex("GroupCode");
 
                     b.ToTable("EconomicActivities", "registry");
                 });
@@ -1234,6 +1312,10 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                         {
                             b1.Property<Guid>("Id")
                                 .HasColumnType("uuid");
+
+                            b1.Property<decimal?>("CapitalContribution")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("numeric(18,2)");
 
                             b1.Property<Guid>("CaseId")
                                 .HasColumnType("uuid");

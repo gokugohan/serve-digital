@@ -1,19 +1,21 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ServeDigital.Application.Activities;
-using ServeDigital.Application.Activities.Commands.CreateActivity;
 using ServeDigital.Application.Activities.Commands.SetActivityStatus;
 using ServeDigital.Application.Activities.Commands.UpdateActivity;
 using ServeDigital.Application.Activities.Queries.GetActivities;
+using ServeDigital.Application.Activities.Queries.GetClassification;
 using ServeDigital.Application.Authorization;
+using ServeDigital.Domain.Registry;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 
 namespace ServeDigital.Api.Controllers;
 
 /// <summary>
-/// SERVE's economic activity catalog (Doc 05 FR-027). Officers and applicants select an
-/// activity from this catalog when capturing applications; only Administrators manage it.
+/// The economic activity catalog: the classes of the Classificação das Atividades Económicas de
+/// Timor-Leste (Decree-Law 83/2022), seeded by migration. Officers and applicants select from it;
+/// Administrators set licensing guidance and retire or reactivate classes, but cannot add or rename them.
 /// </summary>
 [ApiController]
 [Route("api/v1/activities")]
@@ -21,18 +23,18 @@ namespace ServeDigital.Api.Controllers;
 public class ActivitiesController : ControllerBase
 {
     private readonly GetActivitiesHandler _getActivitiesHandler;
-    private readonly CreateActivityHandler _createHandler;
+    private readonly GetClassificationHandler _classificationHandler;
     private readonly UpdateActivityHandler _updateHandler;
     private readonly SetActivityStatusHandler _statusHandler;
 
     public ActivitiesController(
         GetActivitiesHandler getActivitiesHandler,
-        CreateActivityHandler createHandler,
+        GetClassificationHandler classificationHandler,
         UpdateActivityHandler updateHandler,
         SetActivityStatusHandler statusHandler)
     {
         _getActivitiesHandler = getActivitiesHandler;
-        _createHandler = createHandler;
+        _classificationHandler = classificationHandler;
         _updateHandler = updateHandler;
         _statusHandler = statusHandler;
     }
@@ -48,30 +50,21 @@ public class ActivitiesController : ControllerBase
         return Ok(result);
     }
 
-    [HttpPost]
-    [Authorize(Policy = Policies.CanManageActivities)]
-    [ProducesResponseType(typeof(ActivityDto), StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> Create(
-        [FromBody] CreateActivityRequest request,
+    /// <summary>
+    /// The catalog as the decree lists it: sections, divisions, groups and their classes. By default only
+    /// active classes, for browsing in selection pickers.
+    /// </summary>
+    [HttpGet("classification")]
+    [ProducesResponseType(typeof(IReadOnlyList<ClassificationSectionDto>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetClassification(
+        [FromQuery] bool includeInactive = false,
         CancellationToken cancellationToken = default)
     {
-        if (!ModelState.IsValid)
-            return BadRequest(ModelState);
-
-        try
-        {
-            var result = await _createHandler.HandleAsync(
-                new CreateActivityCommand(request.Code, request.Name, GetCurrentUserId()),
-                cancellationToken);
-            return StatusCode(StatusCodes.Status201Created, result);
-        }
-        catch (ArgumentException ex)
-        {
-            return BadRequest(new { error = ex.Message });
-        }
+        var result = await _classificationHandler.HandleAsync(new GetClassificationQuery(includeInactive), cancellationToken);
+        return Ok(result);
     }
 
+    /// <summary>Sets an activity's sector-licence guidance. Code and name are the decree's and cannot change.</summary>
     [HttpPut("{id:guid}")]
     [Authorize(Policy = Policies.CanManageActivities)]
     [ProducesResponseType(typeof(ActivityDto), StatusCodes.Status200OK)]
@@ -84,11 +77,18 @@ public class ActivitiesController : ControllerBase
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
+        if (!TryParseRisk(request.RiskLevel, out var risk))
+            return BadRequest(new { error = $"Invalid risk level '{request.RiskLevel}'." });
 
         try
         {
             var result = await _updateHandler.HandleAsync(
-                new UpdateActivityCommand(id, request.Code, request.Name, GetCurrentUserId()),
+                new UpdateActivityCommand(
+                    id,
+                    GetCurrentUserId(),
+                    request.RequiresSectorLicence,
+                    request.LicensingAuthority,
+                    risk),
                 cancellationToken);
             return Ok(result);
         }
@@ -146,6 +146,12 @@ public class ActivitiesController : ControllerBase
         }
     }
 
+    private static bool TryParseRisk(string? value, out ActivityRiskLevel risk)
+    {
+        risk = ActivityRiskLevel.Unclassified;
+        return string.IsNullOrWhiteSpace(value) || Enum.TryParse(value, ignoreCase: true, out risk);
+    }
+
     private Guid GetCurrentUserId()
     {
         var idStr = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -153,10 +159,7 @@ public class ActivitiesController : ControllerBase
     }
 }
 
-public sealed record CreateActivityRequest(
-    [Required][MaxLength(20)] string Code,
-    [Required][MaxLength(500)] string Name);
-
 public sealed record UpdateActivityRequest(
-    [Required][MaxLength(20)] string Code,
-    [Required][MaxLength(500)] string Name);
+    bool RequiresSectorLicence = false,
+    [MaxLength(200)] string? LicensingAuthority = null,
+    [MaxLength(20)] string? RiskLevel = null);

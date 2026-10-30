@@ -54,7 +54,7 @@ export default function NewRegistrationPage() {
 
   const goNext = () => {
     if (step !== "review") {
-      const e = validate(step as Section, form, (k) => t(`errors.${k}`));
+      const e = validate(step as Section, form, (k, v) => t(`errors.${k}`, v));
       setErrors(e);
       if (Object.keys(e).length > 0) return;
     }
@@ -64,7 +64,7 @@ export default function NewRegistrationPage() {
   const create = async () => {
     // Re-check every section in case the officer jumped back and changed something
     for (const s of ["applicant", "business", "activities", "people"] as const) {
-      const e = validate(s, form, (k) => t(`errors.${k}`));
+      const e = validate(s, form, (k, v) => t(`errors.${k}`, v));
       if (Object.keys(e).length > 0) {
         setStep(s);
         setErrors(e);

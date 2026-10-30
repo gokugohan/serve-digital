@@ -44,6 +44,7 @@ public class RegistrationCaseConfiguration : IEntityTypeConfiguration<Registrati
         builder.Property(c => c.SubmittedAtUtc).IsRequired(false);
         builder.Property(c => c.ChangeReason).HasMaxLength(2000).IsRequired(false);
         builder.Property(c => c.ReceiptNumber).HasMaxLength(30);
+        builder.Property(c => c.ShareCapital).HasPrecision(18, 2);
         builder.HasIndex(c => c.ReceiptNumber).IsUnique().HasFilter("\"ReceiptNumber\" IS NOT NULL");
 
         builder.Property(c => c.IntakeChannel)
@@ -94,6 +95,7 @@ public class RegistrationCaseConfiguration : IEntityTypeConfiguration<Registrati
             p.Property(x => x.IdentificationNumber).HasMaxLength(50).IsRequired();
             p.Property(x => x.Role).HasMaxLength(100).IsRequired();
             p.Property(x => x.Nationality).HasMaxLength(100);
+            p.Property(x => x.CapitalContribution).HasPrecision(18, 2);
         });
 
         builder.Property(c => c.CreatedAtUtc).IsRequired();

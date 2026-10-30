@@ -11,4 +11,5 @@ public sealed record BusinessRepresentativeDto(
     bool IsActive,
     DateTime AppointedDate,
     DateTime? RevokedDate,
-    string? Notes);
+    string? Notes,
+    decimal? CapitalContribution);

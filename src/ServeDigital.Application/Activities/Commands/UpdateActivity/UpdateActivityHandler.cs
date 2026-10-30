@@ -21,24 +21,20 @@ public sealed class UpdateActivityHandler
             .FirstOrDefaultAsync(a => a.Id == command.Id, cancellationToken)
             ?? throw new KeyNotFoundException($"Activity '{command.Id}' was not found.");
 
-        var normalizedCode = command.Code.Trim().ToUpperInvariant();
-        var duplicate = await _db.EconomicActivities
-            .AnyAsync(a => a.Code == normalizedCode && a.Id != command.Id, cancellationToken);
-        if (duplicate)
-            throw new ArgumentException($"Activity code '{normalizedCode}' already exists.", nameof(command.Code));
-
-        activity.Update(command.Code, command.Name);
+        activity.UpdateLicensing(command.RequiresSectorLicence, command.LicensingAuthority, command.RiskLevel);
 
         await _audit.RecordAsync(
             actionType: "Activity.Updated",
             targetEntityType: "EconomicActivity",
             targetEntityId: activity.Id.ToString(),
             actorUserId: command.ActorUserId,
-            detail: $"Activity updated to '{activity.Code}' ({activity.Name}).",
+            detail: activity.RequiresSectorLicence
+                ? $"Activity '{activity.Code}' needs a sector licence ({activity.LicensingAuthority ?? "authority not set"}), risk {activity.RiskLevel}."
+                : $"Activity '{activity.Code}' needs no sector licence, risk {activity.RiskLevel}.",
             cancellationToken: cancellationToken);
 
         await _db.SaveChangesAsync(cancellationToken);
 
-        return new ActivityDto(activity.Id, activity.Code, activity.Name, activity.IsActive, activity.CreatedAtUtc, activity.UpdatedAtUtc);
+        return activity.ToDto();
     }
 }

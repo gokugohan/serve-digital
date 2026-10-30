@@ -32,6 +32,7 @@ public class ApplicationDbContext
     public DbSet<BusinessRecordHistory> BusinessRecordHistories => Set<BusinessRecordHistory>();
     public DbSet<BusinessActivity> BusinessActivities => Set<BusinessActivity>();
     public DbSet<EconomicActivity> EconomicActivities => Set<EconomicActivity>();
+    public DbSet<ClassificationHeading> ClassificationHeadings => Set<ClassificationHeading>();
     public DbSet<NameReservation> NameReservations => Set<NameReservation>();
     public DbSet<BusinessRepresentative> BusinessRepresentatives => Set<BusinessRepresentative>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();

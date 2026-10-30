@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using ServeDigital.Api.Security;
 using ServeDigital.Application.Authorization;
+using ServeDigital.Application.BusinessRecords.Queries.VerifyBusiness;
 using ServeDigital.Application.NameReservations;
 using ServeDigital.Application.NameReservations.Commands;
 using ServeDigital.Application.NameReservations.Queries;
@@ -165,6 +166,34 @@ public class PublicNamesController : ControllerBase
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
         return Ok(await _handler.HandleAsync(new SearchPublicNamesQuery(search), cancellationToken));
+    }
+}
+
+/// <summary>Public verification that a business number (NUE) belongs to a registered business.</summary>
+[ApiController]
+[Route("api/v1/public/businesses")]
+[AllowAnonymous]
+[EnableRateLimiting("auth-policy")]
+public class PublicBusinessesController : ControllerBase
+{
+    private readonly VerifyBusinessHandler _handler;
+
+    public PublicBusinessesController(VerifyBusinessHandler handler)
+    {
+        _handler = handler;
+    }
+
+    [HttpGet("{businessNumber}")]
+    [ProducesResponseType(typeof(PublicBusinessDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Verify(string businessNumber, CancellationToken cancellationToken = default)
+    {
+        if (businessNumber.Length > 50)
+            return NotFound();
+        var business = await _handler.HandleAsync(new VerifyBusinessQuery(businessNumber), cancellationToken);
+        return business is null
+            ? NotFound(new { error = "No registered business has this number." })
+            : Ok(business);
     }
 }
 

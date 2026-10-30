@@ -22,7 +22,12 @@ public sealed record AddressInput(
 /// <summary>An activity selected from the catalog (<see cref="ServeDigital.Domain.Registry.EconomicActivity"/>).</summary>
 public sealed record ActivityInput(Guid EconomicActivityId, bool IsPrimary);
 
-public sealed record PersonInput(string FullName, string IdentificationNumber, string Role, string? Nationality);
+public sealed record PersonInput(
+    string FullName,
+    string IdentificationNumber,
+    string Role,
+    string? Nationality,
+    decimal? CapitalContribution = null);
 
 public sealed record ApplicantDto(
     string FullName,
@@ -36,7 +41,13 @@ public sealed record AddressDto(string Municipality, string? AdministrativePost,
 
 public sealed record ProposedActivityDto(Guid Id, Guid EconomicActivityId, string ActivityCode, string Description, bool IsPrimary);
 
-public sealed record ProposedPersonDto(Guid Id, string FullName, string IdentificationNumber, string Role, string? Nationality);
+public sealed record ProposedPersonDto(
+    Guid Id,
+    string FullName,
+    string IdentificationNumber,
+    string Role,
+    string? Nationality,
+    decimal? CapitalContribution);
 
 /// <summary>The captured application; <c>Missing</c> lists what still blocks submission.</summary>
 public sealed record ApplicationDetailsDto(
@@ -44,7 +55,8 @@ public sealed record ApplicationDetailsDto(
     AddressDto? Address,
     IReadOnlyList<ProposedActivityDto> Activities,
     IReadOnlyList<ProposedPersonDto> People,
-    IReadOnlyList<string> Missing);
+    IReadOnlyList<string> Missing,
+    decimal? ShareCapital);
 
 public static class ApplicationDetailsMapping
 {
@@ -54,7 +66,8 @@ public static class ApplicationDetailsMapping
     public static BusinessAddress ToDomain(this AddressInput a) =>
         new(a.Municipality, a.AdministrativePost, a.Suco, a.StreetAddress);
 
-    public static ProposedPerson ToDomain(this PersonInput p) => new(p.FullName, p.IdentificationNumber, p.Role, p.Nationality);
+    public static ProposedPerson ToDomain(this PersonInput p) =>
+        new(p.FullName, p.IdentificationNumber, p.Role, p.Nationality, p.CapitalContribution);
 
     public static AddressDto? ToDto(this BusinessAddress? a) =>
         a is null ? null : new AddressDto(a.Municipality, a.AdministrativePost, a.Suco, a.StreetAddress);
@@ -75,9 +88,10 @@ public static class ApplicationDetailsMapping
             .Select(a => new ProposedActivityDto(a.Id, a.EconomicActivityId, a.ActivityCode, a.Description, a.IsPrimary))
             .ToList(),
         c.ProposedPeople
-            .Select(p => new ProposedPersonDto(p.Id, p.FullName, p.IdentificationNumber, p.Role, p.Nationality))
+            .Select(p => new ProposedPersonDto(p.Id, p.FullName, p.IdentificationNumber, p.Role, p.Nationality, p.CapitalContribution))
             .ToList(),
         c.IntakeChannel == IntakeChannel.Counter && c.CaseType == CaseType.NewRegistration
             ? c.MissingApplicationDetails()
-            : []);
+            : [],
+        c.ShareCapital);
 }

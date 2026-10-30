@@ -64,6 +64,8 @@ public sealed class RegistrationCase : AuditableEntity
     }
     public ApplicantDetails? Applicant { get; private set; }
     public BusinessAddress? Address { get; private set; }
+    /// <summary>Share capital of the proposed company, in USD; null for legal forms without one.</summary>
+    public decimal? ShareCapital { get; private set; }
     public IReadOnlyCollection<ProposedActivity> ProposedActivities => _proposedActivities.AsReadOnly();
     public IReadOnlyCollection<ProposedPerson> ProposedPeople => _proposedPeople.AsReadOnly();
 
@@ -135,11 +137,12 @@ public sealed class RegistrationCase : AuditableEntity
         IEnumerable<ProposedActivity> activities,
         IEnumerable<ProposedPerson> people,
         Guid intakeOfficerId,
-        string caseReference)
+        string caseReference,
+        decimal? shareCapital = null)
     {
         var registrationCase = Create(legalName, businessType, intakeOfficerId, caseReference);
         registrationCase.IntakeChannel = IntakeChannel.Counter;
-        registrationCase.UpdateApplication(legalName, businessType, applicant, address, activities, people, intakeOfficerId);
+        registrationCase.UpdateApplication(legalName, businessType, applicant, address, activities, people, intakeOfficerId, shareCapital);
         registrationCase._statusHistory[0] = new CaseStatusHistory(
             registrationCase.Id,
             fromStatus: CaseStatus.Draft,
@@ -332,7 +335,8 @@ public sealed class RegistrationCase : AuditableEntity
         BusinessAddress address,
         IEnumerable<ProposedActivity> activities,
         IEnumerable<ProposedPerson> people,
-        Guid actorUserId)
+        Guid actorUserId,
+        decimal? shareCapital = null)
     {
         if (CaseType != CaseType.NewRegistration)
             throw new InvalidOperationException("Application details are only captured for new registrations.");
@@ -350,7 +354,11 @@ public sealed class RegistrationCase : AuditableEntity
         if (activityList.Count(a => a.IsPrimary) > 1)
             throw new ArgumentException("Only one activity can be the primary activity.", nameof(activities));
 
+        if (shareCapital <= 0)
+            throw new ArgumentException("Share capital must be greater than zero.", nameof(shareCapital));
+
         LegalName = trimmed;
+        ShareCapital = shareCapital;
         BusinessType = businessType;
         Applicant = applicant ?? throw new ArgumentNullException(nameof(applicant));
         Address = address ?? throw new ArgumentNullException(nameof(address));
@@ -371,7 +379,41 @@ public sealed class RegistrationCase : AuditableEntity
         if (_proposedActivities.Count == 0) missing.Add("at least one business activity");
         else if (!_proposedActivities.Any(a => a.IsPrimary)) missing.Add("a primary business activity");
         if (_proposedPeople.Count == 0) missing.Add("at least one owner or representative");
+        missing.AddRange(MissingCapitalDetails());
         return missing;
+    }
+
+    /// <summary>
+    /// Share capital rules by legal form (Company Law 10/2017). Provisional: minimum and maximum amounts are
+    /// not enforced until SERVE confirms them.
+    /// </summary>
+    private IEnumerable<string> MissingCapitalDetails()
+    {
+        var (needsCapital, minOwners) = BusinessType switch
+        {
+            BusinessType.SingleShareholderCompany => (true, 1),
+            BusinessType.LimitedLiabilityCompany => (true, 2),
+            BusinessType.JointStockCompany or BusinessType.StateOwnedEnterprise => (true, 1),
+            _ => (false, 0),
+        };
+        if (!needsCapital) yield break;
+
+        if (ShareCapital is null)
+        {
+            yield return "the share capital";
+            yield break;
+        }
+
+        var owners = _proposedPeople.Where(p => p.CapitalContribution is not null).ToList();
+        if (BusinessType == BusinessType.SingleShareholderCompany && owners.Count != 1)
+            yield return "exactly one shareholder with a capital contribution";
+        else if (owners.Count < minOwners)
+            yield return minOwners == 1
+                ? "at least one shareholder with a capital contribution"
+                : $"at least {minOwners} shareholders with a capital contribution";
+
+        if (owners.Count > 0 && owners.Sum(p => p.CapitalContribution!.Value) != ShareCapital)
+            yield return $"capital contributions that add up to the share capital of {ShareCapital:N2}";
     }
 
     /// <summary>

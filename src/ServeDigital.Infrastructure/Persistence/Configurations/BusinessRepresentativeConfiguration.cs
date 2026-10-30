@@ -33,6 +33,8 @@ public class BusinessRepresentativeConfiguration : IEntityTypeConfiguration<Busi
         builder.Property(r => r.RevokedDate)
             .IsRequired(false);
 
+        builder.Property(r => r.CapitalContribution).HasPrecision(18, 2);
+
         builder.Property(r => r.Notes)
             .HasMaxLength(1000)
             .IsRequired(false);

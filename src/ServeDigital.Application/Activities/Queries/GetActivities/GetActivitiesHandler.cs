@@ -21,8 +21,8 @@ public sealed class GetActivitiesHandler
         if (!query.IncludeInactive)
             q = q.Where(a => a.IsActive);
 
-        var list = await q.OrderBy(a => a.Code).ToListAsync(cancellationToken);
+        var list = await q.OrderBy(a => a.SectionCode).ThenBy(a => a.Code).ToListAsync(cancellationToken);
 
-        return list.Select(a => new ActivityDto(a.Id, a.Code, a.Name, a.IsActive, a.CreatedAtUtc, a.UpdatedAtUtc)).ToList();
+        return list.Select(a => a.ToDto()).ToList();
     }
 }

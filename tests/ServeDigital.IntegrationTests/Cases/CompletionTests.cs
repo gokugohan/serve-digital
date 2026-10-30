@@ -48,7 +48,7 @@ public class CompletionTests : IClassFixture<ServeDigitalFactory>
         Assert.Equal("Ana Pereira", record.GetProperty("commencementDeclaredBy").GetString());
         Assert.Contains(record.GetProperty("history").EnumerateArray(),
             h => h.GetProperty("fieldName").GetString() == "CommencementDeclared" &&
-                 h.GetProperty("newValue").GetString()!.Contains("5610"));
+                 h.GetProperty("newValue").GetString()!.Contains("5611"));
     }
 
     [Fact]
@@ -59,7 +59,7 @@ public class CompletionTests : IClassFixture<ServeDigitalFactory>
         var businessId = await ApproveAsync(await SubmitRegistrationAsync(owner));
         var officer = await _factory.CreateOfficerClientAsync();
         (await _factory.CommenceAsync(officer, businessId)).EnsureSuccessStatusCode();
-        var shop = await _factory.EnsureActivityAsync("4711", "Retail shop");
+        var shop = await _factory.ActivityIdAsync("4711");
         var request = new { businessRecordId = businessId, activities = new[] { new { economicActivityId = shop, isPrimary = false } } };
 
         var byOther = await other.PostAsJsonAsync("/api/v1/registration-cases/activity-additions", request);
@@ -74,7 +74,7 @@ public class CompletionTests : IClassFixture<ServeDigitalFactory>
         var activities = await officer.GetFromJsonAsync<JsonElement>($"/api/v1/business-records/{businessId}/activities");
         Assert.Contains(activities.EnumerateArray(), a => a.GetProperty("activityCode").GetString() == "4711");
         Assert.Contains(activities.EnumerateArray(),
-            a => a.GetProperty("activityCode").GetString() == "5610" && a.GetProperty("isPrimary").GetBoolean());
+            a => a.GetProperty("activityCode").GetString() == "5611" && a.GetProperty("isPrimary").GetBoolean());
     }
 
     [Fact]
@@ -83,7 +83,7 @@ public class CompletionTests : IClassFixture<ServeDigitalFactory>
         var owner = await RegisterApplicantAsync();
         var businessId = await ApproveAsync(await SubmitRegistrationAsync(owner));
         (await _factory.CommenceAsync(await _factory.CreateOfficerClientAsync(), businessId)).EnsureSuccessStatusCode();
-        var restaurant = await _factory.EnsureActivityAsync("5610", "Restaurant and café");
+        var restaurant = await _factory.ActivityIdAsync("5611");
 
         var response = await owner.PostAsJsonAsync("/api/v1/registration-cases/activity-additions",
             new { businessRecordId = businessId, activities = new[] { new { economicActivityId = restaurant, isPrimary = false } } });
@@ -104,14 +104,14 @@ public class CompletionTests : IClassFixture<ServeDigitalFactory>
         return caseId;
     }
 
-    /// <summary>Processes and approves a new registration; returns the new business, which carries activity 5610.</summary>
+    /// <summary>Processes and approves a new registration; returns the new business, which carries activity 5611.</summary>
     private async Task<string> ApproveAsync(string caseId)
     {
         await ProcessAndApproveAsync(caseId);
         var officer = await _factory.CreateOfficerClientAsync();
         var detail = await officer.GetFromJsonAsync<JsonElement>($"/api/v1/registration-cases/{caseId}");
         var businessId = detail.GetProperty("businessRecordId").GetString()!;
-        var restaurant = await _factory.EnsureActivityAsync("5610", "Restaurant and café");
+        var restaurant = await _factory.ActivityIdAsync("5611");
         (await officer.PostAsJsonAsync($"/api/v1/business-records/{businessId}/activities",
             new { economicActivityId = restaurant, isPrimary = true })).EnsureSuccessStatusCode();
         return businessId;

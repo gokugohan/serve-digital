@@ -40,6 +40,7 @@ public sealed class GetBusinessRepresentativesHandler
             r.IsActive,
             r.AppointedDate,
             r.RevokedDate,
-            r.Notes)).ToList();
+            r.Notes,
+            r.CapitalContribution)).ToList();
     }
 }

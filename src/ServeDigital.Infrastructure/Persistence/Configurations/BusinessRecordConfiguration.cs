@@ -17,6 +17,11 @@ public class BusinessRecordConfiguration : IEntityTypeConfiguration<BusinessReco
         // a Version uint property that can be wired up in a subsequent migration.
 
         builder.Property(b => b.CommencementDeclaredBy).HasMaxLength(200);
+        builder.Property(b => b.ShareCapital).HasPrecision(18, 2);
+        builder.Property(b => b.TaxIdentificationNumber).HasMaxLength(30);
+        builder.HasIndex(b => b.TaxIdentificationNumber)
+            .IsUnique()
+            .HasFilter("\"TaxIdentificationNumber\" IS NOT NULL");
 
         builder.Property(b => b.BusinessNumber)
             .HasMaxLength(50)

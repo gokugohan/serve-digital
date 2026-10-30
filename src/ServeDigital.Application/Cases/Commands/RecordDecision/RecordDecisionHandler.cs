@@ -64,6 +64,9 @@ public sealed class RecordDecisionHandler
                         approvedOn,
                         command.DecisionMakerUserId);
                 }
+                if (registrationCase.ShareCapital is { } shareCapital)
+                    businessRecord.SetShareCapital(shareCapital, command.DecisionMakerUserId,
+                        $"From approved application {registrationCase.CaseReference}");
                 foreach (var person in registrationCase.ProposedPeople)
                 {
                     businessRecord.AddRepresentative(
@@ -72,7 +75,8 @@ public sealed class RecordDecisionHandler
                         person.Role,
                         approvedOn,
                         person.Nationality is null ? null : $"Nationality: {person.Nationality}",
-                        command.DecisionMakerUserId);
+                        command.DecisionMakerUserId,
+                        person.CapitalContribution);
                 }
 
                 _db.BusinessRecords.Add(businessRecord);

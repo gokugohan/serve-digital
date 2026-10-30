@@ -49,7 +49,7 @@ function EditForm({ app }: { app: Schemas["CaseDetailDto"] }) {
 
   const save = async () => {
     const all = (["applicant", "business", "activities", "people"] as const).reduce<Errors>(
-      (acc, s) => ({ ...acc, ...validate(s, form, (k) => t(`errors.${k}`)) }),
+      (acc, s) => ({ ...acc, ...validate(s, form, (k, v) => t(`errors.${k}`, v)) }),
       {},
     );
     setErrors(all);

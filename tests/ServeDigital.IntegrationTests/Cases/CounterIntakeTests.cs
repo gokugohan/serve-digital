@@ -16,7 +16,7 @@ public class CounterIntakeTests : IClassFixture<ServeDigitalFactory>
         _factory = factory;
     }
 
-    private Guid Restaurant => _factory.EnsureActivityAsync("5610", "Restaurant and café").GetAwaiter().GetResult();
+    private Guid Restaurant => _factory.ActivityIdAsync("5611").GetAwaiter().GetResult();
 
     private object Application(string legalName, bool withActivities = true, bool withPeople = true) => new
     {
@@ -36,8 +36,13 @@ public class CounterIntakeTests : IClassFixture<ServeDigitalFactory>
             ? new[] { new { economicActivityId = Restaurant, isPrimary = true } }
             : [],
         people = withPeople
-            ? new[] { new { fullName = "Maria Soares", identificationNumber = "1234567890", role = "Owner", nationality = "Timorese" } }
+            ? new[]
+            {
+                new { fullName = "Maria Soares", identificationNumber = "1234567890", role = "Owner", nationality = "Timorese", capitalContribution = 6000m },
+                new { fullName = "João Belo", identificationNumber = "2234567890", role = "Partner", nationality = "Timorese", capitalContribution = 4000m },
+            }
             : [],
+        shareCapital = 10000m,
     };
 
     [Fact]
@@ -130,11 +135,12 @@ public class CounterIntakeTests : IClassFixture<ServeDigitalFactory>
 
         Assert.Equal("Dili", record.GetProperty("registeredAddress").GetProperty("municipality").GetString());
         var activity = Assert.Single(activities.EnumerateArray());
-        Assert.Equal("5610", activity.GetProperty("activityCode").GetString());
+        Assert.Equal("5611", activity.GetProperty("activityCode").GetString());
         Assert.True(activity.GetProperty("isPrimary").GetBoolean());
-        var rep = Assert.Single(reps.EnumerateArray());
-        Assert.Equal("Maria Soares", rep.GetProperty("fullName").GetString());
+        Assert.Equal(10000m, record.GetProperty("shareCapital").GetDecimal());
+        var rep = Assert.Single(reps.EnumerateArray(), r => r.GetProperty("fullName").GetString() == "Maria Soares");
         Assert.Equal("Owner", rep.GetProperty("role").GetString());
+        Assert.Equal(6000m, rep.GetProperty("capitalContribution").GetDecimal());
     }
 
     [Fact]

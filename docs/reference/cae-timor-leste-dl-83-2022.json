@@ -1,0 +1,5193 @@
+{
+  "source": "Decreto-Lei n.º 83/2022, de 23 de novembro (Jornal da República, Série I, N.º 47), Anexo: Classificação das Atividades Económicas de Timor-Leste",
+  "note": "Transcribed from the scanned annex (pages 2062-2081). Class 2021 is reproduced as published, although its wording repeats class 2040.",
+  "entries": [
+    {
+      "level": "Section",
+      "code": "A",
+      "name": "Agricultura, produção animal, caça, floresta e pesca",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "01",
+      "name": "Agricultura, produção animal, caça e atividades dos serviços relacionados",
+      "parent": "A",
+      "section": "A"
+    },
+    {
+      "level": "Group",
+      "code": "011",
+      "name": "Culturas temporárias",
+      "parent": "01",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0111",
+      "name": "Cerealicultura (exceto arroz), leguminosas secas e sementes oleaginosas",
+      "parent": "011",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0112",
+      "name": "Cultura de arroz",
+      "parent": "011",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0113",
+      "name": "Cultura de produtos hortícolas, raízes e tubérculos",
+      "parent": "011",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0119",
+      "name": "Outras culturas temporárias",
+      "parent": "011",
+      "section": "A"
+    },
+    {
+      "level": "Group",
+      "code": "012",
+      "name": "Culturas permanentes",
+      "parent": "01",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0121",
+      "name": "Cultura de frutos tropicais e subtropicais",
+      "parent": "012",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0122",
+      "name": "Cultura de citrinos",
+      "parent": "012",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0123",
+      "name": "Cultura de frutos oleaginosos",
+      "parent": "012",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0124",
+      "name": "Cultura do café",
+      "parent": "012",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0129",
+      "name": "Outras culturas permanentes",
+      "parent": "012",
+      "section": "A"
+    },
+    {
+      "level": "Group",
+      "code": "013",
+      "name": "Cultura de materiais de propagação vegetativa",
+      "parent": "01",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0130",
+      "name": "Cultura de materiais de propagação vegetativa",
+      "parent": "013",
+      "section": "A"
+    },
+    {
+      "level": "Group",
+      "code": "014",
+      "name": "Produção animal",
+      "parent": "01",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0141",
+      "name": "Criação de bovinos e búfalos",
+      "parent": "014",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0142",
+      "name": "Criação de equinos, asininos e muares",
+      "parent": "014",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0143",
+      "name": "Criação de ovinos e caprinos",
+      "parent": "014",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0144",
+      "name": "Suinicultura",
+      "parent": "014",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0145",
+      "name": "Avicultura",
+      "parent": "014",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0149",
+      "name": "Outra produção animal",
+      "parent": "014",
+      "section": "A"
+    },
+    {
+      "level": "Group",
+      "code": "015",
+      "name": "Agricultura e produção animal combinadas",
+      "parent": "01",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0150",
+      "name": "Agricultura e produção animal combinadas",
+      "parent": "015",
+      "section": "A"
+    },
+    {
+      "level": "Group",
+      "code": "016",
+      "name": "Atividades dos serviços relacionados com a agricultura e com a produção animal",
+      "parent": "01",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0160",
+      "name": "Atividades dos serviços relacionados com a agricultura e com a produção animal",
+      "parent": "016",
+      "section": "A"
+    },
+    {
+      "level": "Group",
+      "code": "017",
+      "name": "Caça, repovoamento cinegético e atividades dos serviços relacionados",
+      "parent": "01",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0170",
+      "name": "Caça, repovoamento cinegético e atividades dos serviços relacionados",
+      "parent": "017",
+      "section": "A"
+    },
+    {
+      "level": "Division",
+      "code": "02",
+      "name": "Silvicultura e exploração florestal",
+      "parent": "A",
+      "section": "A"
+    },
+    {
+      "level": "Group",
+      "code": "021",
+      "name": "Silvicultura e outras atividades florestais",
+      "parent": "02",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0211",
+      "name": "Florestas plantadas",
+      "parent": "021",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0212",
+      "name": "Florestas naturais",
+      "parent": "021",
+      "section": "A"
+    },
+    {
+      "level": "Group",
+      "code": "022",
+      "name": "Exploração florestal",
+      "parent": "02",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0220",
+      "name": "Exploração florestal",
+      "parent": "022",
+      "section": "A"
+    },
+    {
+      "level": "Group",
+      "code": "023",
+      "name": "Apanha de produtos florestais, exceto madeira",
+      "parent": "02",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0230",
+      "name": "Apanha de produtos florestais, exceto madeira",
+      "parent": "023",
+      "section": "A"
+    },
+    {
+      "level": "Group",
+      "code": "024",
+      "name": "Atividades dos serviços relacionados com a silvicultura e exploração florestal",
+      "parent": "02",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0240",
+      "name": "Atividades dos serviços relacionados com a silvicultura e exploração florestal",
+      "parent": "024",
+      "section": "A"
+    },
+    {
+      "level": "Division",
+      "code": "03",
+      "name": "Pesca e aquacultura",
+      "parent": "A",
+      "section": "A"
+    },
+    {
+      "level": "Group",
+      "code": "031",
+      "name": "Pesca",
+      "parent": "03",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0311",
+      "name": "Pesca marítima",
+      "parent": "031",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0312",
+      "name": "Pesca em águas interiores",
+      "parent": "031",
+      "section": "A"
+    },
+    {
+      "level": "Group",
+      "code": "032",
+      "name": "Aquacultura",
+      "parent": "03",
+      "section": "A"
+    },
+    {
+      "level": "Class",
+      "code": "0320",
+      "name": "Aquacultura",
+      "parent": "032",
+      "section": "A"
+    },
+    {
+      "level": "Section",
+      "code": "B",
+      "name": "Indústrias extrativas",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "05",
+      "name": "Extração de hulha e lenhite",
+      "parent": "B",
+      "section": "B"
+    },
+    {
+      "level": "Group",
+      "code": "051",
+      "name": "Extração de hulha (inclui antracite)",
+      "parent": "05",
+      "section": "B"
+    },
+    {
+      "level": "Class",
+      "code": "0510",
+      "name": "Extração de hulha (inclui antracite)",
+      "parent": "051",
+      "section": "B"
+    },
+    {
+      "level": "Group",
+      "code": "052",
+      "name": "Extração de lenhite",
+      "parent": "05",
+      "section": "B"
+    },
+    {
+      "level": "Class",
+      "code": "0520",
+      "name": "Extração de lenhite",
+      "parent": "052",
+      "section": "B"
+    },
+    {
+      "level": "Division",
+      "code": "06",
+      "name": "Extração de petróleo bruto e gás natural",
+      "parent": "B",
+      "section": "B"
+    },
+    {
+      "level": "Group",
+      "code": "061",
+      "name": "Extração do petróleo bruto",
+      "parent": "06",
+      "section": "B"
+    },
+    {
+      "level": "Class",
+      "code": "0610",
+      "name": "Extração do petróleo bruto",
+      "parent": "061",
+      "section": "B"
+    },
+    {
+      "level": "Group",
+      "code": "062",
+      "name": "Extração de gás natural",
+      "parent": "06",
+      "section": "B"
+    },
+    {
+      "level": "Class",
+      "code": "0620",
+      "name": "Extração de gás natural",
+      "parent": "062",
+      "section": "B"
+    },
+    {
+      "level": "Division",
+      "code": "07",
+      "name": "Extração e preparação de minérios metálicos",
+      "parent": "B",
+      "section": "B"
+    },
+    {
+      "level": "Group",
+      "code": "071",
+      "name": "Extração e preparação de minérios de ferro",
+      "parent": "07",
+      "section": "B"
+    },
+    {
+      "level": "Class",
+      "code": "0710",
+      "name": "Extração e preparação de minérios de ferro",
+      "parent": "071",
+      "section": "B"
+    },
+    {
+      "level": "Group",
+      "code": "072",
+      "name": "Extração e preparação de minérios não ferrosos",
+      "parent": "07",
+      "section": "B"
+    },
+    {
+      "level": "Class",
+      "code": "0720",
+      "name": "Extração e preparação de minérios não ferrosos",
+      "parent": "072",
+      "section": "B"
+    },
+    {
+      "level": "Division",
+      "code": "08",
+      "name": "Outras indústrias extrativas",
+      "parent": "B",
+      "section": "B"
+    },
+    {
+      "level": "Group",
+      "code": "081",
+      "name": "Extração de pedra, areia e argila",
+      "parent": "08",
+      "section": "B"
+    },
+    {
+      "level": "Class",
+      "code": "0811",
+      "name": "Extração de pedra para construção",
+      "parent": "081",
+      "section": "B"
+    },
+    {
+      "level": "Class",
+      "code": "0812",
+      "name": "Extração de areia",
+      "parent": "081",
+      "section": "B"
+    },
+    {
+      "level": "Class",
+      "code": "0813",
+      "name": "Extração de pedra britada",
+      "parent": "081",
+      "section": "B"
+    },
+    {
+      "level": "Class",
+      "code": "0814",
+      "name": "Extração de argila e caulino",
+      "parent": "081",
+      "section": "B"
+    },
+    {
+      "level": "Group",
+      "code": "089",
+      "name": "Indústrias extrativas não especificadas (n.e.)",
+      "parent": "08",
+      "section": "B"
+    },
+    {
+      "level": "Class",
+      "code": "0891",
+      "name": "Extração de minerais para a indústria química e para a fabricação de adubos",
+      "parent": "089",
+      "section": "B"
+    },
+    {
+      "level": "Class",
+      "code": "0892",
+      "name": "Extração de sal",
+      "parent": "089",
+      "section": "B"
+    },
+    {
+      "level": "Class",
+      "code": "0893",
+      "name": "Outras indústrias extrativas n.e.",
+      "parent": "089",
+      "section": "B"
+    },
+    {
+      "level": "Division",
+      "code": "09",
+      "name": "Atividades dos serviços relacionados com as indústrias extrativas",
+      "parent": "B",
+      "section": "B"
+    },
+    {
+      "level": "Group",
+      "code": "091",
+      "name": "Atividades dos serviços relacionados com a extração de petróleo e gás, exceto a prospeção",
+      "parent": "09",
+      "section": "B"
+    },
+    {
+      "level": "Class",
+      "code": "0910",
+      "name": "Atividades dos serviços relacionados com a extração de petróleo e gás, exceto a prospeção",
+      "parent": "091",
+      "section": "B"
+    },
+    {
+      "level": "Group",
+      "code": "099",
+      "name": "Outras atividades dos serviços relacionados com as indústrias extrativas",
+      "parent": "09",
+      "section": "B"
+    },
+    {
+      "level": "Class",
+      "code": "0990",
+      "name": "Outras atividades dos serviços relacionados com as indústrias extrativas",
+      "parent": "099",
+      "section": "B"
+    },
+    {
+      "level": "Section",
+      "code": "C",
+      "name": "Indústrias transformadoras",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "10",
+      "name": "Indústrias alimentares",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "101",
+      "name": "Preparação e conservação de carne e de produtos à base de carne",
+      "parent": "10",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1010",
+      "name": "Preparação e conservação de carne e de produtos à base de carne",
+      "parent": "101",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "102",
+      "name": "Preparação e conservação de peixes, crustáceos e moluscos",
+      "parent": "10",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1020",
+      "name": "Preparação e conservação de peixes, crustáceos e moluscos",
+      "parent": "102",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "103",
+      "name": "Preparação e conservação de frutos e de produtos hortícolas",
+      "parent": "10",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1030",
+      "name": "Preparação e conservação de frutos e de produtos hortícolas",
+      "parent": "103",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "104",
+      "name": "Produção de óleos e gorduras animais e vegetais",
+      "parent": "10",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1040",
+      "name": "Produção de óleos e gorduras animais e vegetais",
+      "parent": "104",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "105",
+      "name": "Indústria de laticínios",
+      "parent": "10",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1050",
+      "name": "Indústria de laticínios",
+      "parent": "105",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "106",
+      "name": "Transformação de cereais e leguminosas; fabricação de amidos, de féculas e de produtos afins",
+      "parent": "10",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1061",
+      "name": "Transformação de cereais e leguminosas",
+      "parent": "106",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1062",
+      "name": "Fabricação de amidos, féculas e produtos afins",
+      "parent": "106",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "107",
+      "name": "Fabricação de outros produtos alimentares",
+      "parent": "10",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1071",
+      "name": "Panificação",
+      "parent": "107",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1072",
+      "name": "Fabricação de pastelaria, bolachas, biscoitos e tostas",
+      "parent": "107",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1073",
+      "name": "Indústria do cacau, do chocolate e dos produtos de confeitaria",
+      "parent": "107",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1074",
+      "name": "Indústria do café",
+      "parent": "107",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1079",
+      "name": "Fabricação de outros produtos alimentares n.e.",
+      "parent": "107",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "108",
+      "name": "Fabricação de alimentos para animais",
+      "parent": "10",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1080",
+      "name": "Fabricação de alimentos para animais",
+      "parent": "108",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "11",
+      "name": "Indústria das bebidas",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "110",
+      "name": "Indústria das bebidas",
+      "parent": "11",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1101",
+      "name": "Fabricação de bebidas alcoólicas destiladas",
+      "parent": "110",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1102",
+      "name": "Indústria do vinho (inclui vinho de palma)",
+      "parent": "110",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1103",
+      "name": "Fabricação de cerveja e malte",
+      "parent": "110",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1104",
+      "name": "Fabricação de refrigerantes; produção de águas minerais naturais e de outras águas engarrafadas",
+      "parent": "110",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "12",
+      "name": "Indústria do tabaco",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "120",
+      "name": "Indústria do tabaco",
+      "parent": "12",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1200",
+      "name": "Indústria do tabaco",
+      "parent": "120",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "13",
+      "name": "Fabricação de têxteis",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "131",
+      "name": "Preparação, fiação, tecelagem e acabamento de têxteis",
+      "parent": "13",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1310",
+      "name": "Preparação, fiação, tecelagem e acabamento de têxteis",
+      "parent": "131",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "139",
+      "name": "Fabricação de outros têxteis",
+      "parent": "13",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1391",
+      "name": "Fabricação de artigos têxteis confecionados, exceto vestuário",
+      "parent": "139",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1392",
+      "name": "Fabricação de tapetes e carpetes",
+      "parent": "139",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1393",
+      "name": "Fabricação de cordoaria e redes",
+      "parent": "139",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1394",
+      "name": "Transformação de lã para enchimento de colchões",
+      "parent": "139",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1399",
+      "name": "Fabricação de outros têxteis n.e.",
+      "parent": "139",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "14",
+      "name": "Indústria do vestuário",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "141",
+      "name": "Confeção de artigos de vestuário, exceto artigos de peles com pelo",
+      "parent": "14",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1411",
+      "name": "Confeção de vestuário em série",
+      "parent": "141",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1412",
+      "name": "Confeção de vestuário por medida",
+      "parent": "141",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "142",
+      "name": "Fabricação de artigos de peles com pelo",
+      "parent": "14",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1420",
+      "name": "Fabricação de artigos de peles com pelo",
+      "parent": "142",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "143",
+      "name": "Fabricação de artigos de malha",
+      "parent": "14",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1430",
+      "name": "Fabricação de artigos de malha",
+      "parent": "143",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "15",
+      "name": "Indústria do couro e dos produtos do couro",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "151",
+      "name": "Curtimenta e acabamento de peles sem pelo e com pelo; fabricação de artigos de viagem e de uso pessoal, de marroquinaria, de correeiro e de seleiro",
+      "parent": "15",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1510",
+      "name": "Curtimenta e acabamento de peles sem pelo e com pelo; fabricação de artigos de viagem e de uso pessoal, de marroquinaria, de correeiro e de seleiro",
+      "parent": "151",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "152",
+      "name": "Indústria do calçado",
+      "parent": "15",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1520",
+      "name": "Indústria do calçado",
+      "parent": "152",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "16",
+      "name": "Indústrias da madeira e da cortiça e suas obras, exceto mobiliário; fabricação de obras de cestaria e de espartaria",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "161",
+      "name": "Serração, aplainamento e impregnação da madeira",
+      "parent": "16",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1610",
+      "name": "Serração, aplainamento e impregnação da madeira",
+      "parent": "161",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "162",
+      "name": "Fabricação de artigos de madeira, de cortiça, de espartaria e de cestaria, exceto mobiliário",
+      "parent": "16",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1621",
+      "name": "Fabricação de folheados e painéis à base de madeira",
+      "parent": "162",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1622",
+      "name": "Fabricação de outras obras de carpintaria para a construção",
+      "parent": "162",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1623",
+      "name": "Fabricação de embalagens de madeira",
+      "parent": "162",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1624",
+      "name": "Fabricação de obras de cestaria e de espartaria",
+      "parent": "162",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1629",
+      "name": "Fabricação de outras obras de madeira e cortiça",
+      "parent": "162",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "17",
+      "name": "Fabricação de pasta, de papel, de cartão e seus artigos",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "170",
+      "name": "Fabricação de pasta, de papel, de cartão e seus artigos",
+      "parent": "17",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1700",
+      "name": "Fabricação de pasta, de papel, de cartão e seus artigos",
+      "parent": "170",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "18",
+      "name": "Impressão e reprodução de suportes gravados",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "181",
+      "name": "Impressão e atividades dos serviços relacionados com a impressão",
+      "parent": "18",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1811",
+      "name": "Impressão de jornais",
+      "parent": "181",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1812",
+      "name": "Outra impressão",
+      "parent": "181",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1813",
+      "name": "Atividades de serviços relacionados com a impressão",
+      "parent": "181",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "182",
+      "name": "Reprodução de suportes gravados",
+      "parent": "18",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1820",
+      "name": "Reprodução de suportes gravados",
+      "parent": "182",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "19",
+      "name": "Fabricação de coque, de produtos petrolíferos refinados e de aglomerados de combustíveis",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "191",
+      "name": "Fabricação de produtos de coqueria",
+      "parent": "19",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1910",
+      "name": "Fabricação de produtos de coqueria",
+      "parent": "191",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "192",
+      "name": "Fabricação de produtos petrolíferos refinados e de aglomerados de combustíveis",
+      "parent": "19",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "1920",
+      "name": "Fabricação de produtos petrolíferos refinados e de aglomerados de combustíveis",
+      "parent": "192",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "20",
+      "name": "Fabricação de produtos químicos e de fibras sintéticas ou artificiais, exceto produtos farmacêuticos",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "201",
+      "name": "Fabricação de produtos químicos de base, adubos e compostos azotados, matérias plásticas e borracha sintética, sob formas primárias",
+      "parent": "20",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2010",
+      "name": "Fabricação de produtos químicos de base, adubos e compostos azotados, matérias plásticas e borracha sintética, sob formas primárias",
+      "parent": "201",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "202",
+      "name": "Fabricação de pesticidas e de outros produtos agroquímicos",
+      "parent": "20",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2021",
+      "name": "Fabricação de sabões e detergentes, produtos de limpeza e polimento, perfumes e produtos de higiene",
+      "parent": "202",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2029",
+      "name": "Fabricação de outros produtos químicos n.e.",
+      "parent": "202",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "203",
+      "name": "Fabricação de tintas, vernizes e produtos similares; mástiques; tintas de impressão",
+      "parent": "20",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2030",
+      "name": "Fabricação de tintas, vernizes e produtos similares; mástiques; tintas de impressão",
+      "parent": "203",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "204",
+      "name": "Fabricação de sabões e detergentes, produtos de limpeza e de polimento, perfumes e produtos de higiene",
+      "parent": "20",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2040",
+      "name": "Fabricação de sabões e detergentes, produtos de limpeza e de polimento, perfumes e produtos de higiene",
+      "parent": "204",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "205",
+      "name": "Fabricação de outros produtos químicos",
+      "parent": "20",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2050",
+      "name": "Fabricação de outros produtos químicos",
+      "parent": "205",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "206",
+      "name": "Fabricação de fibras sintéticas ou artificiais",
+      "parent": "20",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2060",
+      "name": "Fabricação de fibras sintéticas ou artificiais",
+      "parent": "206",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "21",
+      "name": "Fabricação de produtos farmacêuticos de base e de preparações farmacêuticas",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "211",
+      "name": "Fabricação de produtos farmacêuticos de base",
+      "parent": "21",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2110",
+      "name": "Fabricação de produtos farmacêuticos de base",
+      "parent": "211",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "212",
+      "name": "Fabricação de preparações farmacêuticas",
+      "parent": "21",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2120",
+      "name": "Fabricação de preparações farmacêuticas",
+      "parent": "212",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "22",
+      "name": "Fabricação de artigos de borracha e de matérias plásticas",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "221",
+      "name": "Fabricação de artigos de borracha",
+      "parent": "22",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2211",
+      "name": "Fabricação de pneus e câmaras-de-ar; reconstrução de pneus",
+      "parent": "221",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2219",
+      "name": "Fabricação de outros produtos de borracha",
+      "parent": "221",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "222",
+      "name": "Fabricação de artigos de matérias plásticas",
+      "parent": "22",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2220",
+      "name": "Fabricação de artigos de matérias plásticas",
+      "parent": "222",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "23",
+      "name": "Fabricação de outros produtos minerais não metálicos",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "231",
+      "name": "Fabricação de vidro e artigos de vidro",
+      "parent": "23",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2310",
+      "name": "Fabricação de vidro e artigos de vidro",
+      "parent": "231",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "239",
+      "name": "Fabricação de produtos minerais não metálicos n.e.",
+      "parent": "23",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2391",
+      "name": "Fabricação de produtos refratários",
+      "parent": "239",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2392",
+      "name": "Fabricação de materiais de construção em argila",
+      "parent": "239",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2393",
+      "name": "Fabricação de outros produtos de porcelana e cerâmica",
+      "parent": "239",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2394",
+      "name": "Fabricação de cimento, cal e gesso",
+      "parent": "239",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2395",
+      "name": "Fabricação de produtos em betão, cimento e gesso",
+      "parent": "239",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2396",
+      "name": "Corte, modelagem e acabamento de pedra",
+      "parent": "239",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2399",
+      "name": "Fabricação de outros produtos minerais não metálicos n.e.",
+      "parent": "239",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "24",
+      "name": "Indústrias metalúrgicas de base",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "241",
+      "name": "Siderurgia e atividades da primeira transformação do ferro ou aço",
+      "parent": "24",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2410",
+      "name": "Siderurgia e atividades da primeira transformação do ferro ou aço",
+      "parent": "241",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "242",
+      "name": "Obtenção e primeira transformação de metais preciosos e de outros metais não ferrosos",
+      "parent": "24",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2420",
+      "name": "Obtenção e primeira transformação de metais preciosos e de outros metais não ferrosos",
+      "parent": "242",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "243",
+      "name": "Fundição de metais ferrosos e não ferrosos",
+      "parent": "24",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2430",
+      "name": "Fundição de metais ferrosos e não ferrosos",
+      "parent": "243",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "25",
+      "name": "Fabricação de produtos metálicos, exceto máquinas e equipamentos",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "251",
+      "name": "Fabricação de produtos metálicos estruturais, tanques, reservatórios e geradores a vapor",
+      "parent": "25",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2511",
+      "name": "Fabricação de produtos metálicos estruturais",
+      "parent": "251",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2512",
+      "name": "Fabricação de tanques, reservatórios, recipientes de metal",
+      "parent": "251",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2513",
+      "name": "Fabricação de geradores a vapor (exceto caldeiras para aquecimento central)",
+      "parent": "251",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "252",
+      "name": "Fabricação de armas e munições",
+      "parent": "25",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2520",
+      "name": "Fabricação de armas e munições",
+      "parent": "252",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "259",
+      "name": "Fabricação de outros produtos metálicos, tratamento e revestimento de metais e atividades de mecânica geral",
+      "parent": "25",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2591",
+      "name": "Fabricação de produtos forjados, estampados e laminados",
+      "parent": "259",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2592",
+      "name": "Tratamento e revestimento de metais e atividades de mecânica geral",
+      "parent": "259",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2593",
+      "name": "Fabricação de cutelaria, ferramentas manuais e ferragens",
+      "parent": "259",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2599",
+      "name": "Fabricação de outros produtos metálicos n.e.",
+      "parent": "259",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "26",
+      "name": "Fabricação de equipamentos informáticos, equipamento para comunicações e produtos eletrónicos e óticos",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "261",
+      "name": "Fabricação de componentes e de placas, eletrónicos",
+      "parent": "26",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2610",
+      "name": "Fabricação de componentes e de placas, eletrónicos",
+      "parent": "261",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "262",
+      "name": "Fabricação de computadores e de equipamento periférico",
+      "parent": "26",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2620",
+      "name": "Fabricação de computadores e de equipamento periférico",
+      "parent": "262",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "263",
+      "name": "Fabricação de aparelhos e equipamentos de comunicações",
+      "parent": "26",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2630",
+      "name": "Fabricação de aparelhos e equipamentos de comunicações",
+      "parent": "263",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "264",
+      "name": "Fabricação de recetores de rádio e de televisão e bens de consumo similares",
+      "parent": "26",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2640",
+      "name": "Fabricação de recetores de rádio e de televisão e bens de consumo similares",
+      "parent": "264",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "265",
+      "name": "Fabricação de instrumentos e aparelhos de medida, verificação e navegação; relógios e material de relojoaria; equipamento de electromedicina, ótico e suportes de informação não gravados",
+      "parent": "26",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2650",
+      "name": "Fabricação de instrumentos e aparelhos de medida, verificação e navegação; relógios e material de relojoaria; equipamento de electromedicina, ótico e suportes de informação não gravados",
+      "parent": "265",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "27",
+      "name": "Fabricação de equipamento elétrico",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "271",
+      "name": "Fabricação de motores, geradores e transformadores elétricos e fabricação de material de distribuição e de controlo para instalações elétricas, acumuladores, pilhas, fios e cabos isolados e seus acessórios",
+      "parent": "27",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2710",
+      "name": "Fabricação de motores, geradores e transformadores elétricos e fabricação de material de distribuição e de controlo para instalações elétricas, acumuladores, pilhas, fios e cabos isolados e seus acessórios",
+      "parent": "271",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "272",
+      "name": "Fabricação de lâmpadas elétricas e de outro equipamento de iluminação",
+      "parent": "27",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2720",
+      "name": "Fabricação de lâmpadas elétricas e de outro equipamento de iluminação",
+      "parent": "272",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "273",
+      "name": "Fabricação de eletrodomésticos e outros aparelhos para uso doméstico",
+      "parent": "27",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2730",
+      "name": "Fabricação de eletrodomésticos e outros aparelhos para uso doméstico",
+      "parent": "273",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "279",
+      "name": "Fabricação de outro equipamento elétrico",
+      "parent": "27",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2790",
+      "name": "Fabricação de outro equipamento elétrico",
+      "parent": "279",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "28",
+      "name": "Fabricação de máquinas e de equipamentos n.e.",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "281",
+      "name": "Fabricação de máquinas e equipamentos para uso geral",
+      "parent": "28",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2810",
+      "name": "Fabricação de máquinas e equipamentos para uso geral",
+      "parent": "281",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "282",
+      "name": "Fabricação de outras máquinas e equipamentos para uso específico",
+      "parent": "28",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2820",
+      "name": "Fabricação de outras máquinas e equipamentos para uso específico",
+      "parent": "282",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "29",
+      "name": "Fabricação de veículos automóveis, reboques, semirreboques e componentes para veículos automóveis",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "291",
+      "name": "Fabricação de veículos automóveis",
+      "parent": "29",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2910",
+      "name": "Fabricação de veículos automóveis",
+      "parent": "291",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "292",
+      "name": "Fabricação de carroçarias, reboques e semirreboques",
+      "parent": "29",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2920",
+      "name": "Fabricação de carroçarias, reboques e semirreboques",
+      "parent": "292",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "293",
+      "name": "Fabricação de componentes e acessórios para veículos automóveis",
+      "parent": "29",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "2930",
+      "name": "Fabricação de componentes e acessórios para veículos automóveis",
+      "parent": "293",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "30",
+      "name": "Fabricação de outro equipamento de transporte",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "301",
+      "name": "Construção naval",
+      "parent": "30",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3010",
+      "name": "Construção naval",
+      "parent": "301",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "302",
+      "name": "Fabricação de material circulante para caminhos-de-ferro",
+      "parent": "30",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3020",
+      "name": "Fabricação de material circulante para caminhos-de-ferro",
+      "parent": "302",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "303",
+      "name": "Fabricação de aeronaves, de veículos espaciais e equipamento relacionado",
+      "parent": "30",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3030",
+      "name": "Fabricação de aeronaves, de veículos espaciais e equipamento relacionado",
+      "parent": "303",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "304",
+      "name": "Fabricação de veículos militares de combate",
+      "parent": "30",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3040",
+      "name": "Fabricação de veículos militares de combate",
+      "parent": "304",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "309",
+      "name": "Fabricação de outro equipamento de transporte n.e.",
+      "parent": "30",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3090",
+      "name": "Fabricação de outro equipamento de transporte n.e.",
+      "parent": "309",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "31",
+      "name": "Fabricação de mobiliário e de colchões",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "310",
+      "name": "Fabricação de mobiliário e de colchões",
+      "parent": "31",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3101",
+      "name": "Fabricação de mobiliário de madeira",
+      "parent": "310",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3102",
+      "name": "Fabricação de mobiliário de bambu",
+      "parent": "310",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3109",
+      "name": "Fabricação de colchões e outro mobiliário",
+      "parent": "310",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "32",
+      "name": "Outras indústrias transformadoras",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "321",
+      "name": "Fabricação de joalharia, ourivesaria, bijuteria e artigos similares; cunhagem de moedas",
+      "parent": "32",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3211",
+      "name": "Fabricação de joalharia, ourivesaria e artigos similares; cunhagem de moedas",
+      "parent": "321",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3212",
+      "name": "Fabricação de bijutarias",
+      "parent": "321",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "322",
+      "name": "Fabricação de instrumentos musicais",
+      "parent": "32",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3220",
+      "name": "Fabricação de instrumentos musicais",
+      "parent": "322",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "323",
+      "name": "Fabricação de artigos de desporto",
+      "parent": "32",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3230",
+      "name": "Fabricação de artigos de desporto",
+      "parent": "323",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "324",
+      "name": "Fabricação de jogos e de brinquedos",
+      "parent": "32",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3240",
+      "name": "Fabricação de jogos e de brinquedos",
+      "parent": "324",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "325",
+      "name": "Fabricação de instrumentos e material médico-cirúrgico",
+      "parent": "32",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3250",
+      "name": "Fabricação de instrumentos e material médico-cirúrgico",
+      "parent": "325",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "329",
+      "name": "Indústrias transformadoras n.e.",
+      "parent": "32",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3290",
+      "name": "Indústrias transformadoras n.e.",
+      "parent": "329",
+      "section": "C"
+    },
+    {
+      "level": "Division",
+      "code": "33",
+      "name": "Reparação, manutenção de produtos metálicos, máquinas e equipamentos",
+      "parent": "C",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "331",
+      "name": "Reparação e manutenção de produtos metálicos, máquinas e equipamentos",
+      "parent": "33",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3311",
+      "name": "Reparação e manutenção de produtos metálicos (exceto máquinas e equipamentos)",
+      "parent": "331",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3312",
+      "name": "Reparação e manutenção de máquinas e equipamentos",
+      "parent": "331",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3313",
+      "name": "Reparação e manutenção de equipamento eletrónico e ótico",
+      "parent": "331",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3314",
+      "name": "Reparação e manutenção de equipamento elétrico",
+      "parent": "331",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3315",
+      "name": "Reparação e manutenção de equipamento de transporte, exceto veículos",
+      "parent": "331",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3316",
+      "name": "Reparação e manutenção de outro equipamento",
+      "parent": "331",
+      "section": "C"
+    },
+    {
+      "level": "Group",
+      "code": "332",
+      "name": "Instalação de máquinas e de equipamentos industriais",
+      "parent": "33",
+      "section": "C"
+    },
+    {
+      "level": "Class",
+      "code": "3320",
+      "name": "Instalação de máquinas e de equipamentos industriais",
+      "parent": "332",
+      "section": "C"
+    },
+    {
+      "level": "Section",
+      "code": "D",
+      "name": "Eletricidade, gás, vapor, água quente e fria e ar frio",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "35",
+      "name": "Eletricidade, gás, vapor, água quente e fria e ar frio",
+      "parent": "D",
+      "section": "D"
+    },
+    {
+      "level": "Group",
+      "code": "351",
+      "name": "Produção, transporte, distribuição e comércio de eletricidade",
+      "parent": "35",
+      "section": "D"
+    },
+    {
+      "level": "Class",
+      "code": "3510",
+      "name": "Produção, transporte, distribuição e comércio de eletricidade",
+      "parent": "351",
+      "section": "D"
+    },
+    {
+      "level": "Group",
+      "code": "352",
+      "name": "Produção de gás; distribuição e comércio de combustíveis gasosos por condutas",
+      "parent": "35",
+      "section": "D"
+    },
+    {
+      "level": "Class",
+      "code": "3520",
+      "name": "Produção de gás; distribuição e comércio de combustíveis gasosos por condutas",
+      "parent": "352",
+      "section": "D"
+    },
+    {
+      "level": "Group",
+      "code": "353",
+      "name": "Produção e distribuição de vapor, água quente e fria e ar frio por conduta; produção de gelo",
+      "parent": "35",
+      "section": "D"
+    },
+    {
+      "level": "Class",
+      "code": "3531",
+      "name": "Produção e distribuição de vapor, água quente e fria e ar frio por conduta",
+      "parent": "353",
+      "section": "D"
+    },
+    {
+      "level": "Class",
+      "code": "3532",
+      "name": "Produção de gelo",
+      "parent": "353",
+      "section": "D"
+    },
+    {
+      "level": "Section",
+      "code": "E",
+      "name": "Captação, tratamento e distribuição de água; saneamento, gestão de resíduos e despoluição",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "36",
+      "name": "Captação, tratamento e distribuição de água",
+      "parent": "E",
+      "section": "E"
+    },
+    {
+      "level": "Group",
+      "code": "360",
+      "name": "Captação, tratamento e distribuição de água",
+      "parent": "36",
+      "section": "E"
+    },
+    {
+      "level": "Class",
+      "code": "3600",
+      "name": "Captação, tratamento e distribuição de água",
+      "parent": "360",
+      "section": "E"
+    },
+    {
+      "level": "Division",
+      "code": "37",
+      "name": "Recolha, drenagem e tratamento de águas residuais",
+      "parent": "E",
+      "section": "E"
+    },
+    {
+      "level": "Group",
+      "code": "370",
+      "name": "Recolha, drenagem e tratamento de águas residuais",
+      "parent": "37",
+      "section": "E"
+    },
+    {
+      "level": "Class",
+      "code": "3700",
+      "name": "Recolha, drenagem e tratamento de águas residuais",
+      "parent": "370",
+      "section": "E"
+    },
+    {
+      "level": "Division",
+      "code": "38",
+      "name": "Recolha, tratamento e eliminação de resíduos; valorização de materiais",
+      "parent": "E",
+      "section": "E"
+    },
+    {
+      "level": "Group",
+      "code": "381",
+      "name": "Recolha de resíduos",
+      "parent": "38",
+      "section": "E"
+    },
+    {
+      "level": "Class",
+      "code": "3811",
+      "name": "Recolha de resíduos não perigosos",
+      "parent": "381",
+      "section": "E"
+    },
+    {
+      "level": "Class",
+      "code": "3812",
+      "name": "Recolha de resíduos perigosos",
+      "parent": "381",
+      "section": "E"
+    },
+    {
+      "level": "Group",
+      "code": "382",
+      "name": "Tratamento e eliminação de resíduos",
+      "parent": "38",
+      "section": "E"
+    },
+    {
+      "level": "Class",
+      "code": "3821",
+      "name": "Tratamento e eliminação de resíduos não perigosos",
+      "parent": "382",
+      "section": "E"
+    },
+    {
+      "level": "Class",
+      "code": "3822",
+      "name": "Tratamento e eliminação de resíduos perigosos",
+      "parent": "382",
+      "section": "E"
+    },
+    {
+      "level": "Group",
+      "code": "383",
+      "name": "Valorização de materiais",
+      "parent": "38",
+      "section": "E"
+    },
+    {
+      "level": "Class",
+      "code": "3830",
+      "name": "Valorização de materiais",
+      "parent": "383",
+      "section": "E"
+    },
+    {
+      "level": "Division",
+      "code": "39",
+      "name": "Descontaminação e atividades similares",
+      "parent": "E",
+      "section": "E"
+    },
+    {
+      "level": "Group",
+      "code": "390",
+      "name": "Descontaminação e atividades similares",
+      "parent": "39",
+      "section": "E"
+    },
+    {
+      "level": "Class",
+      "code": "3900",
+      "name": "Descontaminação e atividades similares",
+      "parent": "390",
+      "section": "E"
+    },
+    {
+      "level": "Section",
+      "code": "F",
+      "name": "Construção",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "41",
+      "name": "Construção de edifícios (residenciais e não residenciais)",
+      "parent": "F",
+      "section": "F"
+    },
+    {
+      "level": "Group",
+      "code": "410",
+      "name": "Construção de edifícios (residenciais e não residenciais)",
+      "parent": "41",
+      "section": "F"
+    },
+    {
+      "level": "Class",
+      "code": "4100",
+      "name": "Construção de edifícios (residenciais e não residenciais)",
+      "parent": "410",
+      "section": "F"
+    },
+    {
+      "level": "Division",
+      "code": "42",
+      "name": "Engenharia civil",
+      "parent": "F",
+      "section": "F"
+    },
+    {
+      "level": "Group",
+      "code": "421",
+      "name": "Construção de autoestradas, estradas, pontes, túneis, pistas de aeroportos e vias-férreas",
+      "parent": "42",
+      "section": "F"
+    },
+    {
+      "level": "Class",
+      "code": "4210",
+      "name": "Construção de autoestradas, estradas, pontes, túneis, pistas de aeroportos e vias-férreas",
+      "parent": "421",
+      "section": "F"
+    },
+    {
+      "level": "Group",
+      "code": "422",
+      "name": "Construção de redes de transporte de águas, de esgotos, de distribuição de energia, de telecomunicações e outras redes",
+      "parent": "42",
+      "section": "F"
+    },
+    {
+      "level": "Class",
+      "code": "4220",
+      "name": "Construção de redes de transporte de águas, de esgotos, de distribuição de energia, de telecomunicações e outras redes",
+      "parent": "422",
+      "section": "F"
+    },
+    {
+      "level": "Group",
+      "code": "429",
+      "name": "Construção de outras obras de engenharia civil",
+      "parent": "42",
+      "section": "F"
+    },
+    {
+      "level": "Class",
+      "code": "4290",
+      "name": "Construção de outras obras de engenharia civil",
+      "parent": "429",
+      "section": "F"
+    },
+    {
+      "level": "Division",
+      "code": "43",
+      "name": "Atividades especializadas de construção",
+      "parent": "F",
+      "section": "F"
+    },
+    {
+      "level": "Group",
+      "code": "431",
+      "name": "Demolição e preparação dos locais de construção",
+      "parent": "43",
+      "section": "F"
+    },
+    {
+      "level": "Class",
+      "code": "4310",
+      "name": "Demolição e preparação dos locais de construção",
+      "parent": "431",
+      "section": "F"
+    },
+    {
+      "level": "Group",
+      "code": "432",
+      "name": "Instalação elétrica, de canalizações, de climatização e outras instalações",
+      "parent": "43",
+      "section": "F"
+    },
+    {
+      "level": "Class",
+      "code": "4321",
+      "name": "Instalação elétrica",
+      "parent": "432",
+      "section": "F"
+    },
+    {
+      "level": "Class",
+      "code": "4322",
+      "name": "Instalação de canalizações e de climatização",
+      "parent": "432",
+      "section": "F"
+    },
+    {
+      "level": "Class",
+      "code": "4329",
+      "name": "Outras instalações em construções",
+      "parent": "432",
+      "section": "F"
+    },
+    {
+      "level": "Group",
+      "code": "433",
+      "name": "Atividades de acabamento em edifícios",
+      "parent": "43",
+      "section": "F"
+    },
+    {
+      "level": "Class",
+      "code": "4330",
+      "name": "Atividades de acabamento em edifícios",
+      "parent": "433",
+      "section": "F"
+    },
+    {
+      "level": "Group",
+      "code": "439",
+      "name": "Outras atividades especializadas em construção",
+      "parent": "43",
+      "section": "F"
+    },
+    {
+      "level": "Class",
+      "code": "4391",
+      "name": "Aluguer de equipamento de construção e de demolição, com operador",
+      "parent": "439",
+      "section": "F"
+    },
+    {
+      "level": "Class",
+      "code": "4399",
+      "name": "Outras atividades especializadas de construção n.e.",
+      "parent": "439",
+      "section": "F"
+    },
+    {
+      "level": "Section",
+      "code": "G",
+      "name": "Comércio por grosso e a retalho; reparação de veículos automóveis e motociclos",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "45",
+      "name": "Comércio, manutenção e reparação de veículos automóveis e motociclos",
+      "parent": "G",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "451",
+      "name": "Comércio de veículos automóveis",
+      "parent": "45",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4510",
+      "name": "Comércio de veículos automóveis",
+      "parent": "451",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "452",
+      "name": "Manutenção e reparação de veículos automóveis",
+      "parent": "45",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4520",
+      "name": "Manutenção e reparação de veículos automóveis",
+      "parent": "452",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "453",
+      "name": "Comércio de peças e acessórios para veículos automóveis",
+      "parent": "45",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4530",
+      "name": "Comércio de peças e acessórios para veículos automóveis",
+      "parent": "453",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "454",
+      "name": "Comércio de motociclos, de suas peças e acessórios",
+      "parent": "45",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4541",
+      "name": "Comércio por grosso e a retalho de motociclos, de suas peças e acessórios",
+      "parent": "454",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4542",
+      "name": "Manutenção e reparação de motociclos, de suas peças e acessórios",
+      "parent": "454",
+      "section": "G"
+    },
+    {
+      "level": "Division",
+      "code": "46",
+      "name": "Comércio por grosso (inclui agentes), exceto de veículos automóveis e motociclos",
+      "parent": "G",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "461",
+      "name": "Agentes do comércio por grosso",
+      "parent": "46",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4610",
+      "name": "Agentes do comércio por grosso",
+      "parent": "461",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "462",
+      "name": "Comércio por grosso de produtos agrícolas brutos e animais vivos",
+      "parent": "46",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4620",
+      "name": "Comércio por grosso de produtos agrícolas brutos e animais vivos",
+      "parent": "462",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "463",
+      "name": "Comércio por grosso de produtos alimentares, bebidas e tabaco",
+      "parent": "46",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4630",
+      "name": "Comércio por grosso de produtos alimentares, bebidas e tabaco",
+      "parent": "463",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "464",
+      "name": "Comércio por grosso de bens de consumo, exceto alimentares, bebidas e tabaco",
+      "parent": "46",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4641",
+      "name": "Comércio por grosso de têxteis, vestuário e calçado",
+      "parent": "464",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4642",
+      "name": "Comércio por grosso de eletrodomésticos, aparelhos de rádio e de televisão",
+      "parent": "464",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4649",
+      "name": "Comércio por grosso de outros bens de consumo",
+      "parent": "464",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "465",
+      "name": "Comércio por grosso de máquinas, equipamentos e suas partes",
+      "parent": "46",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4651",
+      "name": "Comércio por grosso de computadores, equipamentos periféricos e programas informáticos",
+      "parent": "465",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4652",
+      "name": "Comércio por grosso de equipamentos eletrónicos, de telecomunicações e suas partes",
+      "parent": "465",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4653",
+      "name": "Comércio por grosso de máquinas e equipamentos agrícolas",
+      "parent": "465",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4659",
+      "name": "Comércio por grosso de outras máquinas e equipamentos",
+      "parent": "465",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "466",
+      "name": "Outro comércio por grosso especializado",
+      "parent": "46",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4661",
+      "name": "Comércio por grosso de combustíveis sólidos, líquidos, gasosos e produtos derivados",
+      "parent": "466",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4662",
+      "name": "Comércio por grosso de minérios e de metais",
+      "parent": "466",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4663",
+      "name": "Comércio por grosso de madeira em bruto e de produtos derivados",
+      "parent": "466",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4664",
+      "name": "Comércio por grosso de materiais de construção, ferragens, ferramentas e equipamento e acessórios para canalizações",
+      "parent": "466",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4669",
+      "name": "Comércio por grosso de desperdícios e sucata e outros produtos n.e.",
+      "parent": "466",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "469",
+      "name": "Comércio por grosso não especializado",
+      "parent": "46",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4690",
+      "name": "Comércio por grosso não especializado",
+      "parent": "469",
+      "section": "G"
+    },
+    {
+      "level": "Division",
+      "code": "47",
+      "name": "Comércio a retalho, exceto de veículos automóveis e motociclos",
+      "parent": "G",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "471",
+      "name": "Comércio a retalho em estabelecimentos não especializados",
+      "parent": "47",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4711",
+      "name": "Comércio a retalho em estabelecimentos não especializados, com predominância de produtos alimentares, bebidas ou tabaco",
+      "parent": "471",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4719",
+      "name": "Comércio a retalho em estabelecimentos não especializados, sem predominância de produtos alimentares, bebidas ou tabaco",
+      "parent": "471",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "472",
+      "name": "Comércio a retalho de produtos alimentares, bebidas e tabaco, em estabelecimentos especializados",
+      "parent": "47",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4721",
+      "name": "Comércio a retalho de frutas e produtos hortícolas em estabelecimentos especializados",
+      "parent": "472",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4722",
+      "name": "Comércio a retalho de pão, de produtos de pastelaria e de confeitaria, em estabelecimentos especializados",
+      "parent": "472",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4723",
+      "name": "Comércio a retalho de outros produtos alimentares, bebidas e tabaco, em estabelecimentos especializados",
+      "parent": "472",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "473",
+      "name": "Comércio a retalho de combustível para veículos a motor, em estabelecimentos especializados",
+      "parent": "47",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4730",
+      "name": "Comércio a retalho de combustível para veículos a motor, em estabelecimentos especializados",
+      "parent": "473",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "474",
+      "name": "Comércio a retalho de equipamento das tecnologias de informação e comunicação (TIC), em estabelecimentos especializados",
+      "parent": "47",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4741",
+      "name": "Comércio a retalho de computadores, unidades periféricas, programas informáticos e equipamentos de telecomunicações, em estabelecimentos especializados",
+      "parent": "474",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4742",
+      "name": "Comércio a retalho de equipamento audiovisual, em estabelecimentos especializados",
+      "parent": "474",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "475",
+      "name": "Comércio a retalho de outro equipamento para uso doméstico, em estabelecimentos especializados",
+      "parent": "47",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4751",
+      "name": "Comércio a retalho de têxteis, em estabelecimentos especializados",
+      "parent": "475",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4752",
+      "name": "Comércio a retalho de ferragens, tintas, vidro, equipamento sanitário, ladrilhos e similares, carpetes, tapetes, cortinados e revestimentos para paredes e pavimentos, em estabelecimentos especializados",
+      "parent": "475",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4759",
+      "name": "Comércio a retalho de eletrodomésticos, móveis, de artigos de iluminação e de outros artigos para o lar, em estabelecimentos especializados",
+      "parent": "475",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "476",
+      "name": "Comércio a retalho de bens culturais e recreativos, em estabelecimentos especializados",
+      "parent": "47",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4761",
+      "name": "Comércio a retalho de livros, jornais, revistas e artigos de papelaria, em estabelecimentos especializados",
+      "parent": "476",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4762",
+      "name": "Comércio a retalho de discos, CD, DVD, cassetes e similares, artigos de desporto, jogos e brinquedos, em estabelecimentos especializados",
+      "parent": "476",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "477",
+      "name": "Comércio a retalho de outros produtos, em estabelecimentos especializados",
+      "parent": "47",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4771",
+      "name": "Comércio a retalho de vestuário, calçado, artigos de couro e de viagem, em estabelecimentos especializados",
+      "parent": "477",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4772",
+      "name": "Comércio a retalho de produtos farmacêuticos, médicos, cosméticos e de higiene, em estabelecimentos especializados",
+      "parent": "477",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4773",
+      "name": "Comércio a retalho de outros produtos novos, em estabelecimentos especializados",
+      "parent": "477",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4774",
+      "name": "Comércio a retalho de artigos em segunda mão, em estabelecimentos especializados",
+      "parent": "477",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "478",
+      "name": "Comércio a retalho em bancas, feiras e unidades móveis de venda",
+      "parent": "47",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4781",
+      "name": "Comércio a retalho em bancas, feiras e unidades móveis de venda, de produtos alimentares agrícolas",
+      "parent": "478",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4782",
+      "name": "Comércio a retalho em bancas, feiras e unidades móveis de venda, de produtos alimentares transformados, bebidas e tabaco",
+      "parent": "478",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4783",
+      "name": "Comércio a retalho em bancas, feiras e unidades móveis de venda, de têxteis, vestuário, calçado, malas e similares",
+      "parent": "478",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4784",
+      "name": "Comércio a retalho em bancas, feiras e unidades móveis de venda, de artigos e equipamento para uso doméstico",
+      "parent": "478",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4785",
+      "name": "Comércio a retalho em bancas, feiras e unidades móveis de venda, de combustíveis e lubrificantes",
+      "parent": "478",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4786",
+      "name": "Comércio a retalho em bancas, feiras e unidades móveis de venda, de artigos de papelaria, jornais e artigos de desporto",
+      "parent": "478",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4787",
+      "name": "Comércio a retalho em bancas, feiras e unidades móveis de venda, de artesanato, brinquedos e tintas",
+      "parent": "478",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4789",
+      "name": "Comércio a retalho em bancas, feiras e unidades móveis de venda, de outros produtos",
+      "parent": "478",
+      "section": "G"
+    },
+    {
+      "level": "Group",
+      "code": "479",
+      "name": "Comércio a retalho não efetuado em estabelecimentos, bancas, feiras ou unidades móveis de venda",
+      "parent": "47",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4791",
+      "name": "Comércio a retalho por correspondência ou via Internet",
+      "parent": "479",
+      "section": "G"
+    },
+    {
+      "level": "Class",
+      "code": "4799",
+      "name": "Comércio a retalho por outros métodos, não efetuado em estabelecimentos, bancas, feiras ou unidades móveis de venda",
+      "parent": "479",
+      "section": "G"
+    },
+    {
+      "level": "Section",
+      "code": "H",
+      "name": "Transportes e armazenagem",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "49",
+      "name": "Transportes terrestres e transportes por oleodutos ou gasodutos",
+      "parent": "H",
+      "section": "H"
+    },
+    {
+      "level": "Group",
+      "code": "491",
+      "name": "Transporte por caminho-de-ferro",
+      "parent": "49",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "4910",
+      "name": "Transporte por caminho-de-ferro",
+      "parent": "491",
+      "section": "H"
+    },
+    {
+      "level": "Group",
+      "code": "492",
+      "name": "Outros transportes terrestres",
+      "parent": "49",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "4921",
+      "name": "Transportes terrestres, urbanos e suburbanos, de passageiros",
+      "parent": "492",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "4922",
+      "name": "Outros transportes terrestres de passageiros",
+      "parent": "492",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "4923",
+      "name": "Transportes rodoviários de mercadorias",
+      "parent": "492",
+      "section": "H"
+    },
+    {
+      "level": "Group",
+      "code": "493",
+      "name": "Transportes por oleodutos ou gasodutos",
+      "parent": "49",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "4930",
+      "name": "Transportes por oleodutos ou gasodutos",
+      "parent": "493",
+      "section": "H"
+    },
+    {
+      "level": "Division",
+      "code": "50",
+      "name": "Transportes por água",
+      "parent": "H",
+      "section": "H"
+    },
+    {
+      "level": "Group",
+      "code": "501",
+      "name": "Transportes marítimos",
+      "parent": "50",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "5011",
+      "name": "Transportes marítimos de passageiros",
+      "parent": "501",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "5012",
+      "name": "Transportes marítimos de mercadorias",
+      "parent": "501",
+      "section": "H"
+    },
+    {
+      "level": "Group",
+      "code": "502",
+      "name": "Transportes por vias navegáveis interiores",
+      "parent": "50",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "5020",
+      "name": "Transportes por vias navegáveis interiores",
+      "parent": "502",
+      "section": "H"
+    },
+    {
+      "level": "Division",
+      "code": "51",
+      "name": "Transportes aéreos",
+      "parent": "H",
+      "section": "H"
+    },
+    {
+      "level": "Group",
+      "code": "511",
+      "name": "Transportes aéreos de passageiros",
+      "parent": "51",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "5110",
+      "name": "Transportes aéreos de passageiros",
+      "parent": "511",
+      "section": "H"
+    },
+    {
+      "level": "Group",
+      "code": "512",
+      "name": "Transportes aéreos de mercadorias",
+      "parent": "51",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "5120",
+      "name": "Transportes aéreos de mercadorias",
+      "parent": "512",
+      "section": "H"
+    },
+    {
+      "level": "Division",
+      "code": "52",
+      "name": "Armazenagem e atividades auxiliares dos transportes",
+      "parent": "H",
+      "section": "H"
+    },
+    {
+      "level": "Group",
+      "code": "521",
+      "name": "Armazenagem",
+      "parent": "52",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "5210",
+      "name": "Armazenagem",
+      "parent": "521",
+      "section": "H"
+    },
+    {
+      "level": "Group",
+      "code": "522",
+      "name": "Atividades auxiliares dos transportes",
+      "parent": "52",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "5221",
+      "name": "Atividades auxiliares dos transportes terrestres",
+      "parent": "522",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "5222",
+      "name": "Atividades auxiliares dos transportes por água",
+      "parent": "522",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "5223",
+      "name": "Atividades auxiliares dos transportes aéreos",
+      "parent": "522",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "5224",
+      "name": "Manuseamento de carga",
+      "parent": "522",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "5225",
+      "name": "Atividades dos transitários e agentes aduaneiros do transporte marítimo",
+      "parent": "522",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "5226",
+      "name": "Atividades dos transitários e agentes aduaneiros do transporte aéreo",
+      "parent": "522",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "5229",
+      "name": "Outras atividades de apoio ao transporte",
+      "parent": "522",
+      "section": "H"
+    },
+    {
+      "level": "Division",
+      "code": "53",
+      "name": "Atividades postais e de courier",
+      "parent": "H",
+      "section": "H"
+    },
+    {
+      "level": "Group",
+      "code": "531",
+      "name": "Atividades postais sujeitas a obrigações do serviço universal",
+      "parent": "53",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "5310",
+      "name": "Atividades postais sujeitas a obrigações do serviço universal",
+      "parent": "531",
+      "section": "H"
+    },
+    {
+      "level": "Group",
+      "code": "532",
+      "name": "Outras atividades postais e de courier",
+      "parent": "53",
+      "section": "H"
+    },
+    {
+      "level": "Class",
+      "code": "5320",
+      "name": "Outras atividades postais e de courier",
+      "parent": "532",
+      "section": "H"
+    },
+    {
+      "level": "Section",
+      "code": "I",
+      "name": "Alojamento, restauração (restaurantes e similares)",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "55",
+      "name": "Alojamento",
+      "parent": "I",
+      "section": "I"
+    },
+    {
+      "level": "Group",
+      "code": "551",
+      "name": "Serviços de alojamento de curta duração",
+      "parent": "55",
+      "section": "I"
+    },
+    {
+      "level": "Class",
+      "code": "5511",
+      "name": "Estabelecimentos hoteleiros",
+      "parent": "551",
+      "section": "I"
+    },
+    {
+      "level": "Class",
+      "code": "5512",
+      "name": "Residência para férias",
+      "parent": "551",
+      "section": "I"
+    },
+    {
+      "level": "Group",
+      "code": "552",
+      "name": "Parques de campismo e de caravanismo",
+      "parent": "55",
+      "section": "I"
+    },
+    {
+      "level": "Class",
+      "code": "5521",
+      "name": "Parques de campismo",
+      "parent": "552",
+      "section": "I"
+    },
+    {
+      "level": "Class",
+      "code": "5522",
+      "name": "Parques de caravanismo",
+      "parent": "552",
+      "section": "I"
+    },
+    {
+      "level": "Group",
+      "code": "559",
+      "name": "Outros locais de alojamento",
+      "parent": "55",
+      "section": "I"
+    },
+    {
+      "level": "Class",
+      "code": "5590",
+      "name": "Outros locais de alojamento",
+      "parent": "559",
+      "section": "I"
+    },
+    {
+      "level": "Division",
+      "code": "56",
+      "name": "Restauração (restaurantes e similares)",
+      "parent": "I",
+      "section": "I"
+    },
+    {
+      "level": "Group",
+      "code": "561",
+      "name": "Restaurantes (inclui atividades de restauração em meios móveis)",
+      "parent": "56",
+      "section": "I"
+    },
+    {
+      "level": "Class",
+      "code": "5611",
+      "name": "Restaurantes tipo tradicional",
+      "parent": "561",
+      "section": "I"
+    },
+    {
+      "level": "Class",
+      "code": "5612",
+      "name": "Restauração em meios móveis",
+      "parent": "561",
+      "section": "I"
+    },
+    {
+      "level": "Group",
+      "code": "562",
+      "name": "Fornecimento de refeições para eventos e outras atividades de serviço de refeições",
+      "parent": "56",
+      "section": "I"
+    },
+    {
+      "level": "Class",
+      "code": "5621",
+      "name": "Fornecimento de refeições para eventos",
+      "parent": "562",
+      "section": "I"
+    },
+    {
+      "level": "Class",
+      "code": "5629",
+      "name": "Outras atividades de serviço de refeições",
+      "parent": "562",
+      "section": "I"
+    },
+    {
+      "level": "Group",
+      "code": "563",
+      "name": "Estabelecimentos de bebidas",
+      "parent": "56",
+      "section": "I"
+    },
+    {
+      "level": "Class",
+      "code": "5630",
+      "name": "Estabelecimentos de bebidas",
+      "parent": "563",
+      "section": "I"
+    },
+    {
+      "level": "Section",
+      "code": "J",
+      "name": "Atividades de informação e de comunicação",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "58",
+      "name": "Atividades de edição",
+      "parent": "J",
+      "section": "J"
+    },
+    {
+      "level": "Group",
+      "code": "581",
+      "name": "Edição de livros, de jornais e de outras publicações",
+      "parent": "58",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "5811",
+      "name": "Edição de livros",
+      "parent": "581",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "5812",
+      "name": "Edição de listas destinadas a consulta",
+      "parent": "581",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "5813",
+      "name": "Edição de jornais, revistas e de outras publicações periódicas",
+      "parent": "581",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "5819",
+      "name": "Outras atividades de edição",
+      "parent": "581",
+      "section": "J"
+    },
+    {
+      "level": "Group",
+      "code": "582",
+      "name": "Edição de programas informáticos",
+      "parent": "58",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "5820",
+      "name": "Edição de programas informáticos",
+      "parent": "582",
+      "section": "J"
+    },
+    {
+      "level": "Division",
+      "code": "59",
+      "name": "Atividades cinematográficas, de vídeo, de produção de programas de televisão, de gravação de som e de edição de música",
+      "parent": "J",
+      "section": "J"
+    },
+    {
+      "level": "Group",
+      "code": "591",
+      "name": "Atividades cinematográficas, de vídeo e de produção de programas de televisão",
+      "parent": "59",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "5911",
+      "name": "Atividades de produção de filmes, de vídeos e de programas de televisão e técnicas de pós-produção para filmes, vídeos e programas de televisão",
+      "parent": "591",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "5912",
+      "name": "Distribuição de filmes, de vídeos e programas de televisão",
+      "parent": "591",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "5913",
+      "name": "Projeção de filmes e de vídeos",
+      "parent": "591",
+      "section": "J"
+    },
+    {
+      "level": "Group",
+      "code": "592",
+      "name": "Atividades de gravação de som e edição de música",
+      "parent": "59",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "5920",
+      "name": "Atividades de gravação de som e edição de música",
+      "parent": "592",
+      "section": "J"
+    },
+    {
+      "level": "Division",
+      "code": "60",
+      "name": "Atividades de rádio e de televisão",
+      "parent": "J",
+      "section": "J"
+    },
+    {
+      "level": "Group",
+      "code": "601",
+      "name": "Atividades de rádio",
+      "parent": "60",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "6010",
+      "name": "Atividades de rádio",
+      "parent": "601",
+      "section": "J"
+    },
+    {
+      "level": "Group",
+      "code": "602",
+      "name": "Atividades de televisão",
+      "parent": "60",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "6020",
+      "name": "Atividades de televisão",
+      "parent": "602",
+      "section": "J"
+    },
+    {
+      "level": "Division",
+      "code": "61",
+      "name": "Telecomunicações",
+      "parent": "J",
+      "section": "J"
+    },
+    {
+      "level": "Group",
+      "code": "611",
+      "name": "Atividades de telecomunicações por fio",
+      "parent": "61",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "6110",
+      "name": "Atividades de telecomunicações por fio",
+      "parent": "611",
+      "section": "J"
+    },
+    {
+      "level": "Group",
+      "code": "612",
+      "name": "Atividades de telecomunicações sem fio",
+      "parent": "61",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "6120",
+      "name": "Atividades de telecomunicações sem fio",
+      "parent": "612",
+      "section": "J"
+    },
+    {
+      "level": "Group",
+      "code": "613",
+      "name": "Atividades de telecomunicações por satélite",
+      "parent": "61",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "6130",
+      "name": "Atividades de telecomunicações por satélite",
+      "parent": "613",
+      "section": "J"
+    },
+    {
+      "level": "Group",
+      "code": "619",
+      "name": "Outras atividades de telecomunicações",
+      "parent": "61",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "6190",
+      "name": "Outras atividades de telecomunicações",
+      "parent": "619",
+      "section": "J"
+    },
+    {
+      "level": "Division",
+      "code": "62",
+      "name": "Consultoria e programação informática e atividades relacionadas",
+      "parent": "J",
+      "section": "J"
+    },
+    {
+      "level": "Group",
+      "code": "620",
+      "name": "Consultoria e programação informática e atividades relacionadas",
+      "parent": "62",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "6201",
+      "name": "Atividades de programação informática",
+      "parent": "620",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "6202",
+      "name": "Atividades de consultoria em informática e de gestão e exploração de equipamento informático",
+      "parent": "620",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "6209",
+      "name": "Outras atividades relacionadas com as tecnologias da informação e informática",
+      "parent": "620",
+      "section": "J"
+    },
+    {
+      "level": "Division",
+      "code": "63",
+      "name": "Atividades dos serviços de informação",
+      "parent": "J",
+      "section": "J"
+    },
+    {
+      "level": "Group",
+      "code": "631",
+      "name": "Atividades de processamento de dados, domiciliação de informações e atividades relacionadas; portais Web",
+      "parent": "63",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "6311",
+      "name": "Atividades de processamento de dados, domiciliação de informação e atividades relacionadas",
+      "parent": "631",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "6312",
+      "name": "Portais Web",
+      "parent": "631",
+      "section": "J"
+    },
+    {
+      "level": "Group",
+      "code": "639",
+      "name": "Outras atividades dos serviços de informação",
+      "parent": "63",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "6391",
+      "name": "Atividades de agências de notícias",
+      "parent": "639",
+      "section": "J"
+    },
+    {
+      "level": "Class",
+      "code": "6392",
+      "name": "Outras atividades dos serviços de informação n.e.",
+      "parent": "639",
+      "section": "J"
+    },
+    {
+      "level": "Section",
+      "code": "K",
+      "name": "Atividades financeiras e de seguros",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "64",
+      "name": "Atividades de serviços financeiros, exceto seguros e fundos de pensões",
+      "parent": "K",
+      "section": "K"
+    },
+    {
+      "level": "Group",
+      "code": "641",
+      "name": "Intermediação monetária",
+      "parent": "64",
+      "section": "K"
+    },
+    {
+      "level": "Class",
+      "code": "6411",
+      "name": "Banco central",
+      "parent": "641",
+      "section": "K"
+    },
+    {
+      "level": "Class",
+      "code": "6412",
+      "name": "Banco público",
+      "parent": "641",
+      "section": "K"
+    },
+    {
+      "level": "Class",
+      "code": "6419",
+      "name": "Outra intermediação monetária",
+      "parent": "641",
+      "section": "K"
+    },
+    {
+      "level": "Group",
+      "code": "642",
+      "name": "Atividades de sociedades gestoras de participações sociais",
+      "parent": "64",
+      "section": "K"
+    },
+    {
+      "level": "Class",
+      "code": "6420",
+      "name": "Atividades de sociedades gestoras de participações sociais",
+      "parent": "642",
+      "section": "K"
+    },
+    {
+      "level": "Group",
+      "code": "643",
+      "name": "Trusts, fundos e entidades financeiras similares",
+      "parent": "64",
+      "section": "K"
+    },
+    {
+      "level": "Class",
+      "code": "6430",
+      "name": "Trusts, fundos e entidades financeiras similares",
+      "parent": "643",
+      "section": "K"
+    },
+    {
+      "level": "Group",
+      "code": "649",
+      "name": "Outras atividades de serviços financeiros, exceto seguros e fundos de pensões",
+      "parent": "64",
+      "section": "K"
+    },
+    {
+      "level": "Class",
+      "code": "6491",
+      "name": "Atividades de locação financeira",
+      "parent": "649",
+      "section": "K"
+    },
+    {
+      "level": "Class",
+      "code": "6492",
+      "name": "Casas de penhores",
+      "parent": "649",
+      "section": "K"
+    },
+    {
+      "level": "Class",
+      "code": "6493",
+      "name": "Cooperativas de crédito",
+      "parent": "649",
+      "section": "K"
+    },
+    {
+      "level": "Class",
+      "code": "6494",
+      "name": "Outras atividades de crédito",
+      "parent": "649",
+      "section": "K"
+    },
+    {
+      "level": "Class",
+      "code": "6495",
+      "name": "Sociedades de capital de risco",
+      "parent": "649",
+      "section": "K"
+    },
+    {
+      "level": "Class",
+      "code": "6499",
+      "name": "Outras atividades de serviços financeiros n.e., exceto seguros e fundos de pensões",
+      "parent": "649",
+      "section": "K"
+    },
+    {
+      "level": "Division",
+      "code": "65",
+      "name": "Seguros, resseguros e fundos de pensões, exceto Segurança Social obrigatória",
+      "parent": "K",
+      "section": "K"
+    },
+    {
+      "level": "Group",
+      "code": "651",
+      "name": "Seguros",
+      "parent": "65",
+      "section": "K"
+    },
+    {
+      "level": "Class",
+      "code": "6510",
+      "name": "Seguros",
+      "parent": "651",
+      "section": "K"
+    },
+    {
+      "level": "Group",
+      "code": "652",
+      "name": "Resseguros",
+      "parent": "65",
+      "section": "K"
+    },
+    {
+      "level": "Class",
+      "code": "6520",
+      "name": "Resseguros",
+      "parent": "652",
+      "section": "K"
+    },
+    {
+      "level": "Group",
+      "code": "653",
+      "name": "Fundos de pensões",
+      "parent": "65",
+      "section": "K"
+    },
+    {
+      "level": "Class",
+      "code": "6530",
+      "name": "Fundos de pensões",
+      "parent": "653",
+      "section": "K"
+    },
+    {
+      "level": "Division",
+      "code": "66",
+      "name": "Atividades auxiliares de serviços financeiros e dos seguros",
+      "parent": "K",
+      "section": "K"
+    },
+    {
+      "level": "Group",
+      "code": "661",
+      "name": "Atividades auxiliares de serviços financeiros, exceto seguros e fundos de pensões",
+      "parent": "66",
+      "section": "K"
+    },
+    {
+      "level": "Class",
+      "code": "6611",
+      "name": "Administração de mercados financeiros",
+      "parent": "661",
+      "section": "K"
+    },
+    {
+      "level": "Class",
+      "code": "6612",
+      "name": "Atividades de negociação por conta de terceiros em valores mobiliários e outros instrumentos financeiros",
+      "parent": "661",
+      "section": "K"
+    },
+    {
+      "level": "Class",
+      "code": "6619",
+      "name": "Outras atividades auxiliares de serviços financeiros, exceto seguros e fundos de pensões",
+      "parent": "661",
+      "section": "K"
+    },
+    {
+      "level": "Group",
+      "code": "662",
+      "name": "Atividades auxiliares de seguros e de fundos de pensões",
+      "parent": "66",
+      "section": "K"
+    },
+    {
+      "level": "Class",
+      "code": "6620",
+      "name": "Atividades auxiliares de seguros e de fundos de pensões",
+      "parent": "662",
+      "section": "K"
+    },
+    {
+      "level": "Group",
+      "code": "663",
+      "name": "Atividades de gestão de fundos",
+      "parent": "66",
+      "section": "K"
+    },
+    {
+      "level": "Class",
+      "code": "6630",
+      "name": "Atividades de gestão de fundos",
+      "parent": "663",
+      "section": "K"
+    },
+    {
+      "level": "Section",
+      "code": "L",
+      "name": "Atividades imobiliárias",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "68",
+      "name": "Atividades imobiliárias",
+      "parent": "L",
+      "section": "L"
+    },
+    {
+      "level": "Group",
+      "code": "681",
+      "name": "Atividades imobiliárias por conta própria",
+      "parent": "68",
+      "section": "L"
+    },
+    {
+      "level": "Class",
+      "code": "6810",
+      "name": "Atividades imobiliárias por conta própria",
+      "parent": "681",
+      "section": "L"
+    },
+    {
+      "level": "Group",
+      "code": "682",
+      "name": "Atividades imobiliárias por conta de outrem",
+      "parent": "68",
+      "section": "L"
+    },
+    {
+      "level": "Class",
+      "code": "6820",
+      "name": "Atividades imobiliárias por conta de outrem",
+      "parent": "682",
+      "section": "L"
+    },
+    {
+      "level": "Section",
+      "code": "M",
+      "name": "Atividades de consultoria, científicas, técnicas e similares",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "69",
+      "name": "Atividades jurídicas e de contabilidade",
+      "parent": "M",
+      "section": "M"
+    },
+    {
+      "level": "Group",
+      "code": "691",
+      "name": "Atividades jurídicas",
+      "parent": "69",
+      "section": "M"
+    },
+    {
+      "level": "Class",
+      "code": "6910",
+      "name": "Atividades jurídicas",
+      "parent": "691",
+      "section": "M"
+    },
+    {
+      "level": "Group",
+      "code": "692",
+      "name": "Atividades de contabilidade e auditoria; consultoria fiscal",
+      "parent": "69",
+      "section": "M"
+    },
+    {
+      "level": "Class",
+      "code": "6920",
+      "name": "Atividades de contabilidade e auditoria; consultoria fiscal",
+      "parent": "692",
+      "section": "M"
+    },
+    {
+      "level": "Division",
+      "code": "70",
+      "name": "Atividades de sedes sociais e de consultoria para os negócios e a gestão",
+      "parent": "M",
+      "section": "M"
+    },
+    {
+      "level": "Group",
+      "code": "701",
+      "name": "Atividades de sedes sociais",
+      "parent": "70",
+      "section": "M"
+    },
+    {
+      "level": "Class",
+      "code": "7010",
+      "name": "Atividades de sedes sociais",
+      "parent": "701",
+      "section": "M"
+    },
+    {
+      "level": "Group",
+      "code": "702",
+      "name": "Atividades de consultoria para os negócios e a gestão",
+      "parent": "70",
+      "section": "M"
+    },
+    {
+      "level": "Class",
+      "code": "7020",
+      "name": "Atividades de consultoria para os negócios e a gestão",
+      "parent": "702",
+      "section": "M"
+    },
+    {
+      "level": "Division",
+      "code": "71",
+      "name": "Atividades de arquitetura, de engenharia e técnicas afins; atividades de ensaios e de análises técnicas",
+      "parent": "M",
+      "section": "M"
+    },
+    {
+      "level": "Group",
+      "code": "711",
+      "name": "Atividades de arquitetura, de engenharia e técnicas afins",
+      "parent": "71",
+      "section": "M"
+    },
+    {
+      "level": "Class",
+      "code": "7110",
+      "name": "Atividades de arquitetura, de engenharia e técnicas afins",
+      "parent": "711",
+      "section": "M"
+    },
+    {
+      "level": "Group",
+      "code": "712",
+      "name": "Atividades de ensaios e de análises técnicas",
+      "parent": "71",
+      "section": "M"
+    },
+    {
+      "level": "Class",
+      "code": "7120",
+      "name": "Atividades de ensaios e de análises técnicas",
+      "parent": "712",
+      "section": "M"
+    },
+    {
+      "level": "Division",
+      "code": "72",
+      "name": "Atividades de investigação científica e de desenvolvimento",
+      "parent": "M",
+      "section": "M"
+    },
+    {
+      "level": "Group",
+      "code": "721",
+      "name": "Investigação e desenvolvimento das ciências físicas e naturais",
+      "parent": "72",
+      "section": "M"
+    },
+    {
+      "level": "Class",
+      "code": "7211",
+      "name": "Investigação e desenvolvimento das ciências naturais",
+      "parent": "721",
+      "section": "M"
+    },
+    {
+      "level": "Class",
+      "code": "7212",
+      "name": "Investigação e desenvolvimento das ciências físicas e engenharia",
+      "parent": "721",
+      "section": "M"
+    },
+    {
+      "level": "Group",
+      "code": "722",
+      "name": "Investigação e desenvolvimento das ciências sociais e humanas",
+      "parent": "72",
+      "section": "M"
+    },
+    {
+      "level": "Class",
+      "code": "7221",
+      "name": "Investigação e desenvolvimento das ciências sociais",
+      "parent": "722",
+      "section": "M"
+    },
+    {
+      "level": "Class",
+      "code": "7222",
+      "name": "Investigação e desenvolvimento das ciências humanas",
+      "parent": "722",
+      "section": "M"
+    },
+    {
+      "level": "Division",
+      "code": "73",
+      "name": "Publicidade, estudos de mercado e sondagens de opinião",
+      "parent": "M",
+      "section": "M"
+    },
+    {
+      "level": "Group",
+      "code": "731",
+      "name": "Publicidade",
+      "parent": "73",
+      "section": "M"
+    },
+    {
+      "level": "Class",
+      "code": "7310",
+      "name": "Publicidade",
+      "parent": "731",
+      "section": "M"
+    },
+    {
+      "level": "Group",
+      "code": "732",
+      "name": "Estudos de mercado e sondagens de opinião",
+      "parent": "73",
+      "section": "M"
+    },
+    {
+      "level": "Class",
+      "code": "7320",
+      "name": "Estudos de mercado e sondagens de opinião",
+      "parent": "732",
+      "section": "M"
+    },
+    {
+      "level": "Division",
+      "code": "74",
+      "name": "Outras atividades de consultoria, científicas, técnicas e similares",
+      "parent": "M",
+      "section": "M"
+    },
+    {
+      "level": "Group",
+      "code": "741",
+      "name": "Atividades de design",
+      "parent": "74",
+      "section": "M"
+    },
+    {
+      "level": "Class",
+      "code": "7410",
+      "name": "Atividades de design",
+      "parent": "741",
+      "section": "M"
+    },
+    {
+      "level": "Group",
+      "code": "742",
+      "name": "Atividades fotográficas",
+      "parent": "74",
+      "section": "M"
+    },
+    {
+      "level": "Class",
+      "code": "7420",
+      "name": "Atividades fotográficas",
+      "parent": "742",
+      "section": "M"
+    },
+    {
+      "level": "Group",
+      "code": "743",
+      "name": "Atividades de tradução e interpretação",
+      "parent": "74",
+      "section": "M"
+    },
+    {
+      "level": "Class",
+      "code": "7430",
+      "name": "Atividades de tradução e interpretação",
+      "parent": "743",
+      "section": "M"
+    },
+    {
+      "level": "Group",
+      "code": "749",
+      "name": "Outras atividades de consultoria, científicas, técnicas e similares n.e.",
+      "parent": "74",
+      "section": "M"
+    },
+    {
+      "level": "Class",
+      "code": "7490",
+      "name": "Outras atividades de consultoria, científicas, técnicas e similares n.e.",
+      "parent": "749",
+      "section": "M"
+    },
+    {
+      "level": "Division",
+      "code": "75",
+      "name": "Atividades veterinárias",
+      "parent": "M",
+      "section": "M"
+    },
+    {
+      "level": "Group",
+      "code": "750",
+      "name": "Atividades veterinárias",
+      "parent": "75",
+      "section": "M"
+    },
+    {
+      "level": "Class",
+      "code": "7500",
+      "name": "Atividades veterinárias",
+      "parent": "750",
+      "section": "M"
+    },
+    {
+      "level": "Section",
+      "code": "N",
+      "name": "Atividades administrativas e dos serviços de apoio",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "77",
+      "name": "Atividades de aluguer",
+      "parent": "N",
+      "section": "N"
+    },
+    {
+      "level": "Group",
+      "code": "771",
+      "name": "Aluguer de veículos automóveis",
+      "parent": "77",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "7710",
+      "name": "Aluguer de veículos automóveis",
+      "parent": "771",
+      "section": "N"
+    },
+    {
+      "level": "Group",
+      "code": "772",
+      "name": "Aluguer de bens de uso pessoal e doméstico",
+      "parent": "77",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "7720",
+      "name": "Aluguer de bens de uso pessoal e doméstico",
+      "parent": "772",
+      "section": "N"
+    },
+    {
+      "level": "Group",
+      "code": "773",
+      "name": "Aluguer de outras máquinas e equipamentos",
+      "parent": "77",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "7731",
+      "name": "Aluguer de meios de transporte marítimo e fluvial",
+      "parent": "773",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "7732",
+      "name": "Aluguer de máquinas e equipamentos para a construção e engenharia civil",
+      "parent": "773",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "7733",
+      "name": "Aluguer de máquinas e equipamentos de escritório (inclui computadores)",
+      "parent": "773",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "7739",
+      "name": "Aluguer de outras máquinas e equipamentos n.e.",
+      "parent": "773",
+      "section": "N"
+    },
+    {
+      "level": "Group",
+      "code": "774",
+      "name": "Locação de propriedade intelectual e produtos similares, exceto direitos de autor",
+      "parent": "77",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "7740",
+      "name": "Locação de propriedade intelectual e produtos similares, exceto direitos de autor",
+      "parent": "774",
+      "section": "N"
+    },
+    {
+      "level": "Division",
+      "code": "78",
+      "name": "Atividades de emprego",
+      "parent": "N",
+      "section": "N"
+    },
+    {
+      "level": "Group",
+      "code": "781",
+      "name": "Atividades das empresas de seleção e colocação de pessoal",
+      "parent": "78",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "7810",
+      "name": "Atividades das empresas de seleção e colocação de pessoal",
+      "parent": "781",
+      "section": "N"
+    },
+    {
+      "level": "Group",
+      "code": "782",
+      "name": "Atividades das empresas de trabalho temporário",
+      "parent": "78",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "7820",
+      "name": "Atividades das empresas de trabalho temporário",
+      "parent": "782",
+      "section": "N"
+    },
+    {
+      "level": "Group",
+      "code": "783",
+      "name": "Outro fornecimento de recursos humanos",
+      "parent": "78",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "7830",
+      "name": "Outro fornecimento de recursos humanos",
+      "parent": "783",
+      "section": "N"
+    },
+    {
+      "level": "Division",
+      "code": "79",
+      "name": "Agências de viagem, operadores turísticos, outros serviços de reservas e atividades relacionadas",
+      "parent": "N",
+      "section": "N"
+    },
+    {
+      "level": "Group",
+      "code": "791",
+      "name": "Agências de viagem e operadores turísticos",
+      "parent": "79",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "7910",
+      "name": "Agências de viagem e operadores turísticos",
+      "parent": "791",
+      "section": "N"
+    },
+    {
+      "level": "Group",
+      "code": "799",
+      "name": "Outros serviços de reservas e atividades relacionadas",
+      "parent": "79",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "7990",
+      "name": "Outros serviços de reservas e atividades relacionadas",
+      "parent": "799",
+      "section": "N"
+    },
+    {
+      "level": "Division",
+      "code": "80",
+      "name": "Atividades de investigação e segurança",
+      "parent": "N",
+      "section": "N"
+    },
+    {
+      "level": "Group",
+      "code": "801",
+      "name": "Atividades de segurança privada",
+      "parent": "80",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "8010",
+      "name": "Atividades de segurança privada",
+      "parent": "801",
+      "section": "N"
+    },
+    {
+      "level": "Group",
+      "code": "802",
+      "name": "Atividades relacionadas com sistemas de segurança",
+      "parent": "80",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "8020",
+      "name": "Atividades relacionadas com sistemas de segurança",
+      "parent": "802",
+      "section": "N"
+    },
+    {
+      "level": "Group",
+      "code": "803",
+      "name": "Atividades de investigação",
+      "parent": "80",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "8030",
+      "name": "Atividades de investigação",
+      "parent": "803",
+      "section": "N"
+    },
+    {
+      "level": "Division",
+      "code": "81",
+      "name": "Atividades relacionadas com edifícios, plantação e manutenção de jardins",
+      "parent": "N",
+      "section": "N"
+    },
+    {
+      "level": "Group",
+      "code": "811",
+      "name": "Atividades combinadas de apoio aos edifícios",
+      "parent": "81",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "8110",
+      "name": "Atividades combinadas de apoio aos edifícios",
+      "parent": "811",
+      "section": "N"
+    },
+    {
+      "level": "Group",
+      "code": "812",
+      "name": "Atividades de limpeza",
+      "parent": "81",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "8120",
+      "name": "Atividades de limpeza",
+      "parent": "812",
+      "section": "N"
+    },
+    {
+      "level": "Group",
+      "code": "813",
+      "name": "Atividades de plantação e manutenção de jardins",
+      "parent": "81",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "8130",
+      "name": "Atividades de plantação e manutenção de jardins",
+      "parent": "813",
+      "section": "N"
+    },
+    {
+      "level": "Division",
+      "code": "82",
+      "name": "Atividades de serviços administrativos e de apoio prestados às empresas",
+      "parent": "N",
+      "section": "N"
+    },
+    {
+      "level": "Group",
+      "code": "821",
+      "name": "Atividades de serviços administrativos e de apoio",
+      "parent": "82",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "8210",
+      "name": "Atividades de serviços administrativos e de apoio",
+      "parent": "821",
+      "section": "N"
+    },
+    {
+      "level": "Group",
+      "code": "822",
+      "name": "Atividades dos centros de chamadas",
+      "parent": "82",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "8220",
+      "name": "Atividades dos centros de chamadas",
+      "parent": "822",
+      "section": "N"
+    },
+    {
+      "level": "Group",
+      "code": "823",
+      "name": "Organização de feiras, congressos e outros eventos similares",
+      "parent": "82",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "8230",
+      "name": "Organização de feiras, congressos e outros eventos similares",
+      "parent": "823",
+      "section": "N"
+    },
+    {
+      "level": "Group",
+      "code": "829",
+      "name": "Atividades de serviços de apoio prestados às empresas, n.e.",
+      "parent": "82",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "8291",
+      "name": "Atividades de embalagem",
+      "parent": "829",
+      "section": "N"
+    },
+    {
+      "level": "Class",
+      "code": "8299",
+      "name": "Outras atividades de serviços de apoio prestados às empresas n.e.",
+      "parent": "829",
+      "section": "N"
+    },
+    {
+      "level": "Section",
+      "code": "O",
+      "name": "Administração pública e defesa; segurança social obrigatória",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "84",
+      "name": "Administração Pública e defesa; Segurança Social obrigatória",
+      "parent": "O",
+      "section": "O"
+    },
+    {
+      "level": "Group",
+      "code": "841",
+      "name": "Administração Pública em geral, económica e social",
+      "parent": "84",
+      "section": "O"
+    },
+    {
+      "level": "Class",
+      "code": "8411",
+      "name": "Administração Pública Central",
+      "parent": "841",
+      "section": "O"
+    },
+    {
+      "level": "Class",
+      "code": "8412",
+      "name": "Administração Regional e Local",
+      "parent": "841",
+      "section": "O"
+    },
+    {
+      "level": "Class",
+      "code": "8413",
+      "name": "Administração Pública - atividades de saúde, educação, culturais e sociais, exceto Segurança Social obrigatória",
+      "parent": "841",
+      "section": "O"
+    },
+    {
+      "level": "Class",
+      "code": "8414",
+      "name": "Administração Pública - atividades económicas",
+      "parent": "841",
+      "section": "O"
+    },
+    {
+      "level": "Class",
+      "code": "8415",
+      "name": "Atividades de apoio ao conjunto da Administração Pública",
+      "parent": "841",
+      "section": "O"
+    },
+    {
+      "level": "Group",
+      "code": "842",
+      "name": "Negócios Estrangeiros, Defesa, Justiça, Segurança, Ordem Pública e Proteção Civil",
+      "parent": "84",
+      "section": "O"
+    },
+    {
+      "level": "Class",
+      "code": "8421",
+      "name": "Negócios Estrangeiros",
+      "parent": "842",
+      "section": "O"
+    },
+    {
+      "level": "Class",
+      "code": "8422",
+      "name": "Atividades de Defesa",
+      "parent": "842",
+      "section": "O"
+    },
+    {
+      "level": "Class",
+      "code": "8423",
+      "name": "Atividades de Justiça",
+      "parent": "842",
+      "section": "O"
+    },
+    {
+      "level": "Class",
+      "code": "8424",
+      "name": "Atividades de Segurança, Ordem Pública e Proteção Civil",
+      "parent": "842",
+      "section": "O"
+    },
+    {
+      "level": "Group",
+      "code": "843",
+      "name": "Atividades de Segurança Social obrigatória",
+      "parent": "84",
+      "section": "O"
+    },
+    {
+      "level": "Class",
+      "code": "8430",
+      "name": "Atividades de Segurança Social obrigatória",
+      "parent": "843",
+      "section": "O"
+    },
+    {
+      "level": "Section",
+      "code": "P",
+      "name": "Educação",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "85",
+      "name": "Educação",
+      "parent": "P",
+      "section": "P"
+    },
+    {
+      "level": "Group",
+      "code": "851",
+      "name": "Educação pré-escolar e ensino básico 1.º e 2.º ciclos",
+      "parent": "85",
+      "section": "P"
+    },
+    {
+      "level": "Class",
+      "code": "8511",
+      "name": "Educação pré-escolar",
+      "parent": "851",
+      "section": "P"
+    },
+    {
+      "level": "Class",
+      "code": "8512",
+      "name": "Ensino Básico 1.º e 2.º ciclos",
+      "parent": "851",
+      "section": "P"
+    },
+    {
+      "level": "Group",
+      "code": "852",
+      "name": "Ensino Básico 3.º ciclo e secundário",
+      "parent": "85",
+      "section": "P"
+    },
+    {
+      "level": "Class",
+      "code": "8521",
+      "name": "Ensino Básico 3.º ciclo",
+      "parent": "852",
+      "section": "P"
+    },
+    {
+      "level": "Class",
+      "code": "8522",
+      "name": "Ensino secundário geral",
+      "parent": "852",
+      "section": "P"
+    },
+    {
+      "level": "Class",
+      "code": "8523",
+      "name": "Ensino técnico-profissional",
+      "parent": "852",
+      "section": "P"
+    },
+    {
+      "level": "Group",
+      "code": "853",
+      "name": "Ensino superior",
+      "parent": "85",
+      "section": "P"
+    },
+    {
+      "level": "Class",
+      "code": "8530",
+      "name": "Ensino superior",
+      "parent": "853",
+      "section": "P"
+    },
+    {
+      "level": "Group",
+      "code": "854",
+      "name": "Outras atividades educativas",
+      "parent": "85",
+      "section": "P"
+    },
+    {
+      "level": "Class",
+      "code": "8541",
+      "name": "Formação profissional",
+      "parent": "854",
+      "section": "P"
+    },
+    {
+      "level": "Class",
+      "code": "8549",
+      "name": "Outras atividades educativas n.e.",
+      "parent": "854",
+      "section": "P"
+    },
+    {
+      "level": "Group",
+      "code": "855",
+      "name": "Atividades de serviços e apoio à educação",
+      "parent": "85",
+      "section": "P"
+    },
+    {
+      "level": "Class",
+      "code": "8550",
+      "name": "Atividades de serviços e apoio à educação",
+      "parent": "855",
+      "section": "P"
+    },
+    {
+      "level": "Section",
+      "code": "Q",
+      "name": "Atividades de saúde humana e apoio social",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "86",
+      "name": "Atividades de saúde humana",
+      "parent": "Q",
+      "section": "Q"
+    },
+    {
+      "level": "Group",
+      "code": "861",
+      "name": "Atividades dos estabelecimentos de saúde com internamento",
+      "parent": "86",
+      "section": "Q"
+    },
+    {
+      "level": "Class",
+      "code": "8610",
+      "name": "Atividades dos estabelecimentos de saúde com internamento",
+      "parent": "861",
+      "section": "Q"
+    },
+    {
+      "level": "Group",
+      "code": "862",
+      "name": "Atividades de prática clínica em ambulatório, de medicina dentária e de odontologia",
+      "parent": "86",
+      "section": "Q"
+    },
+    {
+      "level": "Class",
+      "code": "8620",
+      "name": "Atividades de prática clínica em ambulatório, de medicina dentária e de odontologia",
+      "parent": "862",
+      "section": "Q"
+    },
+    {
+      "level": "Group",
+      "code": "869",
+      "name": "Outras atividades de saúde humana",
+      "parent": "86",
+      "section": "Q"
+    },
+    {
+      "level": "Class",
+      "code": "8691",
+      "name": "Laboratórios de análises clínicas",
+      "parent": "869",
+      "section": "Q"
+    },
+    {
+      "level": "Class",
+      "code": "8692",
+      "name": "Centros de recolha e bancos de órgãos",
+      "parent": "869",
+      "section": "Q"
+    },
+    {
+      "level": "Class",
+      "code": "8699",
+      "name": "Outras atividades de saúde humana n.e.",
+      "parent": "869",
+      "section": "Q"
+    },
+    {
+      "level": "Division",
+      "code": "87",
+      "name": "Atividades de ação social com alojamento",
+      "parent": "Q",
+      "section": "Q"
+    },
+    {
+      "level": "Group",
+      "code": "871",
+      "name": "Atividades de enfermagem, com alojamento",
+      "parent": "87",
+      "section": "Q"
+    },
+    {
+      "level": "Class",
+      "code": "8710",
+      "name": "Atividades de enfermagem, com alojamento",
+      "parent": "871",
+      "section": "Q"
+    },
+    {
+      "level": "Group",
+      "code": "872",
+      "name": "Atividades dos estabelecimentos para pessoas com doença do foro mental e do abuso de drogas, com alojamento",
+      "parent": "87",
+      "section": "Q"
+    },
+    {
+      "level": "Class",
+      "code": "8720",
+      "name": "Atividades dos estabelecimentos para pessoas com doença do foro mental e do abuso de drogas, com alojamento",
+      "parent": "872",
+      "section": "Q"
+    },
+    {
+      "level": "Group",
+      "code": "873",
+      "name": "Atividades de ação social para pessoas idosas e com deficiência, com alojamento",
+      "parent": "87",
+      "section": "Q"
+    },
+    {
+      "level": "Class",
+      "code": "8730",
+      "name": "Atividades de ação social para pessoas idosas e com deficiência, com alojamento",
+      "parent": "873",
+      "section": "Q"
+    },
+    {
+      "level": "Group",
+      "code": "879",
+      "name": "Outras atividades de ação social com alojamento",
+      "parent": "87",
+      "section": "Q"
+    },
+    {
+      "level": "Class",
+      "code": "8790",
+      "name": "Outras atividades de ação social com alojamento",
+      "parent": "879",
+      "section": "Q"
+    },
+    {
+      "level": "Division",
+      "code": "88",
+      "name": "Atividades de ação social sem alojamento",
+      "parent": "Q",
+      "section": "Q"
+    },
+    {
+      "level": "Group",
+      "code": "881",
+      "name": "Atividades de ação social para pessoas idosas e com deficiência, sem alojamento",
+      "parent": "88",
+      "section": "Q"
+    },
+    {
+      "level": "Class",
+      "code": "8810",
+      "name": "Atividades de ação social para pessoas idosas e com deficiência, sem alojamento",
+      "parent": "881",
+      "section": "Q"
+    },
+    {
+      "level": "Group",
+      "code": "889",
+      "name": "Outras atividades de ação social sem alojamento",
+      "parent": "88",
+      "section": "Q"
+    },
+    {
+      "level": "Class",
+      "code": "8891",
+      "name": "Atividades de cuidados para crianças, sem alojamento",
+      "parent": "889",
+      "section": "Q"
+    },
+    {
+      "level": "Class",
+      "code": "8899",
+      "name": "Outras atividades de ação social sem alojamento n.e.",
+      "parent": "889",
+      "section": "Q"
+    },
+    {
+      "level": "Section",
+      "code": "R",
+      "name": "Atividades artísticas, de espetáculos, desportivas e recreativas",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "90",
+      "name": "Atividades de teatro, de música, de dança e outras atividades artísticas e literárias",
+      "parent": "R",
+      "section": "R"
+    },
+    {
+      "level": "Group",
+      "code": "900",
+      "name": "Atividades de teatro, de música, de dança e outras atividades artísticas e literárias",
+      "parent": "90",
+      "section": "R"
+    },
+    {
+      "level": "Class",
+      "code": "9001",
+      "name": "Atividades de teatro, de música, de dança e outras atividades das artes e do espetáculo",
+      "parent": "900",
+      "section": "R"
+    },
+    {
+      "level": "Class",
+      "code": "9002",
+      "name": "Criação artística e literária",
+      "parent": "900",
+      "section": "R"
+    },
+    {
+      "level": "Division",
+      "code": "91",
+      "name": "Atividades das bibliotecas, arquivos, museus e outras atividades culturais",
+      "parent": "R",
+      "section": "R"
+    },
+    {
+      "level": "Group",
+      "code": "910",
+      "name": "Atividades das bibliotecas, arquivos, museus e outras atividades culturais",
+      "parent": "91",
+      "section": "R"
+    },
+    {
+      "level": "Class",
+      "code": "9101",
+      "name": "Atividades das bibliotecas e arquivos",
+      "parent": "910",
+      "section": "R"
+    },
+    {
+      "level": "Class",
+      "code": "9102",
+      "name": "Atividades dos museus e dos sítios e monumentos históricos",
+      "parent": "910",
+      "section": "R"
+    },
+    {
+      "level": "Class",
+      "code": "9103",
+      "name": "Atividades dos jardins zoológicos, botânicos e aquários e dos parques e reservas naturais",
+      "parent": "910",
+      "section": "R"
+    },
+    {
+      "level": "Division",
+      "code": "92",
+      "name": "Lotarias e outros jogos de aposta",
+      "parent": "R",
+      "section": "R"
+    },
+    {
+      "level": "Group",
+      "code": "920",
+      "name": "Lotarias e outros jogos de aposta",
+      "parent": "92",
+      "section": "R"
+    },
+    {
+      "level": "Class",
+      "code": "9200",
+      "name": "Lotarias e outros jogos de aposta",
+      "parent": "920",
+      "section": "R"
+    },
+    {
+      "level": "Division",
+      "code": "93",
+      "name": "Atividades desportivas, de diversão e recreativas",
+      "parent": "R",
+      "section": "R"
+    },
+    {
+      "level": "Group",
+      "code": "931",
+      "name": "Atividades desportivas",
+      "parent": "93",
+      "section": "R"
+    },
+    {
+      "level": "Class",
+      "code": "9311",
+      "name": "Atividades dos clubes desportivos",
+      "parent": "931",
+      "section": "R"
+    },
+    {
+      "level": "Class",
+      "code": "9319",
+      "name": "Outras atividades desportivas",
+      "parent": "931",
+      "section": "R"
+    },
+    {
+      "level": "Group",
+      "code": "932",
+      "name": "Atividades de diversão e recreativas",
+      "parent": "93",
+      "section": "R"
+    },
+    {
+      "level": "Class",
+      "code": "9320",
+      "name": "Atividades de diversão e recreativas",
+      "parent": "932",
+      "section": "R"
+    },
+    {
+      "level": "Section",
+      "code": "S",
+      "name": "Outras atividades de serviços",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "94",
+      "name": "Atividades das organizações associativas",
+      "parent": "S",
+      "section": "S"
+    },
+    {
+      "level": "Group",
+      "code": "941",
+      "name": "Atividades das organizações económicas, patronais e profissionais",
+      "parent": "94",
+      "section": "S"
+    },
+    {
+      "level": "Class",
+      "code": "9411",
+      "name": "Atividades de organizações económicas e patronais",
+      "parent": "941",
+      "section": "S"
+    },
+    {
+      "level": "Class",
+      "code": "9412",
+      "name": "Atividades de organizações profissionais",
+      "parent": "941",
+      "section": "S"
+    },
+    {
+      "level": "Group",
+      "code": "942",
+      "name": "Atividades das organizações sindicais",
+      "parent": "94",
+      "section": "S"
+    },
+    {
+      "level": "Class",
+      "code": "9420",
+      "name": "Atividades das organizações sindicais",
+      "parent": "942",
+      "section": "S"
+    },
+    {
+      "level": "Group",
+      "code": "949",
+      "name": "Outras atividades das organizações associativas",
+      "parent": "94",
+      "section": "S"
+    },
+    {
+      "level": "Class",
+      "code": "9491",
+      "name": "Atividades de organizações religiosas",
+      "parent": "949",
+      "section": "S"
+    },
+    {
+      "level": "Class",
+      "code": "9492",
+      "name": "Atividades de organizações políticas",
+      "parent": "949",
+      "section": "S"
+    },
+    {
+      "level": "Class",
+      "code": "9493",
+      "name": "Atividades das associações de juventude e de estudantes",
+      "parent": "949",
+      "section": "S"
+    },
+    {
+      "level": "Class",
+      "code": "9499",
+      "name": "Outras atividades de organizações associativas n.e.",
+      "parent": "949",
+      "section": "S"
+    },
+    {
+      "level": "Division",
+      "code": "95",
+      "name": "Reparação de computadores e de bens de uso pessoal e doméstico",
+      "parent": "S",
+      "section": "S"
+    },
+    {
+      "level": "Group",
+      "code": "951",
+      "name": "Reparação de computadores e de equipamento de comunicação",
+      "parent": "95",
+      "section": "S"
+    },
+    {
+      "level": "Class",
+      "code": "9511",
+      "name": "Reparação de computadores e de equipamento periférico",
+      "parent": "951",
+      "section": "S"
+    },
+    {
+      "level": "Class",
+      "code": "9512",
+      "name": "Reparação de equipamento de comunicações",
+      "parent": "951",
+      "section": "S"
+    },
+    {
+      "level": "Group",
+      "code": "952",
+      "name": "Reparação de bens de uso pessoal e doméstico",
+      "parent": "95",
+      "section": "S"
+    },
+    {
+      "level": "Class",
+      "code": "9521",
+      "name": "Reparação de televisores e de outros bens de consumo similares",
+      "parent": "952",
+      "section": "S"
+    },
+    {
+      "level": "Class",
+      "code": "9522",
+      "name": "Reparação de eletrodomésticos e outros equipamentos de uso doméstico e para o jardim",
+      "parent": "952",
+      "section": "S"
+    },
+    {
+      "level": "Class",
+      "code": "9523",
+      "name": "Reparação de mobiliário e similares de uso doméstico",
+      "parent": "952",
+      "section": "S"
+    },
+    {
+      "level": "Class",
+      "code": "9529",
+      "name": "Reparação de relógios, artigos de joalharia e de outros bens de uso pessoal e doméstico",
+      "parent": "952",
+      "section": "S"
+    },
+    {
+      "level": "Division",
+      "code": "96",
+      "name": "Outras atividades de serviços pessoais",
+      "parent": "S",
+      "section": "S"
+    },
+    {
+      "level": "Group",
+      "code": "960",
+      "name": "Outras atividades de serviços pessoais",
+      "parent": "96",
+      "section": "S"
+    },
+    {
+      "level": "Class",
+      "code": "9601",
+      "name": "Lavagem e limpeza a seco de têxteis e peles",
+      "parent": "960",
+      "section": "S"
+    },
+    {
+      "level": "Class",
+      "code": "9602",
+      "name": "Atividades de salões de cabeleireiro e institutos de beleza",
+      "parent": "960",
+      "section": "S"
+    },
+    {
+      "level": "Class",
+      "code": "9603",
+      "name": "Atividades funerárias e conexas",
+      "parent": "960",
+      "section": "S"
+    },
+    {
+      "level": "Class",
+      "code": "9609",
+      "name": "Outras atividades de serviços pessoais n.e.",
+      "parent": "960",
+      "section": "S"
+    },
+    {
+      "level": "Section",
+      "code": "T",
+      "name": "Atividades das famílias empregadoras de pessoal doméstico e atividades de produção das famílias para uso próprio",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "97",
+      "name": "Atividades das famílias empregadoras de pessoal doméstico",
+      "parent": "T",
+      "section": "T"
+    },
+    {
+      "level": "Group",
+      "code": "970",
+      "name": "Atividades das famílias empregadoras de pessoal doméstico",
+      "parent": "97",
+      "section": "T"
+    },
+    {
+      "level": "Class",
+      "code": "9700",
+      "name": "Atividades das famílias empregadoras de pessoal doméstico",
+      "parent": "970",
+      "section": "T"
+    },
+    {
+      "level": "Division",
+      "code": "98",
+      "name": "Atividades de produção de bens e serviços pelas famílias para uso próprio",
+      "parent": "T",
+      "section": "T"
+    },
+    {
+      "level": "Group",
+      "code": "981",
+      "name": "Atividades de produção de bens pelas famílias para uso próprio",
+      "parent": "98",
+      "section": "T"
+    },
+    {
+      "level": "Class",
+      "code": "9810",
+      "name": "Atividades de produção de bens pelas famílias para uso próprio",
+      "parent": "981",
+      "section": "T"
+    },
+    {
+      "level": "Group",
+      "code": "982",
+      "name": "Atividades de produção de serviços pelas famílias para uso próprio",
+      "parent": "98",
+      "section": "T"
+    },
+    {
+      "level": "Class",
+      "code": "9820",
+      "name": "Atividades de produção de serviços pelas famílias para uso próprio",
+      "parent": "982",
+      "section": "T"
+    },
+    {
+      "level": "Section",
+      "code": "U",
+      "name": "Atividades dos organismos internacionais e outras instituições extraterritoriais",
+      "parent": null
+    },
+    {
+      "level": "Division",
+      "code": "99",
+      "name": "Atividades dos organismos internacionais e outras instituições extraterritoriais",
+      "parent": "U",
+      "section": "U"
+    },
+    {
+      "level": "Group",
+      "code": "990",
+      "name": "Atividades dos organismos internacionais e outras instituições extraterritoriais",
+      "parent": "99",
+      "section": "U"
+    },
+    {
+      "level": "Class",
+      "code": "9900",
+      "name": "Atividades dos organismos internacionais e outras instituições extraterritoriais",
+      "parent": "990",
+      "section": "U"
+    }
+  ]
+}

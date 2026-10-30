@@ -2,7 +2,8 @@
 
 import { Card, DetailList, Dialog, EmptyState, ErrorState, LoadingBlock, PageHeader, RecordStatusBadge } from "@/components/common/Page";
 import { useToast } from "@/components/common/Toast";
-import { SelectField, TextAreaField, TextField } from "@/components/form/Field";
+import { ActivityPicker } from "@/components/form/ActivityPicker";
+import { TextAreaField, TextField } from "@/components/form/Field";
 import { BusinessTypeChoice } from "@/components/portal/BusinessTypeChoice";
 import Button from "@/components/ui/button/Button";
 import { useRouter } from "@/i18n/navigation";
@@ -212,7 +213,7 @@ function AddActivityDialog({ business, onClose }: { business: Business; onClose:
   const [selected, setSelected] = useState<string[]>([""]);
   const [notes, setNotes] = useState("");
   const chosen = selected.filter(Boolean);
-  const options = (catalog ?? []).map((a) => ({ value: a.id, label: `${a.code} — ${a.name}` }));
+  const byId = new Map((catalog ?? []).map((a) => [a.id, a]));
 
   const submit = async () => {
     try {
@@ -245,16 +246,24 @@ function AddActivityDialog({ business, onClose }: { business: Business; onClose:
         </>
       }
     >
-      {selected.map((value, i) => (
-        <SelectField
-          key={i}
-          label={t("activity", { n: i + 1 })}
-          placeholder={t("chooseActivity")}
-          value={value}
-          onChange={(v) => setSelected(selected.map((s, j) => (j === i ? v : s)))}
-          options={options}
-        />
-      ))}
+      {selected.map((value, i) => {
+        const entry = byId.get(value);
+        return (
+          <div key={i}>
+            <ActivityPicker
+              label={t("activity", { n: i + 1 })}
+              placeholder={t("chooseActivity")}
+              value={value}
+              onChange={(v) => setSelected(selected.map((s, j) => (j === i ? v : s)))}
+            />
+            {entry?.requiresSectorLicence && (
+              <p className="mt-2 rounded-lg bg-warning-50 px-3 py-2 text-theme-xs text-warning-700 dark:bg-warning-500/10 dark:text-warning-500">
+                {entry.licensingAuthority ? t("licence", { authority: entry.licensingAuthority }) : t("licenceUnknown")}
+              </p>
+            )}
+          </div>
+        );
+      })}
       {selected.length < 5 && (
         <Button size="sm" variant="outline" onClick={() => setSelected([...selected, ""])}>
           {t("anotherActivity")}

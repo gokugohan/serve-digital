@@ -69,7 +69,7 @@ public class ActivitiesAndRepresentativesControllerTests : IClassFixture<ServeDi
         // 2. Add primary economic activity
         var addResp1 = await officerClient.PostAsJsonAsync($"/api/v1/business-records/{recordId}/activities", new
         {
-            economicActivityId = await _factory.EnsureActivityAsync("6201", "Computer programming"),
+            economicActivityId = await _factory.ActivityIdAsync("6201"),
             isPrimary = true,
             startDate = "2026-01-01T00:00:00Z"
         });
@@ -82,7 +82,7 @@ public class ActivitiesAndRepresentativesControllerTests : IClassFixture<ServeDi
         // 3. Add secondary economic activity with isPrimary = true (should demote act1)
         var addResp2 = await officerClient.PostAsJsonAsync($"/api/v1/business-records/{recordId}/activities", new
         {
-            economicActivityId = await _factory.EnsureActivityAsync("6202", "Computer consultancy"),
+            economicActivityId = await _factory.ActivityIdAsync("6202"),
             isPrimary = true,
             startDate = "2026-02-01T00:00:00Z"
         });

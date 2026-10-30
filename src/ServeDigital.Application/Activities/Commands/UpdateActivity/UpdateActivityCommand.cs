@@ -1,3 +1,11 @@
+using ServeDigital.Domain.Registry;
+
 namespace ServeDigital.Application.Activities.Commands.UpdateActivity;
 
-public sealed record UpdateActivityCommand(Guid Id, string Code, string Name, Guid ActorUserId);
+/// <summary>Updates an activity's licensing guidance; code and name come from the decree.</summary>
+public sealed record UpdateActivityCommand(
+    Guid Id,
+    Guid ActorUserId,
+    bool RequiresSectorLicence,
+    string? LicensingAuthority,
+    ActivityRiskLevel RiskLevel);

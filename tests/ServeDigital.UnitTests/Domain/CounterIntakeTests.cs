@@ -19,9 +19,17 @@ public class CounterIntakeTests
             Applicant(),
             Address(),
             activities ?? [new ProposedActivity(Guid.NewGuid(), "5610", "Restaurant and café", isPrimary: true)],
-            people ?? [new ProposedPerson("Maria Soares", "1234567890", "Owner", "Timorese")],
+            people ?? Owners(),
             OfficerId,
-            "CASE-20261025-TEST");
+            "CASE-20261025-TEST",
+            shareCapital: 10_000m);
+
+    /// <summary>A valid Lda: two shareholders whose contributions add up to the share capital.</summary>
+    private static ProposedPerson[] Owners() =>
+    [
+        new ProposedPerson("Maria Soares", "1234567890", "Owner", "Timorese", 6_000m),
+        new ProposedPerson("João Belo", "2234567890", "Partner", "Timorese", 4_000m),
+    ];
 
     [Fact]
     public void CreateAtCounter_RecordsChannelApplicantAndOfficer()
@@ -34,7 +42,8 @@ public class CounterIntakeTests
         Assert.Equal("Dili", c.Address!.Municipality);
         Assert.Equal(OfficerId, c.CreatedByUserId);
         Assert.Single(c.ProposedActivities);
-        Assert.Single(c.ProposedPeople);
+        Assert.Equal(2, c.ProposedPeople.Count);
+        Assert.Equal(10_000m, c.ShareCapital);
         Assert.Empty(c.MissingApplicationDetails());
         Assert.Contains("Maria Soares", c.StatusHistory.Single().Reason);
     }
@@ -85,8 +94,9 @@ public class CounterIntakeTests
             "New Name Lda", BusinessType.SingleShareholderCompany, Applicant(),
             new BusinessAddress("Dili", null, null, "Rua de Bemori 12A"),
             [new ProposedActivity(Guid.NewGuid(), "5610", "Café", isPrimary: true)],
-            [new ProposedPerson("Maria Soares", "1234567890", "Owner", null)],
-            OfficerId);
+            Owners(),
+            OfficerId,
+            10_000m);
 
         Assert.Equal("New Name Lda", c.LegalName);
         Assert.Equal("Rua de Bemori 12A", c.Address!.StreetAddress);

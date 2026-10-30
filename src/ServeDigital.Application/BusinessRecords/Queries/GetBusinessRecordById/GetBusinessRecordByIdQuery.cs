@@ -28,4 +28,6 @@ public sealed record BusinessRecordDetailDto(
     DateTime? LastRenewedAtUtc = null,
     AddressDto? RegisteredAddress = null,
     DateTime? CommencementDeclaredAtUtc = null,
-    string? CommencementDeclaredBy = null);
+    string? CommencementDeclaredBy = null,
+    decimal? ShareCapital = null,
+    string? TaxIdentificationNumber = null);

@@ -30,7 +30,8 @@ public sealed class AddBusinessRepresentativeHandler
             command.Role,
             command.AppointedDate,
             command.Notes,
-            command.ActorUserId);
+            command.ActorUserId,
+            command.CapitalContribution);
 
         _db.BusinessRepresentatives.Add(rep);
 
@@ -53,6 +54,7 @@ public sealed class AddBusinessRepresentativeHandler
             rep.IsActive,
             rep.AppointedDate,
             rep.RevokedDate,
-            rep.Notes);
+            rep.Notes,
+            rep.CapitalContribution);
     }
 }

@@ -7,6 +7,12 @@ const dateTimeFmt = new Intl.DateTimeFormat("en-GB", {
   minute: "2-digit",
 });
 const relFmt = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+// Timor-Leste uses the US dollar
+const amountFmt = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+export function formatAmount(value: number | string | null | undefined): string {
+  return value == null || value === "" ? "—" : amountFmt.format(Number(value));
+}
 
 export function formatDate(value: string | null | undefined): string {
   return value ? dateFmt.format(new Date(value)) : "—";

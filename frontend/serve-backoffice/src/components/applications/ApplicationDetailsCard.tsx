@@ -49,6 +49,7 @@ export default function ApplicationDetailsCard({ application: app }: { applicati
       capacity: "",
     },
     address: d.address ?? { municipality: "", administrativePost: null, suco: null, streetAddress: "" },
+    shareCapital: d.shareCapital,
     activities: d.activities,
     people: d.people,
   };

@@ -93,6 +93,43 @@ public class BusinessRecord : AuditableEntity
     /// </summary>
     public DateTime? LastRenewedAtUtc { get; private set; }
 
+    /// <summary>
+    /// Taxpayer Identification Number issued by the tax authority (ATTL) after registration. SERVE does not
+    /// issue it; staff record it once the business provides it.
+    /// </summary>
+    public string? TaxIdentificationNumber { get; private set; }
+
+    public void SetTaxIdentificationNumber(string tin, Guid actorUserId)
+    {
+        var trimmed = Guard.Required(tin, nameof(tin), 30).ToUpperInvariant();
+        if (!trimmed.All(c => char.IsLetterOrDigit(c) || c is '-' or '/'))
+            throw new ArgumentException("A TIN may only contain letters, digits, hyphens and slashes.", nameof(tin));
+
+        var previous = TaxIdentificationNumber;
+        TaxIdentificationNumber = trimmed;
+        var now = DateTime.UtcNow;
+        UpdatedAtUtc = now;
+        UpdatedByUserId = actorUserId;
+        _history.Add(new BusinessRecordHistory(Id, "TaxIdentificationNumber", previous, trimmed, actorUserId, "TIN recorded", now));
+    }
+
+    /// <summary>Share capital in USD, for legal forms that have one.</summary>
+    public decimal? ShareCapital { get; private set; }
+
+    /// <summary>Sets the share capital, recording the change in history.</summary>
+    public void SetShareCapital(decimal shareCapital, Guid actorUserId, string? reason = null)
+    {
+        if (shareCapital <= 0)
+            throw new ArgumentException("Share capital must be greater than zero.", nameof(shareCapital));
+
+        var previous = ShareCapital?.ToString("N2");
+        ShareCapital = shareCapital;
+        var now = DateTime.UtcNow;
+        UpdatedAtUtc = now;
+        UpdatedByUserId = actorUserId;
+        _history.Add(new BusinessRecordHistory(Id, nameof(ShareCapital), previous, shareCapital.ToString("N2"), actorUserId, reason ?? "Share capital set", now));
+    }
+
     /// <summary>Registered business address. Null for records created before addresses were captured.</summary>
     public BusinessAddress? RegisteredAddress { get; private set; }
 
@@ -410,12 +447,13 @@ public class BusinessRecord : AuditableEntity
         string role,
         DateTime appointedDate,
         string? notes,
-        Guid actorUserId)
+        Guid actorUserId,
+        decimal? capitalContribution = null)
     {
         if (Status == BusinessStatus.Revoked || Status == BusinessStatus.Archived)
             throw new InvalidOperationException($"Cannot add a representative to a business in '{Status}' status.");
 
-        var rep = new BusinessRepresentative(Id, fullName, identificationNumber, role, appointedDate, notes);
+        var rep = new BusinessRepresentative(Id, fullName, identificationNumber, role, appointedDate, notes, capitalContribution);
         _representatives.Add(rep);
 
         var now = DateTime.UtcNow;

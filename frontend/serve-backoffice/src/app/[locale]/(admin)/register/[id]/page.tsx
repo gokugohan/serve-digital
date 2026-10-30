@@ -14,13 +14,17 @@ import {
 } from "@/components/common/Page";
 import { useToast } from "@/components/common/Toast";
 import DocumentsPanel from "@/components/documents/DocumentsPanel";
-import { SelectField, TextAreaField, TextField } from "@/components/form/Field";
+import CertificatesPanel from "@/components/records/CertificatesPanel";
+import { ActivityPicker } from "@/components/form/ActivityPicker";
+import { TextAreaField, TextField } from "@/components/form/Field";
 import Alert from "@/components/ui/alert/Alert";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
 import { ApiError } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
-import { formatDate, formatDateTime } from "@/lib/format";
+import { LicenceNote } from "@/components/intake/ApplicationForm";
+import { parseAmount } from "@/lib/domain";
+import { formatAmount, formatDate, formatDateTime } from "@/lib/format";
 import {
   useActivities,
   useRecord,
@@ -31,7 +35,7 @@ import {
 import { useTranslations } from "next-intl";
 import { use, useState } from "react";
 
-type Tab = "activities" | "representatives" | "history" | "documents";
+type Tab = "activities" | "representatives" | "history" | "certificates" | "documents";
 
 export default function RecordPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -89,6 +93,11 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
               { label: t("updated"), value: formatDate(record.updatedAtUtc) },
               { label: t("expires"), value: formatDate(record.expirationDateUtc) },
               { label: t("renewed"), value: formatDate(record.lastRenewedAtUtc) },
+              { label: t("shareCapital"), value: formatAmount(record.shareCapital) },
+              {
+                label: t("tin"),
+                value: <TinValue id={record.id} tin={record.taxIdentificationNumber} editable={can("manageRegister")} />,
+              },
               {
                 label: t("commencement"),
                 value: record.commencementDeclaredAtUtc
@@ -124,12 +133,15 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
             { value: "activities", label: t("tabs.activities") },
             { value: "representatives", label: t("tabs.representatives") },
             { value: "history", label: t("tabs.history"), count: record.history.length },
+            { value: "certificates", label: t("tabs.certificates") },
             { value: "documents", label: t("tabs.documents") },
           ]}
         />
         <div role="tabpanel">
           {tab === "activities" && <Activities id={record.id} editable={editable} />}
-          {tab === "representatives" && <Representatives id={record.id} editable={editable} />}
+          {tab === "representatives" && (
+            <Representatives id={record.id} editable={editable} shareCapital={record.shareCapital} />
+          )}
           {tab === "history" && (
             <Card>
               {record.history.length === 0 ? (
@@ -160,6 +172,13 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
               )}
             </Card>
           )}
+          {tab === "certificates" && (
+            <CertificatesPanel
+              recordId={record.id}
+              issuable={!!record.businessNumber && (record.status === "Draft" || record.status === "Active")}
+              canIssue={can("manageRegister")}
+            />
+          )}
           {tab === "documents" && (
             <Card bodyClassName="p-0">
               <DocumentsPanel businessRecordId={record.id} />
@@ -180,7 +199,9 @@ function StatusActions({ id, status }: { id: string; status: string }) {
   const [reason, setReason] = useState("");
   const [signedBy, setSignedBy] = useState("");
   const { data: activities } = useRecordActivities(id);
+  const { data: catalog } = useActivities(true);
   const declared = (activities ?? []).filter((a) => a.isActive);
+  const catalogById = new Map((catalog ?? []).map((c) => [c.id, c]));
 
   // Mirrors BusinessRecord.DeclareCommencement / Activate / Suspend / Revoke guards in the domain
   const canCommence = status === "Draft";
@@ -272,6 +293,7 @@ function StatusActions({ id, status }: { id: string; status: string }) {
                   {declared.map((a) => (
                     <li key={a.id}>
                       <span className="font-mono text-theme-xs text-gray-500">{a.activityCode}</span> {a.description}
+                      <LicenceNote activity={catalogById.get(a.economicActivityId)} />
                     </li>
                   ))}
                 </ul>
@@ -292,13 +314,11 @@ function Activities({ id, editable }: { id: string; editable: boolean }) {
   const tCommon = useTranslations("common");
   const toast = useToast();
   const { data, isLoading, error, refetch } = useRecordActivities(id);
-  const { data: catalog } = useActivities();
   const actions = useRecordActions(id);
   const [adding, setAdding] = useState(false);
   const [economicActivityId, setEconomicActivityId] = useState("");
   const [primary, setPrimary] = useState(false);
   const [ending, setEnding] = useState<string | null>(null);
-  const options = (catalog ?? []).map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` }));
 
   const add = async () => {
     try {
@@ -380,12 +400,11 @@ function Activities({ id, editable }: { id: string; editable: boolean }) {
           </>
         }
       >
-        <SelectField
+        <ActivityPicker
           label={t("select")}
           placeholder={t("placeholder")}
           value={economicActivityId}
           onChange={setEconomicActivityId}
-          options={options}
         />
         <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
           <input type="checkbox" checked={primary} onChange={(e) => setPrimary(e.target.checked)} className="size-4 accent-brand-500" />
@@ -413,7 +432,15 @@ function Activities({ id, editable }: { id: string; editable: boolean }) {
   );
 }
 
-function Representatives({ id, editable }: { id: string; editable: boolean }) {
+function Representatives({
+  id,
+  editable,
+  shareCapital,
+}: {
+  id: string;
+  editable: boolean;
+  shareCapital?: number | string | null;
+}) {
   const t = useTranslations("record.representatives");
   const tTabs = useTranslations("record.tabs");
   const tCommon = useTranslations("common");
@@ -421,7 +448,9 @@ function Representatives({ id, editable }: { id: string; editable: boolean }) {
   const { data, isLoading, error, refetch } = useRecordRepresentatives(id);
   const actions = useRecordActions(id);
   const [adding, setAdding] = useState(false);
-  const [form, setForm] = useState({ fullName: "", identificationNumber: "", role: "", notes: "" });
+  const empty = { fullName: "", identificationNumber: "", role: "", notes: "", contribution: "" };
+  const [form, setForm] = useState(empty);
+  const capital = Number(shareCapital ?? 0);
   const [removing, setRemoving] = useState<string | null>(null);
   const [reason, setReason] = useState("");
 
@@ -433,10 +462,11 @@ function Representatives({ id, editable }: { id: string; editable: boolean }) {
         role: form.role.trim(),
         notes: form.notes.trim() || null,
         appointedDate: null,
+        capitalContribution: parseAmount(form.contribution),
       });
       toast.success(t("added"));
       setAdding(false);
-      setForm({ fullName: "", identificationNumber: "", role: "", notes: "" });
+      setForm(empty);
       refetch();
     } catch (e) {
       toast.error(e);
@@ -472,6 +502,12 @@ function Representatives({ id, editable }: { id: string; editable: boolean }) {
                 <p className="text-sm font-medium text-gray-800 dark:text-white/90">
                   {r.fullName} <span className="font-normal text-gray-500">· {r.role}</span>
                 </p>
+                {r.capitalContribution != null && (
+                  <p className="mt-0.5 text-theme-xs text-gray-600 dark:text-gray-300">
+                    {t("holds", { amount: formatAmount(r.capitalContribution) })}
+                    {capital > 0 && ` (${Math.round((Number(r.capitalContribution) / capital) * 1000) / 10}%)`}
+                  </p>
+                )}
                 <p className="mt-0.5 text-theme-xs text-gray-500">
                   <span className="font-mono">{r.identificationNumber}</span> ·{" "}
                   {r.isActive ? t("appointed", { date: formatDate(r.appointedDate) }) : t("revoked", { date: formatDate(r.revokedDate) })}
@@ -520,6 +556,14 @@ function Representatives({ id, editable }: { id: string; editable: boolean }) {
           value={form.role}
           onChange={(v) => setForm({ ...form, role: v })}
         />
+        <TextField
+          label={t("contribution")}
+          optional
+          inputMode="decimal"
+          maxLength={20}
+          value={form.contribution}
+          onChange={(v) => setForm({ ...form, contribution: v })}
+        />
         <TextAreaField label={t("notes")} optional rows={2} maxLength={1000} value={form.notes} onChange={(v) => setForm({ ...form, notes: v })} />
       </Dialog>
 
@@ -541,5 +585,54 @@ function Representatives({ id, editable }: { id: string; editable: boolean }) {
         <TextAreaField label={t("removeReason")} optional rows={2} maxLength={1000} value={reason} onChange={setReason} />
       </Dialog>
     </Card>
+  );
+}
+
+/** The TIN issued by the tax authority (ATTL), which staff record once the business has it. */
+function TinValue({ id, tin, editable }: { id: string; tin?: string | null; editable: boolean }) {
+  const t = useTranslations("record");
+  const tCommon = useTranslations("common");
+  const toast = useToast();
+  const { setTin } = useRecordActions(id);
+  const [open, setOpen] = useState(false);
+  const [value, setValue] = useState(tin ?? "");
+
+  const save = async () => {
+    try {
+      await setTin.mutateAsync(value.trim());
+      toast.success(t("tinSaved"));
+      setOpen(false);
+    } catch (e) {
+      toast.error(e);
+    }
+  };
+
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      {tin ? <span className="font-mono">{tin}</span> : <span className="font-normal text-gray-400">{t("tinPending")}</span>}
+      {editable && (
+        <button type="button" onClick={() => setOpen(true)} className="text-theme-xs font-medium text-brand-600 hover:underline dark:text-brand-400">
+          {tin ? tCommon("edit") : t("tinRecord")}
+        </button>
+      )}
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title={t("tinTitle")}
+        description={t("tinHelp")}
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              {tCommon("cancel")}
+            </Button>
+            <Button onClick={save} loading={setTin.isPending} disabled={!value.trim()}>
+              {tCommon("save")}
+            </Button>
+          </>
+        }
+      >
+        <TextField label={t("tin")} maxLength={30} value={value} onChange={setValue} />
+      </Dialog>
+    </span>
   );
 }

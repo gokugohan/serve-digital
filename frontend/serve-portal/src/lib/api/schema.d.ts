@@ -52,45 +52,46 @@ export interface paths {
             };
         };
         put?: never;
-        post: {
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/activities/classification": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
             parameters: {
-                query?: never;
+                query?: {
+                    includeInactive?: boolean;
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
             };
-            requestBody: {
-                content: {
-                    "application/json": components["schemas"]["CreateActivityRequest"];
-                    "text/json": components["schemas"]["CreateActivityRequest"];
-                    "application/*+json": components["schemas"]["CreateActivityRequest"];
-                };
-            };
+            requestBody?: never;
             responses: {
-                /** @description Created */
-                201: {
+                /** @description OK */
+                200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
-                        "text/plain": components["schemas"]["ActivityDto"];
-                        "application/json": components["schemas"]["ActivityDto"];
-                        "text/json": components["schemas"]["ActivityDto"];
-                    };
-                };
-                /** @description Bad Request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "text/plain": components["schemas"]["ProblemDetails"];
-                        "application/json": components["schemas"]["ProblemDetails"];
-                        "text/json": components["schemas"]["ProblemDetails"];
+                        "text/plain": components["schemas"]["ClassificationSectionDto"][];
+                        "application/json": components["schemas"]["ClassificationSectionDto"][];
+                        "text/json": components["schemas"]["ClassificationSectionDto"][];
                     };
                 };
             };
         };
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -836,6 +837,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/business-records/{id}/tin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["SetTinRequest"];
+                    "text/json": components["schemas"]["SetTinRequest"];
+                    "application/*+json": components["schemas"]["SetTinRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/business-records/{id}/activate": {
         parameters: {
             query?: never;
@@ -1318,6 +1382,189 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/business-records/{id}/certificates/registration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["IssuedCertificateResult"];
+                        "application/json": components["schemas"]["IssuedCertificateResult"];
+                        "text/json": components["schemas"]["IssuedCertificateResult"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/business-records/{id}/certificates/authorization": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["IssuedCertificateResult"];
+                        "application/json": components["schemas"]["IssuedCertificateResult"];
+                        "text/json": components["schemas"]["IssuedCertificateResult"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/registration-cases/{caseId}/certificates/endorsement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    caseId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["IssuedCertificateResult"];
+                        "application/json": components["schemas"]["IssuedCertificateResult"];
+                        "text/json": components["schemas"]["IssuedCertificateResult"];
+                    };
                 };
                 /** @description Bad Request */
                 400: {
@@ -1953,6 +2200,56 @@ export interface paths {
                 };
                 /** @description Bad Request */
                 400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/businesses/{businessNumber}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    businessNumber: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PublicBusinessDto"];
+                        "application/json": components["schemas"]["PublicBusinessDto"];
+                        "text/json": components["schemas"]["PublicBusinessDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -3196,7 +3493,14 @@ export interface components {
             id: string;
             code: string;
             name: string;
+            sectionCode: string;
+            sectionName: string;
+            divisionCode: string;
+            groupCode: string;
             isActive: boolean;
+            requiresSectorLicence: boolean;
+            licensingAuthority: null | string;
+            riskLevel: string;
             /** Format: date-time */
             createdAtUtc: string;
             /** Format: date-time */
@@ -3238,6 +3542,8 @@ export interface components {
             /** Format: date-time */
             appointedDate?: null | string;
             notes?: null | string;
+            /** Format: double */
+            capitalContribution?: null | number | string;
         };
         AddBusinessRepresentativeResult: {
             /** Format: uuid */
@@ -3253,6 +3559,8 @@ export interface components {
             /** Format: date-time */
             revokedDate: null | string;
             notes: null | string;
+            /** Format: double */
+            capitalContribution: null | number | string;
         };
         AddressDto: {
             municipality: string;
@@ -3288,6 +3596,8 @@ export interface components {
             activities: components["schemas"]["ProposedActivityDto"][];
             people: components["schemas"]["ProposedPersonDto"][];
             missing: string[];
+            /** Format: double */
+            shareCapital: null | number | string;
         };
         ApplicationRequest: {
             legalName: string;
@@ -3296,6 +3606,8 @@ export interface components {
             address: components["schemas"]["AddressRequest"];
             activities: components["schemas"]["ActivityRequest"][];
             people: components["schemas"]["PersonRequest"][];
+            /** Format: double */
+            shareCapital?: null | number | string;
         };
         AssignCaseRequest: {
             /** Format: uuid */
@@ -3342,6 +3654,9 @@ export interface components {
             /** Format: date-time */
             commencementDeclaredAtUtc?: null | string;
             commencementDeclaredBy?: null | string;
+            /** Format: double */
+            shareCapital?: null | number | string;
+            taxIdentificationNumber?: null | string;
         };
         BusinessRecordHistoryDto: {
             /** Format: uuid */
@@ -3381,6 +3696,8 @@ export interface components {
             /** Format: date-time */
             revokedDate: null | string;
             notes: null | string;
+            /** Format: double */
+            capitalContribution: null | number | string;
         };
         CaseAssignmentDto: {
             /** Format: uuid */
@@ -3493,6 +3810,21 @@ export interface components {
             dueAtUtc: null | string;
             deadlineState: null | string;
         };
+        ClassificationDivisionDto: {
+            code: string;
+            name: string;
+            groups: components["schemas"]["ClassificationGroupDto"][];
+        };
+        ClassificationGroupDto: {
+            code: string;
+            name: string;
+            classes: components["schemas"]["ActivityDto"][];
+        };
+        ClassificationSectionDto: {
+            code: string;
+            name: string;
+            divisions: components["schemas"]["ClassificationDivisionDto"][];
+        };
         CompletenessReviewDto: {
             /** Format: uuid */
             id: string;
@@ -3529,10 +3861,6 @@ export interface components {
             businessRecordId: string;
             activities: components["schemas"]["ActivityRequest"][];
             notes?: null | string;
-        };
-        CreateActivityRequest: {
-            code: string;
-            name: string;
         };
         CreateAmendmentCaseRequest: {
             /** Format: uuid */
@@ -3741,6 +4069,11 @@ export interface components {
         };
         /** Format: binary */
         IFormFile: string;
+        IssuedCertificateResult: {
+            /** Format: uuid */
+            documentId: string;
+            fileName: string;
+        };
         LoginRequest: {
             email: string;
             password: string;
@@ -3812,6 +4145,8 @@ export interface components {
             identificationNumber: string;
             role: string;
             nationality: null | string;
+            /** Format: double */
+            capitalContribution?: null | number | string;
         };
         ProblemDetails: {
             type?: null | string;
@@ -3847,6 +4182,26 @@ export interface components {
             identificationNumber: string;
             role: string;
             nationality: null | string;
+            /** Format: double */
+            capitalContribution: null | number | string;
+        };
+        PublicActivityDto: {
+            code: string;
+            description: string;
+            isPrimary: boolean;
+        };
+        PublicBusinessDto: {
+            businessNumber: string;
+            legalName: string;
+            businessType: string;
+            status: string;
+            /** Format: date-time */
+            registeredAtUtc: string;
+            /** Format: date-time */
+            activeSinceUtc: null | string;
+            /** Format: date-time */
+            expiresAtUtc: null | string;
+            activities: components["schemas"]["PublicActivityDto"][];
         };
         PublicNameDto: {
             name: string;
@@ -3919,12 +4274,17 @@ export interface components {
             authenticated: boolean;
             user: null | components["schemas"]["LoginResponse"];
         };
+        SetTinRequest: {
+            tin: string;
+        };
         SuspendBusinessRecordRequest: {
             reason: string;
         };
         UpdateActivityRequest: {
-            code: string;
-            name: string;
+            /** @default false */
+            requiresSectorLicence: boolean;
+            licensingAuthority?: null | string;
+            riskLevel?: null | string;
         };
         UpdateBusinessRecordRequest: {
             legalName: string;

@@ -1,16 +1,23 @@
 "use client";
 
-import { DataTable, type Column } from "@/components/common/DataTable";
+import { ClassificationTree, classesOf } from "@/components/classification/ClassificationTree";
 import { Card, Dialog, EmptyState, ErrorState, LoadingBlock, PageHeader } from "@/components/common/Page";
 import { useToast } from "@/components/common/Toast";
-import { TextField } from "@/components/form/Field";
+import { SelectField, TextField } from "@/components/form/Field";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
 import { useAuth } from "@/lib/auth";
-import { useActivities, useActivityActions, type Activity } from "@/lib/queries";
+import { useActivityActions, useClassification, type Activity } from "@/lib/queries";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
+/** Mirrors ActivityRiskLevel (Ministry of Commerce and Industry risk classes; provisional). */
+const RISK_LEVELS = ["Unclassified", "Low", "Medium", "High"] as const;
+
+/**
+ * The Classificação das Atividades Económicas de Timor-Leste (Decree-Law 83/2022), browsed the way the
+ * decree lists it. Codes and names belong to the decree; administrators add licensing guidance or retire a class.
+ */
 export default function ActivitiesPage() {
   const t = useTranslations("activities");
   const tCommon = useTranslations("common");
@@ -19,8 +26,8 @@ export default function ActivitiesPage() {
   const actions = useActivityActions();
 
   const [showRetired, setShowRetired] = useState(false);
-  const { data, isLoading, error, refetch } = useActivities(showRetired);
-  const [editing, setEditing] = useState<Activity | "new" | null>(null);
+  const { data, isLoading, error, refetch } = useClassification(showRetired);
+  const [editing, setEditing] = useState<Activity | null>(null);
   const [retiring, setRetiring] = useState<Activity | null>(null);
 
   if (!can("manageActivities")) {
@@ -31,7 +38,8 @@ export default function ActivitiesPage() {
     );
   }
 
-  const rows = data ?? [];
+  const sections = data ?? [];
+  const divisions = sections.flatMap((s) => s.divisions);
 
   const setStatus = async (activity: Activity) => {
     try {
@@ -47,48 +55,45 @@ export default function ActivitiesPage() {
     }
   };
 
-  const columns: Column<Activity>[] = [
-    {
-      key: "code",
-      header: t("col.code"),
-      cell: (a) => <span className="font-mono text-theme-xs text-gray-500">{a.code}</span>,
-    },
-    { key: "name", header: t("col.name"), cell: (a) => a.name },
-    {
-      key: "status",
-      header: t("col.status"),
-      cell: (a) => (
-        <Badge size="sm" color={a.isActive ? "success" : "light"}>
-          {a.isActive ? t("statusActive") : t("statusRetired")}
+  const classActions = (a: Activity) => (
+    <>
+      {a.requiresSectorLicence && (
+        <Badge size="sm" color="warning">
+          {a.licensingAuthority ?? t("licenceRequired")}
         </Badge>
-      ),
-    },
-    {
-      key: "actions",
-      header: <span className="sr-only">{tCommon("actions")}</span>,
-      className: "text-end",
-      cell: (a) => (
-        <div className="flex justify-end gap-2">
-          <Button size="sm" variant="outline" onClick={() => setEditing(a)}>
-            {tCommon("edit")}
-          </Button>
-          <Button size="sm" variant="ghost" onClick={() => setRetiring(a)}>
-            {a.isActive ? t("retire") : t("reactivate")}
-          </Button>
-        </div>
-      ),
-    },
-  ];
+      )}
+      {a.riskLevel !== "Unclassified" && (
+        <Badge size="sm" color="light">
+          {t(`risk.${a.riskLevel}`)}
+        </Badge>
+      )}
+      {!a.isActive && (
+        <Badge size="sm" color="light">
+          {t("statusRetired")}
+        </Badge>
+      )}
+      <Button size="sm" variant="outline" onClick={() => setEditing(a)}>
+        {t("editLicensing")}
+      </Button>
+      <Button size="sm" variant="ghost" onClick={() => setRetiring(a)}>
+        {a.isActive ? t("retire") : t("reactivate")}
+      </Button>
+    </>
+  );
 
   return (
     <>
-      <PageHeader
-        title={t("title")}
-        description={t("subtitle")}
-        actions={<Button onClick={() => setEditing("new")}>{t("add")}</Button>}
-      />
-      <Card bodyClassName="p-0">
-        <div className="flex items-center justify-between gap-3 border-b border-gray-100 p-4 dark:border-gray-800">
+      <PageHeader title={t("title")} description={t("subtitle")} />
+      <Card>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-theme-xs text-gray-500">
+            {t("summary", {
+              sections: sections.length,
+              divisions: divisions.length,
+              groups: divisions.reduce((n, d) => n + d.groups.length, 0),
+              classes: classesOf(sections).length,
+            })}
+          </p>
           <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
             <input
               type="checkbox"
@@ -101,25 +106,15 @@ export default function ActivitiesPage() {
         </div>
 
         {isLoading ? (
-          <div className="p-5">
-            <LoadingBlock rows={5} />
-          </div>
+          <LoadingBlock rows={6} />
         ) : error ? (
           <ErrorState error={error} onRetry={() => refetch()} />
-        ) : rows.length === 0 ? (
-          <EmptyState message={t("empty")} />
         ) : (
-          <DataTable caption={t("title")} columns={columns} rows={rows} rowKey={(a) => a.id} />
+          <ClassificationTree sections={sections} renderActions={classActions} />
         )}
       </Card>
 
-      {editing && (
-        <ActivityDialog
-          activity={editing === "new" ? null : editing}
-          onClose={() => setEditing(null)}
-          onSaved={() => setEditing(null)}
-        />
-      )}
+      {editing && <LicensingDialog activity={editing} onClose={() => setEditing(null)} />}
 
       {retiring && (
         <Dialog
@@ -149,32 +144,27 @@ export default function ActivitiesPage() {
   );
 }
 
-function ActivityDialog({
-  activity,
-  onClose,
-  onSaved,
-}: {
-  activity: Activity | null;
-  onClose: () => void;
-  onSaved: () => void;
-}) {
+function LicensingDialog({ activity, onClose }: { activity: Activity; onClose: () => void }) {
   const t = useTranslations("activities");
   const tCommon = useTranslations("common");
   const toast = useToast();
   const actions = useActivityActions();
-  const [code, setCode] = useState(activity?.code ?? "");
-  const [name, setName] = useState(activity?.name ?? "");
+  const [licence, setLicence] = useState(activity.requiresSectorLicence);
+  const [authority, setAuthority] = useState(activity.licensingAuthority ?? "");
+  const [risk, setRisk] = useState(activity.riskLevel);
 
   const save = async () => {
     try {
-      if (activity) {
-        await actions.update.mutateAsync({ id: activity.id, body: { code: code.trim(), name: name.trim() } });
-        toast.success(t("updated"));
-      } else {
-        await actions.create.mutateAsync({ code: code.trim(), name: name.trim() });
-        toast.success(t("created"));
-      }
-      onSaved();
+      await actions.update.mutateAsync({
+        id: activity.id,
+        body: {
+          requiresSectorLicence: licence,
+          licensingAuthority: licence ? authority.trim() || null : null,
+          riskLevel: risk,
+        },
+      });
+      toast.success(t("updated"));
+      onClose();
     } catch (e) {
       toast.error(e);
     }
@@ -184,25 +174,39 @@ function ActivityDialog({
     <Dialog
       open
       onClose={onClose}
-      title={activity ? t("dialog.editTitle") : t("dialog.addTitle")}
+      title={t("dialog.editTitle")}
+      description={`${activity.code} — ${activity.name}`}
       footer={
         <>
           <Button variant="outline" onClick={onClose}>
             {tCommon("cancel")}
           </Button>
-          <Button onClick={save} loading={actions.create.isPending || actions.update.isPending} disabled={!code.trim() || !name.trim()}>
+          <Button onClick={save} loading={actions.update.isPending}>
             {t("dialog.save")}
           </Button>
         </>
       }
     >
-      <TextField label={t("dialog.code")} hint={t("dialog.codeHint")} maxLength={20} value={code} onChange={setCode} />
-      <TextField
-        label={t("dialog.name")}
-        placeholder={t("dialog.namePlaceholder")}
-        maxLength={500}
-        value={name}
-        onChange={setName}
+      <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+        <input type="checkbox" checked={licence} onChange={(e) => setLicence(e.target.checked)} className="size-4 accent-brand-500" />
+        {t("dialog.licence")}
+      </label>
+      {licence && (
+        <TextField
+          label={t("dialog.authority")}
+          placeholder={t("dialog.authorityPlaceholder")}
+          optional
+          maxLength={200}
+          value={authority}
+          onChange={setAuthority}
+        />
+      )}
+      <SelectField
+        label={t("dialog.risk")}
+        hint={t("dialog.riskHint")}
+        value={risk}
+        onChange={setRisk}
+        options={RISK_LEVELS.map((r) => ({ value: r, label: r === "Unclassified" ? t("risk.unclassified") : t(`risk.${r}`) }))}
       />
     </Dialog>
   );

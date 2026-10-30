@@ -96,15 +96,26 @@ public sealed class ProposedPerson
     public string IdentificationNumber { get; private set; } = string.Empty;
     public string Role { get; private set; } = string.Empty;
     public string? Nationality { get; private set; }
+    /// <summary>Amount of share capital this person contributes (their quota or shares); null for non-owners.</summary>
+    public decimal? CapitalContribution { get; private set; }
 
     private ProposedPerson() { } // EF Core
 
-    public ProposedPerson(string fullName, string identificationNumber, string role, string? nationality)
+    public ProposedPerson(
+        string fullName,
+        string identificationNumber,
+        string role,
+        string? nationality,
+        decimal? capitalContribution = null)
     {
+        if (capitalContribution <= 0)
+            throw new ArgumentException("A capital contribution must be greater than zero.", nameof(capitalContribution));
+
         Id = Guid.NewGuid();
         FullName = Guard.Required(fullName, nameof(fullName), 200);
         IdentificationNumber = Guard.Required(identificationNumber, nameof(identificationNumber), 50);
         Role = Guard.Required(role, nameof(role), 100);
         Nationality = Guard.Optional(nationality, nameof(nationality), 100);
+        CapitalContribution = capitalContribution;
     }
 }

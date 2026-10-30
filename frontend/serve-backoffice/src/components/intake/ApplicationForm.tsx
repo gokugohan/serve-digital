@@ -1,6 +1,7 @@
 "use client";
 
 import { EmptyState, RecordStatusBadge } from "@/components/common/Page";
+import { ActivityPicker } from "@/components/form/ActivityPicker";
 import { ChoiceGroup, SelectField, TextField } from "@/components/form/Field";
 import Button from "@/components/ui/button/Button";
 import { Link } from "@/i18n/navigation";
@@ -8,12 +9,14 @@ import type { Schemas } from "@/lib/api/client";
 import {
   APPLICANT_CAPACITIES,
   BUSINESS_TYPES,
+  CAPITAL_RULES,
   ID_DOCUMENT_TYPES,
   MUNICIPALITIES,
+  parseAmount,
   PERSON_ROLES,
 } from "@/lib/domain";
 import { IssueNameDialog } from "@/components/names/NameParts";
-import { formatDate } from "@/lib/format";
+import { formatAmount, formatDate } from "@/lib/format";
 import { useActivities, useDuplicateNames, useNameReservations, type ApplicationInput } from "@/lib/queries";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -22,7 +25,13 @@ import { useState } from "react";
 
 /** `activityCode`/`description` are copied from the selected catalog entry, for display only. */
 export type Activity = { economicActivityId: string; activityCode: string; description: string; isPrimary: boolean };
-export type Person = { fullName: string; identificationNumber: string; role: string; nationality: string };
+export type Person = {
+  fullName: string;
+  identificationNumber: string;
+  role: string;
+  nationality: string;
+  capitalContribution: string;
+};
 
 export type ApplicationFormState = {
   legalName: string;
@@ -36,6 +45,7 @@ export type ApplicationFormState = {
     capacity: string;
   };
   address: { municipality: string; administrativePost: string; suco: string; streetAddress: string };
+  shareCapital: string;
   activities: Activity[];
   people: Person[];
 };
@@ -46,7 +56,13 @@ export const emptyActivity = (isPrimary = false): Activity => ({
   description: "",
   isPrimary,
 });
-export const emptyPerson = (): Person => ({ fullName: "", identificationNumber: "", role: "Owner", nationality: "" });
+export const emptyPerson = (): Person => ({
+  fullName: "",
+  identificationNumber: "",
+  role: "Owner",
+  nationality: "",
+  capitalContribution: "",
+});
 
 export const emptyForm = (): ApplicationFormState => ({
   legalName: "",
@@ -60,6 +76,7 @@ export const emptyForm = (): ApplicationFormState => ({
     capacity: "Owner",
   },
   address: { municipality: "", administrativePost: "", suco: "", streetAddress: "" },
+  shareCapital: "",
   activities: [emptyActivity(true)],
   people: [],
 });
@@ -89,6 +106,7 @@ export function fromApplication(app: Schemas["CaseDetailDto"]): ApplicationFormS
           streetAddress: d.address.streetAddress,
         }
       : base.address,
+    shareCapital: d.shareCapital == null ? "" : String(d.shareCapital),
     activities: d.activities.length
       ? d.activities.map((a) => ({
           economicActivityId: a.economicActivityId,
@@ -102,6 +120,7 @@ export function fromApplication(app: Schemas["CaseDetailDto"]): ApplicationFormS
       identificationNumber: p.identificationNumber,
       role: p.role,
       nationality: p.nationality ?? "",
+      capitalContribution: p.capitalContribution == null ? "" : String(p.capitalContribution),
     })),
   };
 }
@@ -127,6 +146,7 @@ export function toRequest(s: ApplicationFormState): ApplicationInput {
       suco: blankToNull(s.address.suco),
       streetAddress: s.address.streetAddress.trim(),
     },
+    shareCapital: CAPITAL_RULES[s.businessType] ? parseAmount(s.shareCapital) : null,
     activities: s.activities
       .filter((a) => a.economicActivityId)
       .map((a) => ({ economicActivityId: a.economicActivityId, isPrimary: a.isPrimary })),
@@ -137,6 +157,7 @@ export function toRequest(s: ApplicationFormState): ApplicationInput {
         identificationNumber: p.identificationNumber.trim(),
         role: p.role,
         nationality: blankToNull(p.nationality),
+        capitalContribution: CAPITAL_RULES[s.businessType] ? parseAmount(p.capitalContribution) : null,
       })),
   };
 }
@@ -149,7 +170,11 @@ export type Errors = Record<string, string>;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Mirrors the domain rules (ApplicantDetails, BusinessAddress, MissingApplicationDetails). */
-export function validate(section: Section, s: ApplicationFormState, msg: (key: string) => string): Errors {
+export function validate(
+  section: Section,
+  s: ApplicationFormState,
+  msg: (key: string, values?: Record<string, string | number>) => string,
+): Errors {
   const e: Errors = {};
   const req = (key: string, value: string) => {
     if (!value.trim()) e[key] = msg("required");
@@ -165,6 +190,11 @@ export function validate(section: Section, s: ApplicationFormState, msg: (key: s
     req("businessType", s.businessType);
     req("address.municipality", s.address.municipality);
     req("address.streetAddress", s.address.streetAddress);
+    if (CAPITAL_RULES[s.businessType]) {
+      const capital = parseAmount(s.shareCapital);
+      if (capital === null) e["shareCapital"] = msg("required");
+      else if (!(capital > 0)) e["shareCapital"] = msg("amount");
+    }
   }
   if (section === "activities") {
     const rows = s.activities.filter((a) => a.economicActivityId);
@@ -183,6 +213,21 @@ export function validate(section: Section, s: ApplicationFormState, msg: (key: s
         req(`people.${i}.identificationNumber`, p.identificationNumber);
       }
     });
+    const rule = CAPITAL_RULES[s.businessType];
+    if (rule && rows.length > 0) {
+      const amounts = rows.map((p) => parseAmount(p.capitalContribution));
+      s.people.forEach((p, i) => {
+        const a = parseAmount(p.capitalContribution);
+        if (a !== null && !(a > 0)) e[`people.${i}.capitalContribution`] = msg("amount");
+      });
+      const owners = amounts.filter((a): a is number => a !== null && a > 0);
+      const capital = parseAmount(s.shareCapital) ?? 0;
+      const total = owners.reduce((sum, a) => sum + a, 0);
+      if (rule.exactlyOne ? owners.length !== 1 : owners.length < rule.minOwners)
+        e["people"] = msg(rule.exactlyOne ? "oneOwner" : "owners", { count: rule.minOwners });
+      else if (Math.round(total * 100) !== Math.round(capital * 100))
+        e["people"] = msg("capitalSum", { total: total.toLocaleString(), capital: capital.toLocaleString() });
+    }
   }
   return e;
 }
@@ -295,6 +340,19 @@ export function BusinessSection({ value, onChange, errors }: SectionProps) {
         )}
       </div>
 
+      {CAPITAL_RULES[value.businessType] && (
+        <TextField
+          className="sm:max-w-xs"
+          label={t("shareCapital")}
+          hint={t("shareCapitalHint")}
+          inputMode="decimal"
+          maxLength={20}
+          value={value.shareCapital}
+          onChange={(v) => onChange({ ...value, shareCapital: v })}
+          error={errors["shareCapital"]}
+        />
+      )}
+
       <fieldset className="grid gap-5 sm:grid-cols-3">
         <legend className="mb-3 text-sm font-semibold text-gray-800 dark:text-white/90">{t("address")}</legend>
         <SelectField
@@ -386,10 +444,21 @@ function NameCertificateStatus({ name, holder }: { name: string; holder: string 
   );
 }
 
+/** Licensing is outside SERVE, but the applicant should hear about it before registering. */
+export function LicenceNote({ activity }: { activity?: { requiresSectorLicence: boolean; licensingAuthority?: string | null } }) {
+  const t = useTranslations("intake.activities");
+  if (!activity?.requiresSectorLicence) return null;
+  return (
+    <p className="mt-2 rounded-lg bg-warning-50 px-3 py-2 text-theme-xs text-warning-700 dark:bg-warning-500/10 dark:text-warning-500">
+      {activity.licensingAuthority ? t("licence", { authority: activity.licensingAuthority }) : t("licenceUnknown")}
+    </p>
+  );
+}
+
 export function ActivitiesSection({ value, onChange, errors }: SectionProps) {
   const t = useTranslations("intake.activities");
   const { data: catalog, isLoading } = useActivities();
-  const options = (catalog ?? []).map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` }));
+  const byId = new Map((catalog ?? []).map((c) => [c.id, c]));
 
   const update = (i: number, patch: Partial<Activity>) =>
     onChange({
@@ -409,7 +478,7 @@ export function ActivitiesSection({ value, onChange, errors }: SectionProps) {
     });
   };
 
-  if (!isLoading && options.length === 0) {
+  if (!isLoading && !catalog?.length) {
     return <EmptyState message={t("empty")} />;
   }
 
@@ -423,14 +492,14 @@ export function ActivitiesSection({ value, onChange, errors }: SectionProps) {
       {value.activities.map((a, i) => (
         <fieldset key={i} className="rounded-xl border border-gray-200 p-4 dark:border-gray-800">
           <legend className="px-1 text-theme-xs font-medium text-gray-500">{t("item", { n: i + 1 })}</legend>
-          <SelectField
+          <ActivityPicker
             label={t("select")}
             placeholder={t("placeholder")}
             value={a.economicActivityId}
             onChange={(v) => selectActivity(i, v)}
-            options={options}
             error={errors[`activities.${i}.economicActivityId`]}
           />
+          <LicenceNote activity={byId.get(a.economicActivityId)} />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
               <input
@@ -469,6 +538,7 @@ export function ActivitiesSection({ value, onChange, errors }: SectionProps) {
 
 export function PeopleSection({ value, onChange, errors }: SectionProps) {
   const t = useTranslations("intake.people");
+  const capitalRule = CAPITAL_RULES[value.businessType];
   const tRole = useTranslations("personRole");
   const update = (i: number, patch: Partial<Person>) =>
     onChange({ ...value, people: value.people.map((p, j) => (j === i ? { ...p, ...patch } : p)) });
@@ -486,6 +556,7 @@ export function PeopleSection({ value, onChange, errors }: SectionProps) {
           identificationNumber: value.applicant.identificationNumber,
           role: value.applicant.capacity === "Director" ? "Director" : value.applicant.capacity === "Owner" ? "Owner" : "LegalRepresentative",
           nationality: "",
+          capitalContribution: "",
         },
       ],
     });
@@ -528,6 +599,18 @@ export function PeopleSection({ value, onChange, errors }: SectionProps) {
               value={p.nationality}
               onChange={(v) => update(i, { nationality: v })}
             />
+            {capitalRule && (
+              <TextField
+                label={t("contribution")}
+                hint={t("contributionHint")}
+                optional
+                inputMode="decimal"
+                maxLength={20}
+                value={p.capitalContribution}
+                onChange={(v) => update(i, { capitalContribution: v })}
+                error={errors[`people.${i}.capitalContribution`]}
+              />
+            )}
           </div>
           <Button
             size="sm"
@@ -596,6 +679,11 @@ export function ApplicationSummary({
         <p className="mt-1 text-gray-600 dark:text-gray-300">
           {t("address")}: {address || t("none")}
         </p>
+        {value.shareCapital != null && (
+          <p className="text-gray-600 dark:text-gray-300">
+            {t("shareCapital")}: {formatAmount(value.shareCapital)}
+          </p>
+        )}
       </SummaryBlock>
       <SummaryBlock title={t("activities")} editLabel={tIntake("review.edit")} onEdit={onEdit && (() => onEdit("activities"))}>
         {value.activities.length === 0 ? (
@@ -622,6 +710,7 @@ export function ApplicationSummary({
                 <span className="text-gray-500">
                   · {label(tRole, p.role)} · {p.identificationNumber}
                   {p.nationality ? ` · ${p.nationality}` : ""}
+                  {p.capitalContribution != null ? ` · ${t("contribution", { amount: formatAmount(p.capitalContribution) })}` : ""}
                 </span>
               </li>
             ))}

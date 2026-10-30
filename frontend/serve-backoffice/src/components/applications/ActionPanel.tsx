@@ -8,13 +8,21 @@ import { Link } from "@/i18n/navigation";
 import { num, type Schemas } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
 import { formatDate } from "@/lib/format";
-import { useApplicationActions, useDocumentChecklist, useDocuments, useUserDirectory } from "@/lib/queries";
+import {
+  useApplicationActions,
+  useDocumentChecklist,
+  useDocuments,
+  useIssueCertificate,
+  useUserDirectory,
+} from "@/lib/queries";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 type Application = Schemas["CaseDetailDto"];
 
 const FINAL = ["Approved", "Rejected", "Closed"];
+/** Changes SERVE records as an averbamento (mirrors IssueCertificateHandler). */
+const ENDORSED_CASE_TYPES = ["Amendment", "ActivityAddition", "Renewal"];
 
 /**
  * The workflow steps available for an application. Each step appears only in the
@@ -39,10 +47,16 @@ export default function ActionPanel({ application }: { application: Application 
   const canCorrect = can("manageApplications") && ["Submitted", "CompletenessCheck", "InReview"].includes(s);
   const canDecide = can("recordDecisions") && s === "AwaitingDecision" && !ownWork;
   const canCertificate = can("manageApplications") && s !== "Draft";
+  const approved = s === "Approved" || (s === "Closed" && application.decisions.some((d) => d.outcome === "Approved"));
+  // Approved changes are endorsed on the registration; a new registration's certificate is issued from the business
+  const canEndorse =
+    can("manageApplications") && approved && ENDORSED_CASE_TYPES.includes(application.caseType) && !!application.businessRecordId;
+  const registrationIssued = approved && application.caseType === "NewRegistration" && !!application.businessRecordId;
 
   const roleBlocked = s === "AwaitingDecision" && !can("recordDecisions");
   const dutyBlocked = s === "AwaitingDecision" && can("recordDecisions") && ownWork;
-  const nothing = !canSubmit && !canAssign && !canCompleteness && !canReview && !canCorrect && !canDecide;
+  const nothing =
+    !canSubmit && !canAssign && !canCompleteness && !canReview && !canCorrect && !canDecide && !canEndorse && !registrationIssued;
 
   return (
     <div className="space-y-6">
@@ -62,6 +76,8 @@ export default function ActionPanel({ application }: { application: Application 
       {canDecide && <DecisionStep application={application} />}
       {canCorrect && <CorrectionStep application={application} />}
       {canAssign && <AssignStep application={application} />}
+      {canEndorse && <EndorsementStep application={application} />}
+      {registrationIssued && <RegistrationCertificateStep businessRecordId={application.businessRecordId!} />}
       {canCertificate && <CertificateStep application={application} />}
     </div>
   );
@@ -497,6 +513,51 @@ function AssignStep({ application }: { application: Application }) {
         {t("submit")}
       </Button>
     </StepCard>
+  );
+}
+
+function EndorsementStep({ application }: { application: Application }) {
+  const t = useTranslations("application.endorsement");
+  const toast = useToast();
+  const { endorsement } = useIssueCertificate();
+
+  const submit = async () => {
+    try {
+      await endorsement.mutateAsync(application.id);
+      toast.success(t("done"));
+    } catch (e) {
+      toast.error(e);
+    }
+  };
+
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-5 py-4 dark:border-gray-800 dark:bg-white/3">
+      <div>
+        <p className="text-sm font-semibold text-gray-800 dark:text-white/90">{t("title")}</p>
+        <p className="text-theme-sm text-gray-500 dark:text-gray-400">{t("help")}</p>
+      </div>
+      <Button onClick={submit} loading={endorsement.isPending}>
+        {t("submit")}
+      </Button>
+    </div>
+  );
+}
+
+function RegistrationCertificateStep({ businessRecordId }: { businessRecordId: string }) {
+  const t = useTranslations("application.registrationCertificate");
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-5 py-4 dark:border-gray-800 dark:bg-white/3">
+      <div>
+        <p className="text-sm font-semibold text-gray-800 dark:text-white/90">{t("title")}</p>
+        <p className="text-theme-sm text-gray-500 dark:text-gray-400">{t("help")}</p>
+      </div>
+      <Link
+        href={`/register/${businessRecordId}`}
+        className="inline-flex h-10 items-center rounded-lg px-4 text-sm font-medium text-gray-700 ring-1 ring-gray-300 ring-inset hover:bg-gray-50 dark:text-gray-300 dark:ring-gray-700 dark:hover:bg-white/3"
+      >
+        {t("action")}
+      </Link>
+    </div>
   );
 }
 

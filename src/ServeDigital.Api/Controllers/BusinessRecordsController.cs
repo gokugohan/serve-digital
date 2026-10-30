@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ServeDigital.Application.Authorization;
 using ServeDigital.Application.BusinessRecords.Commands.DeclareCommencement;
+using ServeDigital.Application.BusinessRecords.Commands.SetTaxIdentificationNumber;
 using ServeDigital.Application.BusinessRecords.Commands.ActivateBusinessRecord;
 using ServeDigital.Application.BusinessRecords.Commands.CreateBusinessRecord;
 using ServeDigital.Application.BusinessRecords.Commands.RevokeBusinessRecord;
@@ -32,6 +33,7 @@ public class BusinessRecordsController : ControllerBase
     private readonly UpdateBusinessRecordHandler _updateHandler;
     private readonly ActivateBusinessRecordHandler _activateHandler;
     private readonly DeclareCommencementHandler _commencementHandler;
+    private readonly SetTaxIdentificationNumberHandler _tinHandler;
     private readonly SuspendBusinessRecordHandler _suspendHandler;
     private readonly RevokeBusinessRecordHandler _revokeHandler;
     private readonly AddBusinessActivityHandler _addActivityHandler;
@@ -50,6 +52,7 @@ public class BusinessRecordsController : ControllerBase
         UpdateBusinessRecordHandler updateHandler,
         ActivateBusinessRecordHandler activateHandler,
         DeclareCommencementHandler commencementHandler,
+        SetTaxIdentificationNumberHandler tinHandler,
         SuspendBusinessRecordHandler suspendHandler,
         RevokeBusinessRecordHandler revokeHandler,
         AddBusinessActivityHandler addActivityHandler,
@@ -67,6 +70,7 @@ public class BusinessRecordsController : ControllerBase
         _updateHandler = updateHandler;
         _activateHandler = activateHandler;
         _commencementHandler = commencementHandler;
+        _tinHandler = tinHandler;
         _suspendHandler = suspendHandler;
         _revokeHandler = revokeHandler;
         _addActivityHandler = addActivityHandler;
@@ -258,6 +262,41 @@ public class BusinessRecordsController : ControllerBase
         {
             await _commencementHandler.HandleAsync(new DeclareCommencementCommand(id, request.SignedBy, userId), cancellationToken);
             return Ok(new { message = "Commencement declared; the business is active." });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { error = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    // ── PUT /api/v1/business-records/{id}/tin ─────────────────────────────────
+
+    /// <summary>Records the Taxpayer Identification Number (TIN) issued by the tax authority (ATTL).</summary>
+    [HttpPut("{id:guid}/tin")]
+    [Authorize(Policy = Policies.CanManageBusinessRecords)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> SetTin(
+        Guid id,
+        [FromBody] SetTinRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        try
+        {
+            await _tinHandler.HandleAsync(new SetTaxIdentificationNumberCommand(id, request.Tin, GetCurrentUserId()), cancellationToken);
+            return Ok(new { message = "TIN recorded." });
         }
         catch (KeyNotFoundException ex)
         {
@@ -540,7 +579,8 @@ public class BusinessRecordsController : ControllerBase
                 request.Role,
                 request.AppointedDate ?? DateTime.UtcNow.Date,
                 request.Notes,
-                userId);
+                userId,
+                request.CapitalContribution);
 
             var result = await _addRepHandler.HandleAsync(command, cancellationToken);
             return StatusCode(StatusCodes.Status201Created, result);
@@ -626,6 +666,8 @@ public sealed record SuspendBusinessRecordRequest(
 public sealed record RevokeBusinessRecordRequest(
     [Required][MaxLength(1000)] string Reason);
 
+public sealed record SetTinRequest([Required][MaxLength(30)] string Tin);
+
 public sealed record DeclareCommencementRequest([Required][MaxLength(200)] string SignedBy);
 
 public sealed record AddBusinessActivityRequest(
@@ -638,7 +680,8 @@ public sealed record AddBusinessRepresentativeRequest(
     [Required][MaxLength(50)] string IdentificationNumber,
     [Required][MaxLength(100)] string Role,
     DateTime? AppointedDate = null,
-    [MaxLength(1000)] string? Notes = null);
+    [MaxLength(1000)] string? Notes = null,
+    [Range(0.01, 1_000_000_000)] decimal? CapitalContribution = null);
 
 public sealed record RevokeBusinessRepresentativeRequest(
     DateTime? RevokedDate = null,

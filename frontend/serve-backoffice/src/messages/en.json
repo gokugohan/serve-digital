@@ -139,8 +139,11 @@
     "ForeignIncorporation": "Parent company documents (legalised and translated)",
     "PowerOfAttorney": "Power of attorney",
     "SupportingDocument": "Supporting document",
-    "ProvisionalRegistrationCertificate": "Provisional registration certificate",
-    "Other": "Other"
+    "ProvisionalRegistrationCertificate": "Case summary (not a certificate)",
+    "Other": "Other",
+    "RegistrationCertificate": "Registration certificate",
+    "Endorsement": "Endorsement (averbamento)",
+    "ActivityAuthorization": "Activity authorization"
   },
   "activity": {
     "Case": {
@@ -335,10 +338,10 @@
       "doneRejected": "Rejected. The reasons have been recorded."
     },
     "certificate": {
-      "title": "Provisional certificate",
-      "help": "Generates a provisional registration summary with the required disclaimer.",
-      "submit": "Generate certificate",
-      "done": "Certificate generated. It is listed under Documents."
+      "title": "Case summary",
+      "help": "A plain-text summary of the application for internal review. It is not a certificate.",
+      "submit": "Generate summary",
+      "done": "Summary generated. It is listed under Documents."
     },
     "corrections": "Requested corrections",
     "history": {
@@ -375,7 +378,9 @@
       "edit": "Edit application",
       "incomplete": "Not ready to submit",
       "incompleteHelp": "Still needed: {items}.",
-      "requestedActivities": "Activities to add"
+      "requestedActivities": "Activities to add",
+      "shareCapital": "Share capital",
+      "contribution": "contributes {amount}"
     },
     "submit": {
       "title": "Submit the application",
@@ -409,7 +414,18 @@
     "nameCertificate": "Name certificate",
     "noNameCertificate": "None",
     "receipt": "Receipt",
-    "collectionDue": "Decision due"
+    "collectionDue": "Decision due",
+    "endorsement": {
+      "title": "Endorsement (averbamento)",
+      "help": "Records this approved change against the registration. Each issue is a new copy with the same number; all copies are kept under Documents.",
+      "submit": "Issue endorsement",
+      "done": "Endorsement issued. Download it from Documents."
+    },
+    "registrationCertificate": {
+      "title": "Registration certificate",
+      "help": "Issue the Certidão do Registo Comercial from the business record when the owner collects it.",
+      "action": "Open the business record"
+    }
   },
   "register": {
     "title": "Business register",
@@ -438,7 +454,8 @@
       "activities": "Activities",
       "representatives": "Representatives",
       "history": "Change history",
-      "documents": "Documents"
+      "documents": "Documents",
+      "certificates": "Certificates"
     },
     "activities": {
       "empty": "No business activities recorded.",
@@ -467,7 +484,9 @@
       "removeTitle": "Remove representative",
       "removeReason": "Reason",
       "added": "Representative added.",
-      "removed": "Representative removed."
+      "removed": "Representative removed.",
+      "holds": "Holds {amount} of the share capital",
+      "contribution": "Capital contribution (USD)"
     },
     "history": {
       "empty": "No changes recorded.",
@@ -499,7 +518,38 @@
     "address": "Registered address",
     "commencement": "Commencement",
     "commencementBy": "Declared by {name} on {date}",
-    "commencementPending": "Certificate not yet collected"
+    "commencementPending": "Certificate not yet collected",
+    "shareCapital": "Share capital",
+    "tin": "Tax number (TIN)",
+    "tinPending": "Not recorded",
+    "tinRecord": "Record",
+    "tinTitle": "Tax identification number",
+    "tinHelp": "The TIN the tax authority (ATTL) issued to this business. SERVE does not issue it.",
+    "tinSaved": "TIN recorded.",
+    "certificates": {
+      "help": "Certificates are generated from the register as it stands now, with a QR code to the public verification page. Every issue is archived.",
+      "registration": {
+        "title": "Registration certificate",
+        "body": "Certidão do Registo Comercial (Decree-Law 16/2017 and Law 10/2017). Issue a copy when the owner collects it.",
+        "issue": "Issue certificate",
+        "done": "Registration certificate issued."
+      },
+      "authorization": {
+        "title": "Activity authorization",
+        "body": "Autorização para Exercício de Atividade Económica (Decree-Law 34/2017), at the highest risk level of the business's activities. Every activity needs a risk level in the activity classification.",
+        "issue": "Issue authorization",
+        "done": "Activity authorization issued."
+      },
+      "endorsements": {
+        "title": "Endorsements",
+        "body": "Averbamentos for approved amendments, activity additions and renewals. They are issued from each approved application."
+      },
+      "latest": "Latest copy issued {date}",
+      "none": "Not issued yet",
+      "noEndorsements": "No endorsements yet.",
+      "download": "Download PDF",
+      "unavailable": "Certificates can be issued once the business has a registration number and is pending collection or active."
+    }
   },
   "documents": {
     "title": "Documents",
@@ -586,7 +636,9 @@
     "Shareholder": "Shareholder",
     "Director": "Director",
     "Manager": "Manager",
-    "LegalRepresentative": "Legal representative"
+    "LegalRepresentative": "Legal representative",
+    "FiscalCouncilMember": "Fiscal council member",
+    "Secretary": "Company secretary"
   },
   "intake": {
     "title": "New business registration",
@@ -633,18 +685,22 @@
       "streetPlaceholder": "Street, number, building or landmark",
       "certificateValid": "Name certificate {number}, valid until {date}.",
       "certificateMissing": "No valid name certificate for this name yet. One is needed before submitting.",
-      "issueCertificate": "Issue certificate"
+      "issueCertificate": "Issue certificate",
+      "shareCapital": "Share capital (USD)",
+      "shareCapitalHint": "As stated in the articles of association. Shareholders' contributions must add up to it."
     },
     "activities": {
       "title": "What will the business do?",
-      "help": "Select each economic activity from the catalog. Mark one as the primary activity.",
+      "help": "Select each activity from the Classificação das Atividades Económicas de Timor-Leste (Decree-Law 83/2022). Mark one as the primary activity.",
       "select": "Activity",
       "placeholder": "Choose an activity",
-      "empty": "No activities in the catalog yet. An administrator needs to add some before applications can be captured.",
+      "empty": "The activity classification is not available. Contact an administrator.",
       "primary": "Primary activity",
       "add": "Add activity",
       "remove": "Remove",
-      "item": "Activity {n}"
+      "item": "Activity {n}",
+      "licence": "This activity also needs a licence from {authority} before the business may carry it out.",
+      "licenceUnknown": "This activity also needs a sector licence before the business may carry it out."
     },
     "people": {
       "title": "Owners and representatives",
@@ -656,7 +712,9 @@
       "add": "Add person",
       "addApplicant": "Add the applicant",
       "remove": "Remove",
-      "item": "Person {n}"
+      "item": "Person {n}",
+      "contribution": "Capital contribution (USD)",
+      "contributionHint": "For owners and shareholders: their quota or shares."
     },
     "review": {
       "title": "Check the application",
@@ -669,7 +727,11 @@
       "email": "Enter a valid email address.",
       "activities": "Add at least one activity.",
       "primary": "Mark one activity as primary.",
-      "people": "Add at least one owner or representative."
+      "people": "Add at least one owner or representative.",
+      "amount": "Enter an amount greater than zero.",
+      "owners": "Add at least {count} shareholders with a capital contribution.",
+      "oneOwner": "A single-shareholder company has exactly one shareholder with a capital contribution.",
+      "capitalSum": "Contributions add up to {total}, but the share capital is {capital}."
     },
     "edit": {
       "title": "Edit application",
@@ -678,36 +740,37 @@
     }
   },
   "activities": {
-    "title": "Activity catalog",
-    "subtitle": "Economic activities that officers and applicants select when registering a business.",
-    "add": "Add activity",
-    "col": {
-      "code": "Code",
-      "name": "Name",
-      "status": "Status"
-    },
+    "title": "Activity classification",
+    "subtitle": "The Classificação das Atividades Económicas de Timor-Leste (annex to Decree-Law 83/2022), arranged as the decree lists it: section, division, group, class. Codes and names are set by the decree; here you record sector-licence guidance or retire a class.",
     "statusActive": "Active",
     "statusRetired": "Retired",
-    "showRetired": "Show retired activities",
-    "empty": "No activities yet. Add the first one.",
+    "showRetired": "Show retired classes",
     "retire": "Retire",
     "reactivate": "Reactivate",
-    "retireConfirmTitle": "Retire this activity?",
+    "retireConfirmTitle": "Retire this class?",
     "retireConfirmBody": "Officers and applicants will no longer be able to select \"{name}\". Applications and businesses that already use it keep their record.",
-    "reactivateConfirmTitle": "Reactivate this activity?",
-    "created": "Activity added.",
-    "updated": "Activity updated.",
-    "retired": "Activity retired.",
-    "reactivated": "Activity reactivated.",
+    "reactivateConfirmTitle": "Reactivate this class?",
+    "updated": "Licensing guidance saved.",
+    "retired": "Class retired.",
+    "reactivated": "Class reactivated.",
     "dialog": {
-      "addTitle": "Add activity",
-      "editTitle": "Edit activity",
-      "code": "Code",
-      "codeHint": "A short internal code, e.g. 5610.",
-      "name": "Name",
-      "namePlaceholder": "e.g. Restaurant and café",
-      "save": "Save"
-    }
+      "editTitle": "Licensing guidance",
+      "save": "Save",
+      "licence": "Also needs a sector licence",
+      "authority": "Licensing authority",
+      "authorityPlaceholder": "e.g. Ministry of Health",
+      "risk": "Risk level",
+      "riskHint": "As classified by the Ministry of Commerce and Industry for licensing."
+    },
+    "licenceRequired": "Licence required",
+    "risk": {
+      "Low": "Low",
+      "Medium": "Medium",
+      "High": "High",
+      "unclassified": "Not classified"
+    },
+    "editLicensing": "Licensing",
+    "summary": "{sections} sections · {divisions} divisions · {groups} groups · {classes} classes"
   },
   "names": {
     "title": "Name requests",
@@ -781,5 +844,23 @@
     "overdue": "Overdue since {date}",
     "onTime": "Decided on time",
     "late": "Decided late"
+  },
+  "activityPicker": {
+    "browse": "Browse",
+    "change": "Change",
+    "close": "Close",
+    "loading": "Loading the classification…",
+    "path": "Section {section} · Division {division} · Group {group}"
+  },
+  "classification": {
+    "search": "Search the classification",
+    "searchPlaceholder": "Code or words, e.g. 5611, restaurante, farmácia",
+    "hint": "Browse by section, or search by code or words. Accents are optional.",
+    "matches": "{count, plural, =0 {No class matches} one {# class matches} other {# classes match}}",
+    "classes": "{count, plural, one {# class} other {# classes}}",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "noMatch": "No class matches your search. Try fewer or different words.",
+    "selected": "Selected"
   }
 }

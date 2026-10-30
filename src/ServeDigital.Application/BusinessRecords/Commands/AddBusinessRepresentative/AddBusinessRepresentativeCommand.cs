@@ -7,7 +7,8 @@ public sealed record AddBusinessRepresentativeCommand(
     string Role,
     DateTime AppointedDate,
     string? Notes,
-    Guid ActorUserId);
+    Guid ActorUserId,
+    decimal? CapitalContribution = null);
 
 public sealed record AddBusinessRepresentativeResult(
     Guid Id,
@@ -18,4 +19,5 @@ public sealed record AddBusinessRepresentativeResult(
     bool IsActive,
     DateTime AppointedDate,
     DateTime? RevokedDate,
-    string? Notes);
+    string? Notes,
+    decimal? CapitalContribution);

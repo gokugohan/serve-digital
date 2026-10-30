@@ -15,6 +15,8 @@ public sealed class BusinessRepresentative : Entity
     public DateTime AppointedDate { get; private set; }
     public DateTime? RevokedDate { get; private set; }
     public string? Notes { get; private set; }
+    /// <summary>Share capital this person holds in the business (quota or shares), when they are an owner.</summary>
+    public decimal? CapitalContribution { get; private set; }
 
     private BusinessRepresentative() { } // EF Core
 
@@ -24,8 +26,12 @@ public sealed class BusinessRepresentative : Entity
         string identificationNumber,
         string role,
         DateTime appointedDate,
-        string? notes = null)
+        string? notes = null,
+        decimal? capitalContribution = null)
     {
+        if (capitalContribution <= 0)
+            throw new ArgumentException("A capital contribution must be greater than zero.", nameof(capitalContribution));
+
         if (businessRecordId == Guid.Empty)
             throw new ArgumentException("Business record ID must not be empty.", nameof(businessRecordId));
 
@@ -58,6 +64,7 @@ public sealed class BusinessRepresentative : Entity
         IsActive = true;
         AppointedDate = appointedDate;
         Notes = notes?.Trim();
+        CapitalContribution = capitalContribution;
     }
 
     public void Revoke(DateTime revokedDate, string? reason = null)

@@ -88,6 +88,18 @@ export function useRequestName() {
   });
 }
 
+/** Public check that a business number (NUE) is on the register; works without signing in. */
+export function useVerifyBusiness(number: string) {
+  const businessNumber = number.trim().toUpperCase();
+  return useQuery({
+    queryKey: ["verify", businessNumber],
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/public/businesses/{businessNumber}", { params: { path: { businessNumber } } })),
+    enabled: businessNumber.length > 0,
+    retry: false,
+  });
+}
+
 // ── Documents ────────────────────────────────────────────────────────────────
 
 export const useApplicationDocuments = (caseId: string) =>
@@ -167,6 +179,17 @@ export function useBusinessChanges() {
 }
 
 /** SERVE's economic activity catalog (active entries), for choosing activities to add. */
+export type ClassificationSection = Schemas["ClassificationSectionDto"];
+
+/** The catalog arranged as Decree-Law 83/2022 lists it: section, division, group, class. */
+export const useClassification = (includeInactive = false) =>
+  useQuery({
+    queryKey: ["activities", "classification", { includeInactive }],
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/activities/classification", { params: { query: { includeInactive } } })),
+    staleTime: 5 * 60_000,
+  });
+
 export const useActivityCatalog = (enabled = true) =>
   useQuery({
     queryKey: ["activities"],

@@ -56,6 +56,7 @@ export function TextField({
   type = "text",
   maxLength,
   autoComplete,
+  inputMode,
   required,
   disabled,
   placeholder,
@@ -66,6 +67,7 @@ export function TextField({
   type?: "text" | "email" | "password" | "date" | "search";
   maxLength?: number;
   autoComplete?: string;
+  inputMode?: "text" | "decimal" | "numeric";
 }) {
   return (
     <FieldShell {...shell}>
@@ -77,6 +79,7 @@ export function TextField({
           onChange={(e) => onChange(e.target.value)}
           maxLength={maxLength}
           autoComplete={autoComplete}
+          inputMode={inputMode}
           required={required}
           disabled={disabled}
           placeholder={placeholder}
@@ -120,7 +123,27 @@ export function TextAreaField({
   );
 }
 
-export type Option = { value: string; label: string };
+/** A select option; options sharing a `group` are shown together under that heading. */
+export type Option = { value: string; label: string; group?: string };
+
+/** Splits options into runs of the same group, keeping their order. */
+function groupOptions(options: Option[]) {
+  const groups: { group?: string; options: Option[] }[] = [];
+  for (const o of options) {
+    const last = groups.at(-1);
+    if (last && last.group === o.group) last.options.push(o);
+    else groups.push({ group: o.group, options: [o] });
+  }
+  return groups;
+}
+
+function OptionList({ options }: { options: Option[] }) {
+  return options.map((o) => (
+    <option key={o.value} value={o.value} className="dark:bg-gray-900">
+      {o.label}
+    </option>
+  ));
+}
 
 export function SelectField({
   value,
@@ -146,11 +169,15 @@ export function SelectField({
             className={cn(controlBase, "h-11 appearance-none ps-4 pe-10", invalid ? controlError : controlOk)}
           >
             {placeholder !== undefined && <option value="">{placeholder}</option>}
-            {options.map((o) => (
-              <option key={o.value} value={o.value} className="dark:bg-gray-900">
-                {o.label}
-              </option>
-            ))}
+            {groupOptions(options).map((g, i) =>
+              g.group === undefined ? (
+                <OptionList key={i} options={g.options} />
+              ) : (
+                <optgroup key={i} label={g.group} className="dark:bg-gray-900">
+                  <OptionList options={g.options} />
+                </optgroup>
+              ),
+            )}
           </select>
           <span className="pointer-events-none absolute inset-e-3 top-1/2 -translate-y-1/2 text-gray-500 dark:text-gray-400">
             <ChevronDownIcon />

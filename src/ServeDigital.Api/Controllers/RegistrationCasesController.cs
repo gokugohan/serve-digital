@@ -154,7 +154,8 @@ public class RegistrationCasesController : ControllerBase
                     ToInput(request.Address),
                     request.Activities.Select(ToInput).ToList(),
                     request.People.Select(ToInput).ToList(),
-                    GetCurrentUserId()),
+                    GetCurrentUserId(),
+                    request.ShareCapital),
                 cancellationToken);
 
             return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
@@ -195,7 +196,8 @@ public class RegistrationCasesController : ControllerBase
                     ToInput(request.Address),
                     request.Activities.Select(ToInput).ToList(),
                     request.People.Select(ToInput).ToList(),
-                    GetCurrentUserId()),
+                    GetCurrentUserId(),
+                    request.ShareCapital),
                 cancellationToken);
             return Ok(new { message = "Application details saved." });
         }
@@ -246,7 +248,8 @@ public class RegistrationCasesController : ControllerBase
 
     private static ActivityInput ToInput(ActivityRequest a) => new(a.EconomicActivityId, a.IsPrimary);
 
-    private static PersonInput ToInput(PersonRequest p) => new(p.FullName, p.IdentificationNumber, p.Role, p.Nationality);
+    private static PersonInput ToInput(PersonRequest p) =>
+        new(p.FullName, p.IdentificationNumber, p.Role, p.Nationality, p.CapitalContribution);
 
     // ── POST /api/v1/registration-cases/amendments ─────────────────────────────
 
@@ -796,7 +799,8 @@ public sealed record ApplicationRequest(
     [Required] ApplicantRequest Applicant,
     [Required] AddressRequest Address,
     [Required][MaxLength(20)] List<ActivityRequest> Activities,
-    [Required][MaxLength(50)] List<PersonRequest> People);
+    [Required][MaxLength(50)] List<PersonRequest> People,
+    [Range(0.01, 1_000_000_000)] decimal? ShareCapital = null);
 
 public sealed record ApplicantRequest(
     [Required][MaxLength(200)] string FullName,
@@ -820,7 +824,8 @@ public sealed record PersonRequest(
     [Required][MaxLength(200)] string FullName,
     [Required][MaxLength(50)] string IdentificationNumber,
     [Required][MaxLength(100)] string Role,
-    [MaxLength(100)] string? Nationality);
+    [MaxLength(100)] string? Nationality,
+    [Range(0.01, 1_000_000_000)] decimal? CapitalContribution = null);
 
 public sealed record UpdateDraftRequest(
     [Required][MaxLength(200)] string LegalName,

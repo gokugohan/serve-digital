@@ -83,10 +83,10 @@ public class DocumentsController : ControllerBase
 
             if (!await _applicantAccess.CanEditCaseAsync(request.CaseId.Value, userId, cancellationToken))
                 return BadRequest(new { error = "Documents can only be added while the application is a draft or returned for correction." });
-
-            if (docType == DocumentType.ProvisionalRegistrationCertificate)
-                return BadRequest(new { error = "Certificates are issued by SERVE and cannot be uploaded." });
         }
+
+        if (docType.IsIssuedBySERVE())
+            return BadRequest(new { error = "Certificates are issued by SERVE and cannot be uploaded." });
 
         try
         {

@@ -20,8 +20,16 @@ public class EconomicActivityConfiguration : IEntityTypeConfiguration<EconomicAc
             .HasMaxLength(500)
             .IsRequired();
 
+        builder.Property(a => a.SectionCode).HasMaxLength(1).IsRequired();
+        builder.Property(a => a.SectionName).HasMaxLength(200).IsRequired();
+        builder.Property(a => a.GroupCode).HasMaxLength(3).IsRequired();
+        builder.Ignore(a => a.DivisionCode);
+
         builder.Property(a => a.IsActive)
             .IsRequired();
+
+        builder.Property(a => a.LicensingAuthority).HasMaxLength(200);
+        builder.Property(a => a.RiskLevel).HasConversion<string>().HasMaxLength(20).IsRequired();
 
         builder.Property(a => a.CreatedAtUtc)
             .IsRequired();
@@ -31,5 +39,7 @@ public class EconomicActivityConfiguration : IEntityTypeConfiguration<EconomicAc
 
         builder.HasIndex(a => a.Code).IsUnique();
         builder.HasIndex(a => a.IsActive);
+        builder.HasIndex(a => a.SectionCode);
+        builder.HasIndex(a => a.GroupCode);
     }
 }
