@@ -157,6 +157,7 @@ public class NameReservationTests : IClassFixture<ServeDigitalFactory>
         var create = await client.PostAsJsonAsync("/api/v1/registration-cases", new { legalName, businessType = "SoleTrader" });
         create.EnsureSuccessStatusCode();
         var caseId = (await create.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString()!;
+        await ServeDigitalFactory.AttachDocumentsForSubmissionAsync(client, caseId);
         var submit = await client.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null);
         submit.Headers.Add("X-Case-Id", caseId);
         return submit;

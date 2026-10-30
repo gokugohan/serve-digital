@@ -86,6 +86,7 @@ public class OverdueTests : IClassFixture<ServeDigitalFactory>
         var create = await client.PostAsJsonAsync("/api/v1/registration-cases", new { legalName = name, businessType = "SoleTrader" });
         create.EnsureSuccessStatusCode();
         var caseId = (await create.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString()!;
+        await ServeDigitalFactory.AttachDocumentsForSubmissionAsync(client, caseId);
         (await client.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null)).EnsureSuccessStatusCode();
         return caseId;
     }

@@ -141,7 +141,7 @@ public class RegistrationCasesController : ControllerBase
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
-        if (!TryParseApplication(request, out var businessType, out var applicant, out var error))
+        if (!TryParseApplication(request, out var businessType, out var applicant, out var people, out var business, out var error))
             return BadRequest(new { error });
 
         try
@@ -153,9 +153,10 @@ public class RegistrationCasesController : ControllerBase
                     applicant,
                     ToInput(request.Address),
                     request.Activities.Select(ToInput).ToList(),
-                    request.People.Select(ToInput).ToList(),
+                    people,
                     GetCurrentUserId(),
-                    request.ShareCapital),
+                    request.ShareCapital,
+                    business),
                 cancellationToken);
 
             return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
@@ -182,7 +183,7 @@ public class RegistrationCasesController : ControllerBase
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
-        if (!TryParseApplication(request, out var businessType, out var applicant, out var error))
+        if (!TryParseApplication(request, out var businessType, out var applicant, out var people, out var business, out var error))
             return BadRequest(new { error });
 
         try
@@ -195,9 +196,10 @@ public class RegistrationCasesController : ControllerBase
                     applicant,
                     ToInput(request.Address),
                     request.Activities.Select(ToInput).ToList(),
-                    request.People.Select(ToInput).ToList(),
+                    people,
                     GetCurrentUserId(),
-                    request.ShareCapital),
+                    request.ShareCapital,
+                    business),
                 cancellationToken);
             return Ok(new { message = "Application details saved." });
         }
@@ -219,9 +221,13 @@ public class RegistrationCasesController : ControllerBase
         ApplicationRequest request,
         out BusinessType businessType,
         out ApplicantInput applicant,
+        out List<PersonInput> people,
+        out BusinessParticularsInput? business,
         out string? error)
     {
         applicant = null!;
+        people = [];
+        business = null;
         error = null;
         if (!Enum.TryParse(request.BusinessType, ignoreCase: true, out businessType))
         {
@@ -233,13 +239,54 @@ public class RegistrationCasesController : ControllerBase
             error = $"Invalid applicant capacity '{request.Applicant.Capacity}'.";
             return false;
         }
+        CommunicationLanguage? language = null;
+        if (request.Applicant.PreferredLanguage is { } languageText)
+        {
+            if (!Enum.TryParse<CommunicationLanguage>(languageText, ignoreCase: true, out var parsed))
+            {
+                error = $"Invalid preferred language '{languageText}'.";
+                return false;
+            }
+            language = parsed;
+        }
         applicant = new ApplicantInput(
             request.Applicant.FullName,
             request.Applicant.IdentificationType,
             request.Applicant.IdentificationNumber,
             request.Applicant.PhoneNumber,
             request.Applicant.Email,
-            capacity);
+            capacity,
+            request.Applicant.Nationality,
+            request.Applicant.DateOfBirth,
+            request.Applicant.ResidentialAddress,
+            language);
+
+        if (request.Business is { } b)
+        {
+            if (!Enum.TryParse<BusinessOrigin>(b.Origin, ignoreCase: true, out var origin))
+            {
+                error = $"Invalid business origin '{b.Origin}'.";
+                return false;
+            }
+            business = new BusinessParticularsInput(origin, b.PhoneNumber, b.Email, b.ObjectClauseArticle, b.ExistingTaxIdentificationNumber);
+        }
+
+        foreach (var p in request.People)
+        {
+            CivilStatus? civilStatus = null;
+            if (p.CivilStatus is { } civilText)
+            {
+                if (!Enum.TryParse<CivilStatus>(civilText, ignoreCase: true, out var parsed))
+                {
+                    error = $"Invalid civil status '{civilText}'.";
+                    return false;
+                }
+                civilStatus = parsed;
+            }
+            people.Add(new PersonInput(
+                p.FullName, p.IdentificationNumber, p.Role, p.Nationality, p.CapitalContribution,
+                p.IdentificationType, civilStatus, p.PersonalTaxIdentificationNumber, p.PhoneNumber));
+        }
         return true;
     }
 
@@ -247,9 +294,6 @@ public class RegistrationCasesController : ControllerBase
         new(a.Municipality, a.AdministrativePost, a.Suco, a.StreetAddress);
 
     private static ActivityInput ToInput(ActivityRequest a) => new(a.EconomicActivityId, a.IsPrimary);
-
-    private static PersonInput ToInput(PersonRequest p) =>
-        new(p.FullName, p.IdentificationNumber, p.Role, p.Nationality, p.CapitalContribution);
 
     // ── POST /api/v1/registration-cases/amendments ─────────────────────────────
 
@@ -800,7 +844,8 @@ public sealed record ApplicationRequest(
     [Required] AddressRequest Address,
     [Required][MaxLength(20)] List<ActivityRequest> Activities,
     [Required][MaxLength(50)] List<PersonRequest> People,
-    [Range(0.01, 1_000_000_000)] decimal? ShareCapital = null);
+    [Range(0.01, 1_000_000_000)] decimal? ShareCapital = null,
+    BusinessParticularsRequest? Business = null);
 
 public sealed record ApplicantRequest(
     [Required][MaxLength(200)] string FullName,
@@ -808,7 +853,19 @@ public sealed record ApplicantRequest(
     [Required][MaxLength(50)] string IdentificationNumber,
     [MaxLength(50)] string? PhoneNumber,
     [MaxLength(256)][EmailAddress] string? Email,
-    [Required] string Capacity);
+    [Required] string Capacity,
+    [MaxLength(100)] string? Nationality = null,
+    DateOnly? DateOfBirth = null,
+    [MaxLength(300)] string? ResidentialAddress = null,
+    string? PreferredLanguage = null);
+
+/// <summary>The business's origin, contacts and statute reference (SERVE_F_1-3 page 2).</summary>
+public sealed record BusinessParticularsRequest(
+    [Required] string Origin,
+    [MaxLength(50)] string? PhoneNumber = null,
+    [MaxLength(256)][EmailAddress] string? Email = null,
+    [MaxLength(20)] string? ObjectClauseArticle = null,
+    [MaxLength(50)] string? ExistingTaxIdentificationNumber = null);
 
 public sealed record AddressRequest(
     [Required][MaxLength(100)] string Municipality,
@@ -825,7 +882,11 @@ public sealed record PersonRequest(
     [Required][MaxLength(50)] string IdentificationNumber,
     [Required][MaxLength(100)] string Role,
     [MaxLength(100)] string? Nationality,
-    [Range(0.01, 1_000_000_000)] decimal? CapitalContribution = null);
+    [Range(0.01, 1_000_000_000)] decimal? CapitalContribution = null,
+    [MaxLength(50)] string? IdentificationType = null,
+    string? CivilStatus = null,
+    [MaxLength(50)] string? PersonalTaxIdentificationNumber = null,
+    [MaxLength(50)] string? PhoneNumber = null);
 
 public sealed record UpdateDraftRequest(
     [Required][MaxLength(200)] string LegalName,

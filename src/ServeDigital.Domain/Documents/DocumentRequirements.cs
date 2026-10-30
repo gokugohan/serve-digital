@@ -5,7 +5,7 @@ namespace ServeDigital.Domain.Documents;
 
 public enum RequirementLevel
 {
-    /// <summary>Must be on file before a counter application can be submitted.</summary>
+    /// <summary>Must be on file before the application can be submitted.</summary>
     Required = 1,
 
     /// <summary>Needed only in some circumstances (e.g. foreign owner, married owner); never blocks submission.</summary>

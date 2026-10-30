@@ -8,8 +8,11 @@ import { Link } from "@/i18n/navigation";
 import type { Schemas } from "@/lib/api/client";
 import {
   APPLICANT_CAPACITIES,
+  BUSINESS_ORIGINS,
   BUSINESS_TYPES,
   CAPITAL_RULES,
+  CIVIL_STATUSES,
+  COMMUNICATION_LANGUAGES,
   ID_DOCUMENT_TYPES,
   MUNICIPALITIES,
   parseAmount,
@@ -27,10 +30,14 @@ import { useState } from "react";
 export type Activity = { economicActivityId: string; activityCode: string; description: string; isPrimary: boolean };
 export type Person = {
   fullName: string;
+  identificationType: string;
   identificationNumber: string;
   role: string;
   nationality: string;
   capitalContribution: string;
+  civilStatus: string;
+  personalTaxIdentificationNumber: string;
+  phoneNumber: string;
 };
 
 export type ApplicationFormState = {
@@ -43,6 +50,18 @@ export type ApplicationFormState = {
     phoneNumber: string;
     email: string;
     capacity: string;
+    nationality: string;
+    dateOfBirth: string;
+    residentialAddress: string;
+    preferredLanguage: string;
+  };
+  /** SERVE_F_1-3 page 2: the business's origin, contacts, statute article and any TIN it already holds. */
+  business: {
+    origin: string;
+    phoneNumber: string;
+    email: string;
+    objectClauseArticle: string;
+    existingTaxIdentificationNumber: string;
   };
   address: { municipality: string; administrativePost: string; suco: string; streetAddress: string };
   shareCapital: string;
@@ -58,10 +77,22 @@ export const emptyActivity = (isPrimary = false): Activity => ({
 });
 export const emptyPerson = (): Person => ({
   fullName: "",
+  identificationType: "NationalId",
   identificationNumber: "",
   role: "Owner",
   nationality: "",
   capitalContribution: "",
+  civilStatus: "",
+  personalTaxIdentificationNumber: "",
+  phoneNumber: "",
+});
+
+const emptyBusiness = (): ApplicationFormState["business"] => ({
+  origin: "National",
+  phoneNumber: "",
+  email: "",
+  objectClauseArticle: "",
+  existingTaxIdentificationNumber: "",
 });
 
 export const emptyForm = (): ApplicationFormState => ({
@@ -74,7 +105,12 @@ export const emptyForm = (): ApplicationFormState => ({
     phoneNumber: "",
     email: "",
     capacity: "Owner",
+    nationality: "",
+    dateOfBirth: "",
+    residentialAddress: "",
+    preferredLanguage: "",
   },
+  business: emptyBusiness(),
   address: { municipality: "", administrativePost: "", suco: "", streetAddress: "" },
   shareCapital: "",
   activities: [emptyActivity(true)],
@@ -96,8 +132,21 @@ export function fromApplication(app: Schemas["CaseDetailDto"]): ApplicationFormS
           phoneNumber: d.applicant.phoneNumber ?? "",
           email: d.applicant.email ?? "",
           capacity: d.applicant.capacity,
+          nationality: d.applicant.nationality ?? "",
+          dateOfBirth: d.applicant.dateOfBirth ?? "",
+          residentialAddress: d.applicant.residentialAddress ?? "",
+          preferredLanguage: d.applicant.preferredLanguage ?? "",
         }
       : base.applicant,
+    business: d.business
+      ? {
+          origin: d.business.origin,
+          phoneNumber: d.business.phoneNumber ?? "",
+          email: d.business.email ?? "",
+          objectClauseArticle: d.business.objectClauseArticle ?? "",
+          existingTaxIdentificationNumber: d.business.existingTaxIdentificationNumber ?? "",
+        }
+      : base.business,
     address: d.address
       ? {
           municipality: d.address.municipality,
@@ -117,10 +166,14 @@ export function fromApplication(app: Schemas["CaseDetailDto"]): ApplicationFormS
       : base.activities,
     people: d.people.map((p) => ({
       fullName: p.fullName,
+      identificationType: p.identificationType ?? "",
       identificationNumber: p.identificationNumber,
       role: p.role,
       nationality: p.nationality ?? "",
       capitalContribution: p.capitalContribution == null ? "" : String(p.capitalContribution),
+      civilStatus: p.civilStatus ?? "",
+      personalTaxIdentificationNumber: p.personalTaxIdentificationNumber ?? "",
+      phoneNumber: p.phoneNumber ?? "",
     })),
   };
 }
@@ -139,6 +192,18 @@ export function toRequest(s: ApplicationFormState): ApplicationInput {
       phoneNumber: blankToNull(s.applicant.phoneNumber),
       email: blankToNull(s.applicant.email),
       capacity: s.applicant.capacity,
+      nationality: blankToNull(s.applicant.nationality),
+      dateOfBirth: blankToNull(s.applicant.dateOfBirth),
+      residentialAddress: blankToNull(s.applicant.residentialAddress),
+      preferredLanguage: blankToNull(s.applicant.preferredLanguage),
+    },
+    business: {
+      origin: s.business.origin,
+      phoneNumber: blankToNull(s.business.phoneNumber),
+      email: blankToNull(s.business.email),
+      // The statute article only applies to companies, which have articles of association
+      objectClauseArticle: CAPITAL_RULES[s.businessType] ? blankToNull(s.business.objectClauseArticle) : null,
+      existingTaxIdentificationNumber: blankToNull(s.business.existingTaxIdentificationNumber),
     },
     address: {
       municipality: s.address.municipality,
@@ -154,10 +219,14 @@ export function toRequest(s: ApplicationFormState): ApplicationInput {
       .filter((p) => p.fullName.trim() || p.identificationNumber.trim())
       .map((p) => ({
         fullName: p.fullName.trim(),
+        identificationType: blankToNull(p.identificationType),
         identificationNumber: p.identificationNumber.trim(),
         role: p.role,
         nationality: blankToNull(p.nationality),
         capitalContribution: CAPITAL_RULES[s.businessType] ? parseAmount(p.capitalContribution) : null,
+        civilStatus: blankToNull(p.civilStatus),
+        personalTaxIdentificationNumber: blankToNull(p.personalTaxIdentificationNumber),
+        phoneNumber: blankToNull(p.phoneNumber),
       })),
   };
 }
@@ -184,12 +253,15 @@ export function validate(
     req("applicant.identificationNumber", s.applicant.identificationNumber);
     if (!s.applicant.phoneNumber.trim() && !s.applicant.email.trim()) e["applicant.contact"] = msg("contact");
     if (s.applicant.email.trim() && !EMAIL.test(s.applicant.email.trim())) e["applicant.email"] = msg("email");
+    const born = s.applicant.dateOfBirth;
+    if (born && (born > new Date().toISOString().slice(0, 10) || born < "1900-01-01")) e["applicant.dateOfBirth"] = msg("date");
   }
   if (section === "business") {
     req("legalName", s.legalName);
     req("businessType", s.businessType);
     req("address.municipality", s.address.municipality);
     req("address.streetAddress", s.address.streetAddress);
+    if (s.business.email.trim() && !EMAIL.test(s.business.email.trim())) e["business.email"] = msg("email");
     if (CAPITAL_RULES[s.businessType]) {
       const capital = parseAmount(s.shareCapital);
       if (capital === null) e["shareCapital"] = msg("required");
@@ -244,6 +316,7 @@ export function ApplicantSection({ value, onChange, errors }: SectionProps) {
   const t = useTranslations("intake.applicant");
   const tId = useTranslations("idDocumentType");
   const tCap = useTranslations("applicantCapacity");
+  const tLang = useTranslations("communicationLanguage");
   const a = value.applicant;
   const set = (patch: Partial<ApplicationFormState["applicant"]>) =>
     onChange({ ...value, applicant: { ...a, ...patch } });
@@ -298,6 +371,38 @@ export function ApplicantSection({ value, onChange, errors }: SectionProps) {
         onChange={(v) => set({ capacity: v })}
         options={APPLICANT_CAPACITIES.map((c) => ({ value: c, label: tCap(c) }))}
       />
+      <TextField
+        label={t("nationality")}
+        optional
+        maxLength={100}
+        autoComplete="off"
+        value={a.nationality}
+        onChange={(v) => set({ nationality: v })}
+      />
+      <TextField
+        label={t("dateOfBirth")}
+        optional
+        type="date"
+        value={a.dateOfBirth}
+        onChange={(v) => set({ dateOfBirth: v })}
+        error={errors["applicant.dateOfBirth"]}
+      />
+      <TextField
+        className="sm:col-span-2"
+        label={t("residentialAddress")}
+        optional
+        maxLength={300}
+        autoComplete="off"
+        value={a.residentialAddress}
+        onChange={(v) => set({ residentialAddress: v })}
+      />
+      <SelectField
+        label={t("language")}
+        value={a.preferredLanguage}
+        onChange={(v) => set({ preferredLanguage: v })}
+        placeholder={t("languageNone")}
+        options={COMMUNICATION_LANGUAGES.map((l) => ({ value: l, label: tLang(l) }))}
+      />
     </div>
   );
 }
@@ -305,9 +410,13 @@ export function ApplicantSection({ value, onChange, errors }: SectionProps) {
 export function BusinessSection({ value, onChange, errors }: SectionProps) {
   const t = useTranslations("intake.business");
   const tBiz = useTranslations("businessType");
+  const tOrigin = useTranslations("businessOrigin");
   const ad = value.address;
   const setAddress = (patch: Partial<ApplicationFormState["address"]>) =>
     onChange({ ...value, address: { ...ad, ...patch } });
+  const b = value.business;
+  const setBusiness = (patch: Partial<ApplicationFormState["business"]>) =>
+    onChange({ ...value, business: { ...b, ...patch } });
 
   return (
     <div className="space-y-6">
@@ -352,6 +461,55 @@ export function BusinessSection({ value, onChange, errors }: SectionProps) {
           error={errors["shareCapital"]}
         />
       )}
+
+      <ChoiceGroup
+        name="businessOrigin"
+        legend={t("origin")}
+        value={b.origin}
+        onChange={(v) => setBusiness({ origin: v })}
+        options={BUSINESS_ORIGINS.map((o) => ({ value: o, label: tOrigin(o) }))}
+      />
+
+      <div className="grid gap-5 sm:grid-cols-2">
+        <TextField
+          label={t("phone")}
+          optional
+          maxLength={50}
+          autoComplete="off"
+          value={b.phoneNumber}
+          onChange={(v) => setBusiness({ phoneNumber: v })}
+        />
+        <TextField
+          label={t("email")}
+          optional
+          type="email"
+          maxLength={256}
+          autoComplete="off"
+          value={b.email}
+          onChange={(v) => setBusiness({ email: v })}
+          error={errors["business.email"]}
+        />
+        {CAPITAL_RULES[value.businessType] && (
+          <TextField
+            label={t("objectClause")}
+            hint={t("objectClauseHint")}
+            optional
+            maxLength={20}
+            autoComplete="off"
+            value={b.objectClauseArticle}
+            onChange={(v) => setBusiness({ objectClauseArticle: v })}
+          />
+        )}
+        <TextField
+          label={t("existingTin")}
+          hint={t("existingTinHint")}
+          optional
+          maxLength={50}
+          autoComplete="off"
+          value={b.existingTaxIdentificationNumber}
+          onChange={(v) => setBusiness({ existingTaxIdentificationNumber: v })}
+        />
+      </div>
 
       <fieldset className="grid gap-5 sm:grid-cols-3">
         <legend className="mb-3 text-sm font-semibold text-gray-800 dark:text-white/90">{t("address")}</legend>
@@ -540,6 +698,8 @@ export function PeopleSection({ value, onChange, errors }: SectionProps) {
   const t = useTranslations("intake.people");
   const capitalRule = CAPITAL_RULES[value.businessType];
   const tRole = useTranslations("personRole");
+  const tId = useTranslations("idDocumentType");
+  const tCivil = useTranslations("civilStatus");
   const update = (i: number, patch: Partial<Person>) =>
     onChange({ ...value, people: value.people.map((p, j) => (j === i ? { ...p, ...patch } : p)) });
 
@@ -552,11 +712,13 @@ export function PeopleSection({ value, onChange, errors }: SectionProps) {
       people: [
         ...value.people.filter((p) => p.fullName.trim() || p.identificationNumber.trim()),
         {
+          ...emptyPerson(),
           fullName: value.applicant.fullName,
+          identificationType: value.applicant.identificationType,
           identificationNumber: value.applicant.identificationNumber,
           role: value.applicant.capacity === "Director" ? "Director" : value.applicant.capacity === "Owner" ? "Owner" : "LegalRepresentative",
-          nationality: "",
-          capitalContribution: "",
+          nationality: value.applicant.nationality,
+          phoneNumber: value.applicant.phoneNumber,
         },
       ],
     });
@@ -579,6 +741,19 @@ export function PeopleSection({ value, onChange, errors }: SectionProps) {
               onChange={(v) => update(i, { fullName: v })}
               error={errors[`people.${i}.fullName`]}
             />
+            <SelectField
+              label={t("role")}
+              value={p.role}
+              onChange={(v) => update(i, { role: v })}
+              options={PERSON_ROLES.map((r) => ({ value: r, label: tRole(r) }))}
+            />
+            <SelectField
+              label={t("idType")}
+              value={p.identificationType}
+              onChange={(v) => update(i, { identificationType: v })}
+              placeholder={t("notRecorded")}
+              options={ID_DOCUMENT_TYPES.map((d) => ({ value: d, label: tId(d) }))}
+            />
             <TextField
               label={t("idNumber")}
               maxLength={50}
@@ -586,18 +761,33 @@ export function PeopleSection({ value, onChange, errors }: SectionProps) {
               onChange={(v) => update(i, { identificationNumber: v })}
               error={errors[`people.${i}.identificationNumber`]}
             />
-            <SelectField
-              label={t("role")}
-              value={p.role}
-              onChange={(v) => update(i, { role: v })}
-              options={PERSON_ROLES.map((r) => ({ value: r, label: tRole(r) }))}
-            />
             <TextField
               label={t("nationality")}
               optional
               maxLength={100}
               value={p.nationality}
               onChange={(v) => update(i, { nationality: v })}
+            />
+            <SelectField
+              label={t("civilStatus")}
+              value={p.civilStatus}
+              onChange={(v) => update(i, { civilStatus: v })}
+              placeholder={t("notRecorded")}
+              options={CIVIL_STATUSES.map((c) => ({ value: c, label: tCivil(c) }))}
+            />
+            <TextField
+              label={t("personalTin")}
+              optional
+              maxLength={50}
+              value={p.personalTaxIdentificationNumber}
+              onChange={(v) => update(i, { personalTaxIdentificationNumber: v })}
+            />
+            <TextField
+              label={t("phone")}
+              optional
+              maxLength={50}
+              value={p.phoneNumber}
+              onChange={(v) => update(i, { phoneNumber: v })}
             />
             {capitalRule && (
               <TextField
@@ -653,6 +843,9 @@ export function ApplicationSummary({
   const tId = useTranslations("idDocumentType");
   const tCap = useTranslations("applicantCapacity");
   const tRole = useTranslations("personRole");
+  const tLang = useTranslations("communicationLanguage");
+  const tOrigin = useTranslations("businessOrigin");
+  const tCivil = useTranslations("civilStatus");
   const label = (fn: { has: (k: string) => boolean; (k: string): string }, key: string) => (fn.has(key) ? fn(key) : key);
   const address = [value.address.streetAddress, value.address.suco, value.address.administrativePost, value.address.municipality]
     .filter(Boolean)
@@ -672,6 +865,23 @@ export function ApplicationSummary({
         <p className="text-gray-600 dark:text-gray-300">
           {t("capacity")}: {label(tCap, value.applicant.capacity)}
         </p>
+        {(value.applicant.nationality || value.applicant.dateOfBirth) && (
+          <p className="text-gray-600 dark:text-gray-300">
+            {[value.applicant.nationality, value.applicant.dateOfBirth && t("born", { date: formatDate(value.applicant.dateOfBirth) })]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        )}
+        {value.applicant.residentialAddress && (
+          <p className="text-gray-600 dark:text-gray-300">
+            {t("residence")}: {value.applicant.residentialAddress}
+          </p>
+        )}
+        {value.applicant.preferredLanguage && (
+          <p className="text-gray-600 dark:text-gray-300">
+            {t("language")}: {label(tLang, value.applicant.preferredLanguage)}
+          </p>
+        )}
       </SummaryBlock>
       <SummaryBlock title={tIntake("steps.business")} editLabel={tIntake("review.edit")} onEdit={onEdit && (() => onEdit("business"))}>
         <p className="font-medium">{value.legalName || t("none")}</p>
@@ -683,6 +893,21 @@ export function ApplicationSummary({
           <p className="text-gray-600 dark:text-gray-300">
             {t("shareCapital")}: {formatAmount(value.shareCapital)}
           </p>
+        )}
+        {value.business && (
+          <>
+            <p className="text-gray-600 dark:text-gray-300">
+              {[label(tOrigin, value.business.origin), value.business.phoneNumber, value.business.email].filter(Boolean).join(" · ")}
+            </p>
+            {value.business.objectClauseArticle && (
+              <p className="text-gray-600 dark:text-gray-300">{t("objectClause", { article: value.business.objectClauseArticle })}</p>
+            )}
+            {value.business.existingTaxIdentificationNumber && (
+              <p className="text-gray-600 dark:text-gray-300">
+                {t("existingTin")}: {value.business.existingTaxIdentificationNumber}
+              </p>
+            )}
+          </>
         )}
       </SummaryBlock>
       <SummaryBlock title={t("activities")} editLabel={tIntake("review.edit")} onEdit={onEdit && (() => onEdit("activities"))}>
@@ -708,8 +933,12 @@ export function ApplicationSummary({
               <li key={i}>
                 <span className="font-medium">{p.fullName}</span>{" "}
                 <span className="text-gray-500">
-                  · {label(tRole, p.role)} · {p.identificationNumber}
+                  · {label(tRole, p.role)} · {p.identificationType ? `${label(tId, p.identificationType)} ` : ""}
+                  {p.identificationNumber}
                   {p.nationality ? ` · ${p.nationality}` : ""}
+                  {p.civilStatus ? ` · ${label(tCivil, p.civilStatus)}` : ""}
+                  {p.personalTaxIdentificationNumber ? ` · TIN ${p.personalTaxIdentificationNumber}` : ""}
+                  {p.phoneNumber ? ` · ${p.phoneNumber}` : ""}
                   {p.capitalContribution != null ? ` · ${t("contribution", { amount: formatAmount(p.capitalContribution) })}` : ""}
                 </span>
               </li>

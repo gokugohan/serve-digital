@@ -570,6 +570,14 @@ public class BusinessRecordsController : ControllerBase
         var userId = GetCurrentUserId();
         if (userId == Guid.Empty) return Unauthorized();
 
+        CivilStatus? civilStatus = null;
+        if (request.CivilStatus is { } civilText)
+        {
+            if (!Enum.TryParse<CivilStatus>(civilText, ignoreCase: true, out var parsed))
+                return BadRequest(new { error = $"Invalid civil status '{civilText}'." });
+            civilStatus = parsed;
+        }
+
         try
         {
             var command = new AddBusinessRepresentativeCommand(
@@ -580,7 +588,13 @@ public class BusinessRecordsController : ControllerBase
                 request.AppointedDate ?? DateTime.UtcNow.Date,
                 request.Notes,
                 userId,
-                request.CapitalContribution);
+                request.CapitalContribution,
+                new RepresentativeParticulars(
+                    request.IdentificationType,
+                    request.Nationality,
+                    civilStatus,
+                    request.PersonalTaxIdentificationNumber,
+                    request.PhoneNumber));
 
             var result = await _addRepHandler.HandleAsync(command, cancellationToken);
             return StatusCode(StatusCodes.Status201Created, result);
@@ -681,7 +695,12 @@ public sealed record AddBusinessRepresentativeRequest(
     [Required][MaxLength(100)] string Role,
     DateTime? AppointedDate = null,
     [MaxLength(1000)] string? Notes = null,
-    [Range(0.01, 1_000_000_000)] decimal? CapitalContribution = null);
+    [Range(0.01, 1_000_000_000)] decimal? CapitalContribution = null,
+    [MaxLength(50)] string? IdentificationType = null,
+    [MaxLength(100)] string? Nationality = null,
+    string? CivilStatus = null,
+    [MaxLength(50)] string? PersonalTaxIdentificationNumber = null,
+    [MaxLength(50)] string? PhoneNumber = null);
 
 public sealed record RevokeBusinessRepresentativeRequest(
     DateTime? RevokedDate = null,

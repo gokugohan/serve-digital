@@ -4,6 +4,9 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using ServeDigital.Infrastructure.Persistence;
 using Xunit;
 
 namespace ServeDigital.IntegrationTests.Portal;
@@ -91,6 +94,7 @@ public class ApplicantPortalTests : IClassFixture<ServeDigitalFactory>
     {
         var (client, _) = await RegisterApplicantAsync();
         var caseId = await CreateCaseAsync(client, reserveName: true);
+        await ServeDigitalFactory.AttachDocumentsForSubmissionAsync(client, caseId);
         (await client.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null)).EnsureSuccessStatusCode();
 
         var response = await client.PutAsJsonAsync($"/api/v1/registration-cases/{caseId}", new
@@ -100,6 +104,35 @@ public class ApplicantPortalTests : IClassFixture<ServeDigitalFactory>
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task OnlineApplication_WithoutRequiredDocuments_CannotBeSubmittedOrFoundComplete()
+    {
+        var (client, _) = await RegisterApplicantAsync();
+        var caseId = await CreateCaseAsync(client, reserveName: true);
+
+        var noDocuments = await client.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null);
+        Assert.Equal(HttpStatusCode.BadRequest, noDocuments.StatusCode);
+        Assert.Contains("Required documents are missing", await noDocuments.Content.ReadAsStringAsync());
+
+        await ServeDigitalFactory.AttachDocumentsForSubmissionAsync(client, caseId);
+        (await client.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null)).EnsureSuccessStatusCode();
+
+        // An application submitted before documents were enforced online may still lack them
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            await db.Documents.Where(d => d.CaseId == Guid.Parse(caseId)).ExecuteDeleteAsync();
+        }
+        var officer = await _factory.CreateOfficerClientAsync();
+        var complete = await officer.PostAsJsonAsync($"/api/v1/registration-cases/{caseId}/completeness-review",
+            new { outcome = "Complete" });
+        var incomplete = await officer.PostAsJsonAsync($"/api/v1/registration-cases/{caseId}/completeness-review",
+            new { outcome = "Incomplete", notes = "Documents missing" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, complete.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, incomplete.StatusCode);
     }
 
     [Fact]
@@ -168,6 +201,7 @@ public class ApplicantPortalTests : IClassFixture<ServeDigitalFactory>
     {
         var (client, _) = await RegisterApplicantAsync();
         var caseId = await CreateCaseAsync(client, reserveName: true);
+        await ServeDigitalFactory.AttachDocumentsForSubmissionAsync(client, caseId);
         (await client.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null)).EnsureSuccessStatusCode();
 
         var afterSubmit = await UploadAsync(client, caseId);
@@ -282,6 +316,7 @@ public class ApplicantPortalTests : IClassFixture<ServeDigitalFactory>
     private async Task<string> RegisterAndApproveBusinessAsync(HttpClient applicant)
     {
         var caseId = await CreateCaseAsync(applicant, reserveName: true);
+        await ServeDigitalFactory.AttachDocumentsForSubmissionAsync(applicant, caseId);
         (await applicant.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null)).EnsureSuccessStatusCode();
 
         var officer = await _factory.CreateOfficerClientAsync();

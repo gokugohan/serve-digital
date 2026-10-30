@@ -1,3 +1,5 @@
+using ServeDigital.Domain.Registry;
+
 namespace ServeDigital.Application.BusinessRecords.Commands.AddBusinessRepresentative;
 
 public sealed record AddBusinessRepresentativeCommand(
@@ -8,7 +10,8 @@ public sealed record AddBusinessRepresentativeCommand(
     DateTime AppointedDate,
     string? Notes,
     Guid ActorUserId,
-    decimal? CapitalContribution = null);
+    decimal? CapitalContribution = null,
+    RepresentativeParticulars? Particulars = null);
 
 public sealed record AddBusinessRepresentativeResult(
     Guid Id,
@@ -20,4 +23,9 @@ public sealed record AddBusinessRepresentativeResult(
     DateTime AppointedDate,
     DateTime? RevokedDate,
     string? Notes,
-    decimal? CapitalContribution);
+    decimal? CapitalContribution,
+    string? IdentificationType = null,
+    string? Nationality = null,
+    string? CivilStatus = null,
+    string? PersonalTaxIdentificationNumber = null,
+    string? PhoneNumber = null);

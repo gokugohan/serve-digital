@@ -127,6 +127,7 @@ public class DocumentsControllerTests : IClassFixture<ServeDigitalFactory>
         var caseId = createDoc.RootElement.GetProperty("id").GetGuid();
 
         // 2. Submit case
+        await ServeDigitalFactory.AttachDocumentsForSubmissionAsync(officerClient, caseId.ToString());
         var submitResponse = await officerClient.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null);
         Assert.Equal(HttpStatusCode.OK, submitResponse.StatusCode);
 

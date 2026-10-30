@@ -18,6 +18,9 @@ public class BusinessRecordConfiguration : IEntityTypeConfiguration<BusinessReco
 
         builder.Property(b => b.CommencementDeclaredBy).HasMaxLength(200);
         builder.Property(b => b.ShareCapital).HasPrecision(18, 2);
+        builder.Property(b => b.Origin).HasConversion<string>().HasMaxLength(20);
+        builder.Property(b => b.ContactPhone).HasMaxLength(50);
+        builder.Property(b => b.ContactEmail).HasMaxLength(256);
         builder.Property(b => b.TaxIdentificationNumber).HasMaxLength(30);
         builder.HasIndex(b => b.TaxIdentificationNumber)
             .IsUnique()

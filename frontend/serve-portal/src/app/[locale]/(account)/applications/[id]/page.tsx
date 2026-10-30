@@ -14,13 +14,12 @@ import { BusinessTypeChoice } from "@/components/portal/BusinessTypeChoice";
 import { ApplicationDocuments } from "@/components/portal/ApplicationDocuments";
 import { DocumentChecklist } from "@/components/portal/DocumentChecklist";
 import { JourneyTracker } from "@/components/portal/JourneyTracker";
-import Alert from "@/components/ui/alert/Alert";
 import Button from "@/components/ui/button/Button";
 import { Link } from "@/i18n/navigation";
 import { ApiError, num, type Schemas } from "@/lib/api/client";
 import { APPLICANT_EDITABLE } from "@/lib/domain";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { useApplication, useApplicationActions, useApplicationDocuments } from "@/lib/queries";
+import { useApplication, useApplicationActions, useApplicationDocuments, useDocumentChecklist } from "@/lib/queries";
 import { useTranslations } from "next-intl";
 import { use, useState } from "react";
 
@@ -245,9 +244,14 @@ function SubmitBar({ application: app }: { application: Application }) {
   const tCommon = useTranslations("common");
   const toast = useToast();
   const { submit } = useApplicationActions(app.id);
+  const tType = useTranslations("documentType");
   const { data: documents } = useApplicationDocuments(app.id);
+  const { data: checklist } = useDocumentChecklist(app.id, app.businessType);
   const [confirming, setConfirming] = useState(false);
   const noDocuments = num(documents?.totalCount) === 0;
+  const missingDocs = checklist?.applies ? checklist.missingRequired : [];
+  // Mirrors SubmitCaseHandler: a new registration needs SERVE's required documents, anything else at least one
+  const needsDocuments = !checklist || missingDocs.length > 0 || (!checklist.applies && noDocuments);
   const needsCertificate = app.caseType === "NewRegistration" && !app.nameCertificate;
   const label = app.status === "ReturnedForCorrection" ? t("resubmit") : t("submit");
 
@@ -273,11 +277,17 @@ function SubmitBar({ application: app }: { application: Application }) {
               {t("reserveName")}
             </Link>
           </>
+        ) : needsDocuments && checklist ? (
+          missingDocs.length > 0 ? (
+            t("needDocuments", { items: missingDocs.map((d) => (tType.has(d) ? tType(d) : d)).join(", ") })
+          ) : (
+            t("needAnyDocument")
+          )
         ) : (
           t("submitBody")
         )}
       </p>
-      <Button onClick={() => setConfirming(true)} className="shrink-0" disabled={needsCertificate}>
+      <Button onClick={() => setConfirming(true)} className="shrink-0" disabled={needsCertificate || needsDocuments}>
         {label}
       </Button>
       <Dialog
@@ -295,9 +305,7 @@ function SubmitBar({ application: app }: { application: Application }) {
             </Button>
           </>
         }
-      >
-        {noDocuments && <Alert variant="warning" title={t("documents")} message={t("submitNoDocs")} />}
-      </Dialog>
+      />
     </div>
   );
 }

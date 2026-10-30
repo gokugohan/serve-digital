@@ -5,7 +5,14 @@ namespace ServeDigital.Application.Certificates;
 public sealed record CertificateActivity(string Code, string Name);
 
 /// <summary>A person named on a certificate: shareholder, administrator, representative, fiscal or secretary.</summary>
-public sealed record CertificatePerson(string FullName, string IdentificationNumber, decimal? Contribution, decimal? SharePercent);
+/// <remarks><c>IdentificationType</c> is already the Portuguese label (see <see cref="CertificateText.IdDocument"/>).</remarks>
+public sealed record CertificatePerson(
+    string FullName,
+    string IdentificationNumber,
+    decimal? Contribution,
+    decimal? SharePercent,
+    string? IdentificationType = null,
+    string? PersonalTaxIdentificationNumber = null);
 
 /// <summary>
 /// Certidão do Registo Comercial. Sole traders get the ENIN layout (owner, ID number, address);
@@ -28,7 +35,8 @@ public sealed record RegistrationCertificateData(
     IReadOnlyList<CertificatePerson> FiscalCouncil,
     IReadOnlyList<CertificatePerson> Secretaries,
     DateTime IssuedOnUtc,
-    DateTime? ValidUntilUtc)
+    DateTime? ValidUntilUtc,
+    string? ObjectClauseArticle = null)
 {
     public bool IsSoleTrader => BusinessType == BusinessType.SoleTrader;
 }

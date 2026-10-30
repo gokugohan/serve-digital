@@ -66,6 +66,8 @@ public sealed class RegistrationCase : AuditableEntity
     public BusinessAddress? Address { get; private set; }
     /// <summary>Share capital of the proposed company, in USD; null for legal forms without one.</summary>
     public decimal? ShareCapital { get; private set; }
+    /// <summary>Origin, contact and statute details of the proposed business; null for older applications.</summary>
+    public BusinessParticulars? BusinessParticulars { get; private set; }
     public IReadOnlyCollection<ProposedActivity> ProposedActivities => _proposedActivities.AsReadOnly();
     public IReadOnlyCollection<ProposedPerson> ProposedPeople => _proposedPeople.AsReadOnly();
 
@@ -138,11 +140,13 @@ public sealed class RegistrationCase : AuditableEntity
         IEnumerable<ProposedPerson> people,
         Guid intakeOfficerId,
         string caseReference,
-        decimal? shareCapital = null)
+        decimal? shareCapital = null,
+        BusinessParticulars? particulars = null)
     {
         var registrationCase = Create(legalName, businessType, intakeOfficerId, caseReference);
         registrationCase.IntakeChannel = IntakeChannel.Counter;
-        registrationCase.UpdateApplication(legalName, businessType, applicant, address, activities, people, intakeOfficerId, shareCapital);
+        registrationCase.UpdateApplication(
+            legalName, businessType, applicant, address, activities, people, intakeOfficerId, shareCapital, particulars);
         registrationCase._statusHistory[0] = new CaseStatusHistory(
             registrationCase.Id,
             fromStatus: CaseStatus.Draft,
@@ -336,7 +340,8 @@ public sealed class RegistrationCase : AuditableEntity
         IEnumerable<ProposedActivity> activities,
         IEnumerable<ProposedPerson> people,
         Guid actorUserId,
-        decimal? shareCapital = null)
+        decimal? shareCapital = null,
+        BusinessParticulars? particulars = null)
     {
         if (CaseType != CaseType.NewRegistration)
             throw new InvalidOperationException("Application details are only captured for new registrations.");
@@ -359,6 +364,7 @@ public sealed class RegistrationCase : AuditableEntity
 
         LegalName = trimmed;
         ShareCapital = shareCapital;
+        BusinessParticulars = particulars;
         BusinessType = businessType;
         Applicant = applicant ?? throw new ArgumentNullException(nameof(applicant));
         Address = address ?? throw new ArgumentNullException(nameof(address));

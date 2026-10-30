@@ -220,6 +220,30 @@ public class ServeDigitalFactory : WebApplicationFactory<Program>
         }
     }
 
+    /// <summary>
+    /// Uploads what the application still needs before it can be submitted: the missing required documents of a
+    /// new registration, or one supporting document for anything else.
+    /// </summary>
+    public static async Task AttachDocumentsForSubmissionAsync(HttpClient client, string caseId)
+    {
+        var checklist = await client.GetFromJsonAsync<System.Text.Json.JsonElement>(
+            $"/api/v1/registration-cases/{caseId}/document-checklist");
+        var types = checklist.GetProperty("applies").GetBoolean()
+            ? checklist.GetProperty("missingRequired").EnumerateArray().Select(t => t.GetString()!).ToList()
+            : [nameof(DocumentType.BoardResolution)];
+        foreach (var type in types)
+        {
+            using var content = new MultipartFormDataContent();
+            var file = new ByteArrayContent("%PDF-1.4 test"u8.ToArray());
+            file.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+            content.Add(file, "File", $"{type}.pdf");
+            content.Add(new StringContent(type), "Title");
+            content.Add(new StringContent(type), "DocumentType");
+            content.Add(new StringContent(caseId), "CaseId");
+            (await client.PostAsync("/api/v1/documents", content)).EnsureSuccessStatusCode();
+        }
+    }
+
     private async Task<HttpClient> LoginAsync(string email, string password)
     {
         // UseCookies = true so the client stores the session cookie returned by /login

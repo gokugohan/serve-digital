@@ -1413,6 +1413,61 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/registration-cases/{caseId}/application-form": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    caseId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/pdf": components["schemas"]["FileContentResult"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/pdf": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/pdf": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/business-records/{id}/certificates/registration": {
         parameters: {
             query?: never;
@@ -3544,6 +3599,11 @@ export interface components {
             notes?: null | string;
             /** Format: double */
             capitalContribution?: null | number | string;
+            identificationType?: null | string;
+            nationality?: null | string;
+            civilStatus?: null | string;
+            personalTaxIdentificationNumber?: null | string;
+            phoneNumber?: null | string;
         };
         AddBusinessRepresentativeResult: {
             /** Format: uuid */
@@ -3561,6 +3621,11 @@ export interface components {
             notes: null | string;
             /** Format: double */
             capitalContribution: null | number | string;
+            identificationType?: null | string;
+            nationality?: null | string;
+            civilStatus?: null | string;
+            personalTaxIdentificationNumber?: null | string;
+            phoneNumber?: null | string;
         };
         AddressDto: {
             municipality: string;
@@ -3581,6 +3646,11 @@ export interface components {
             phoneNumber: null | string;
             email: null | string;
             capacity: string;
+            nationality: null | string;
+            /** Format: date */
+            dateOfBirth: null | string;
+            residentialAddress: null | string;
+            preferredLanguage: null | string;
         };
         ApplicantRequest: {
             fullName: string;
@@ -3589,6 +3659,11 @@ export interface components {
             phoneNumber: null | string;
             email: null | string;
             capacity: string;
+            nationality?: null | string;
+            /** Format: date */
+            dateOfBirth?: null | string;
+            residentialAddress?: null | string;
+            preferredLanguage?: null | string;
         };
         ApplicationDetailsDto: {
             applicant: null | components["schemas"]["ApplicantDto"];
@@ -3598,6 +3673,7 @@ export interface components {
             missing: string[];
             /** Format: double */
             shareCapital: null | number | string;
+            business: null | components["schemas"]["BusinessParticularsDto"];
         };
         ApplicationRequest: {
             legalName: string;
@@ -3608,6 +3684,7 @@ export interface components {
             people: components["schemas"]["PersonRequest"][];
             /** Format: double */
             shareCapital?: null | number | string;
+            business?: null | components["schemas"]["BusinessParticularsRequest"];
         };
         AssignCaseRequest: {
             /** Format: uuid */
@@ -3629,6 +3706,20 @@ export interface components {
             /** Format: date-time */
             endDate: null | string;
             isActive: boolean;
+        };
+        BusinessParticularsDto: {
+            origin: string;
+            phoneNumber: null | string;
+            email: null | string;
+            objectClauseArticle: null | string;
+            existingTaxIdentificationNumber: null | string;
+        };
+        BusinessParticularsRequest: {
+            origin: string;
+            phoneNumber?: null | string;
+            email?: null | string;
+            objectClauseArticle?: null | string;
+            existingTaxIdentificationNumber?: null | string;
         };
         BusinessRecordDetailDto: {
             /** Format: uuid */
@@ -3657,6 +3748,9 @@ export interface components {
             /** Format: double */
             shareCapital?: null | number | string;
             taxIdentificationNumber?: null | string;
+            origin?: null | string;
+            contactPhone?: null | string;
+            contactEmail?: null | string;
         };
         BusinessRecordHistoryDto: {
             /** Format: uuid */
@@ -3698,6 +3792,11 @@ export interface components {
             notes: null | string;
             /** Format: double */
             capitalContribution: null | number | string;
+            identificationType?: null | string;
+            nationality?: null | string;
+            civilStatus?: null | string;
+            personalTaxIdentificationNumber?: null | string;
+            phoneNumber?: null | string;
         };
         CaseAssignmentDto: {
             /** Format: uuid */
@@ -4011,6 +4110,20 @@ export interface components {
             /** Format: date-time */
             createdAtUtc: string;
         };
+        EntityTagHeaderValue: {
+            tag?: components["schemas"]["StringSegment"];
+            isWeak?: boolean;
+        };
+        FileContentResult: {
+            /** Format: byte */
+            fileContents?: string;
+            contentType?: null | string;
+            fileDownloadName?: null | string;
+            /** Format: date-time */
+            lastModified?: null | string;
+            entityTag?: null | components["schemas"]["EntityTagHeaderValue"];
+            enableRangeProcessing?: boolean;
+        };
         GenerateProvisionalCertificateResult: {
             /** Format: uuid */
             documentId: string;
@@ -4147,6 +4260,10 @@ export interface components {
             nationality: null | string;
             /** Format: double */
             capitalContribution?: null | number | string;
+            identificationType?: null | string;
+            civilStatus?: null | string;
+            personalTaxIdentificationNumber?: null | string;
+            phoneNumber?: null | string;
         };
         ProblemDetails: {
             type?: null | string;
@@ -4184,6 +4301,10 @@ export interface components {
             nationality: null | string;
             /** Format: double */
             capitalContribution: null | number | string;
+            identificationType: null | string;
+            civilStatus: null | string;
+            personalTaxIdentificationNumber: null | string;
+            phoneNumber: null | string;
         };
         PublicActivityDto: {
             code: string;
@@ -4276,6 +4397,15 @@ export interface components {
         };
         SetTinRequest: {
             tin: string;
+        };
+        StringSegment: {
+            buffer?: null | string;
+            /** Format: int32 */
+            offset?: number | string;
+            /** Format: int32 */
+            length?: number | string;
+            value?: null | string;
+            hasValue?: boolean;
         };
         SuspendBusinessRecordRequest: {
             reason: string;

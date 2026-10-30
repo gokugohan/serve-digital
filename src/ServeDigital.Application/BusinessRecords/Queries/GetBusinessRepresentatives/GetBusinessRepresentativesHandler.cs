@@ -41,6 +41,11 @@ public sealed class GetBusinessRepresentativesHandler
             r.AppointedDate,
             r.RevokedDate,
             r.Notes,
-            r.CapitalContribution)).ToList();
+            r.CapitalContribution,
+            r.IdentificationType,
+            r.Nationality,
+            r.CivilStatus?.ToString(),
+            r.PersonalTaxIdentificationNumber,
+            r.PhoneNumber)).ToList();
     }
 }

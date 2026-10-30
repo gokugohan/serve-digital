@@ -18,7 +18,8 @@ public class CounterIntakeTests : IClassFixture<ServeDigitalFactory>
 
     private Guid Restaurant => _factory.ActivityIdAsync("5611").GetAwaiter().GetResult();
 
-    private object Application(string legalName, bool withActivities = true, bool withPeople = true) => new
+    /// <summary>A Lda application with everything SERVE_F_1-3 asks for.</summary>
+    private object Application(string legalName, bool withActivities = true, bool withPeople = true, string civilStatus = "Married") => new
     {
         legalName,
         businessType = "LimitedLiabilityCompany",
@@ -30,6 +31,17 @@ public class CounterIntakeTests : IClassFixture<ServeDigitalFactory>
             phoneNumber = "+670 7700 0000",
             email = (string?)null,
             capacity = "Owner",
+            nationality = "Timorese",
+            dateOfBirth = "1985-04-12",
+            residentialAddress = "Bairro Pite, Dili",
+            preferredLanguage = "Tetum",
+        },
+        business = new
+        {
+            origin = "National",
+            phoneNumber = "+670 331 0000",
+            email = "kafe@example.tl",
+            objectClauseArticle = "4",
         },
         address = new { municipality = "Dili", administrativePost = "Nain Feto", suco = "Bemori", streetAddress = "Rua de Bemori 12" },
         activities = withActivities
@@ -38,8 +50,16 @@ public class CounterIntakeTests : IClassFixture<ServeDigitalFactory>
         people = withPeople
             ? new[]
             {
-                new { fullName = "Maria Soares", identificationNumber = "1234567890", role = "Owner", nationality = "Timorese", capitalContribution = 6000m },
-                new { fullName = "João Belo", identificationNumber = "2234567890", role = "Partner", nationality = "Timorese", capitalContribution = 4000m },
+                new
+                {
+                    fullName = "Maria Soares", identificationNumber = "1234567890", role = "Owner", nationality = "Timorese",
+                    capitalContribution = (decimal?)6000m, identificationType = "NationalId", civilStatus, personalTaxIdentificationNumber = (string?)"P-778899",
+                },
+                new
+                {
+                    fullName = "João Belo", identificationNumber = "2234567890", role = "Partner", nationality = "Timorese",
+                    capitalContribution = (decimal?)4000m, identificationType = "Passport", civilStatus = "Single", personalTaxIdentificationNumber = (string?)null,
+                },
             }
             : [],
         shareCapital = 10000m,
@@ -141,6 +161,51 @@ public class CounterIntakeTests : IClassFixture<ServeDigitalFactory>
         var rep = Assert.Single(reps.EnumerateArray(), r => r.GetProperty("fullName").GetString() == "Maria Soares");
         Assert.Equal("Owner", rep.GetProperty("role").GetString());
         Assert.Equal(6000m, rep.GetProperty("capitalContribution").GetDecimal());
+
+        // 5. ...and the SERVE_F_1-3 particulars
+        Assert.Equal("NationalId", rep.GetProperty("identificationType").GetString());
+        Assert.Equal("Married", rep.GetProperty("civilStatus").GetString());
+        Assert.Equal("P-778899", rep.GetProperty("personalTaxIdentificationNumber").GetString());
+        Assert.Equal("Timorese", rep.GetProperty("nationality").GetString());
+        Assert.Equal(JsonValueKind.Null, rep.GetProperty("notes").ValueKind);
+        Assert.Equal("National", record.GetProperty("origin").GetString());
+        Assert.Equal("kafe@example.tl", record.GetProperty("contactEmail").GetString());
+        var applicant = approved.GetProperty("application").GetProperty("applicant");
+        Assert.Equal("1985-04-12", applicant.GetProperty("dateOfBirth").GetString());
+        Assert.Equal("Tetum", applicant.GetProperty("preferredLanguage").GetString());
+        Assert.Equal("4", approved.GetProperty("application").GetProperty("business").GetProperty("objectClauseArticle").GetString());
+    }
+
+    [Fact]
+    public async Task Intake_WithInvalidCivilStatus_Returns400()
+    {
+        var officer = await _factory.CreateOfficerClientAsync();
+
+        var response = await officer.PostAsJsonAsync("/api/v1/registration-cases/intake", Application("Bad Civil Lda", civilStatus: "Engaged"));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("civil status", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
+    public async Task ApplicationForm_IsAPrintableServeF13_ForStaffOnly()
+    {
+        var officer = await _factory.CreateOfficerClientAsync();
+        var create = await officer.PostAsJsonAsync("/api/v1/registration-cases/intake", Application($"Formulariu {Guid.NewGuid():N}"));
+        var caseId = (await create.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString();
+
+        var form = await officer.GetAsync($"/api/v1/registration-cases/{caseId}/application-form");
+
+        Assert.Equal(HttpStatusCode.OK, form.StatusCode);
+        Assert.Equal("application/pdf", form.Content.Headers.ContentType?.MediaType);
+        var pdf = await form.Content.ReadAsByteArrayAsync();
+        Assert.Equal("%PDF", System.Text.Encoding.ASCII.GetString(pdf, 0, 4));
+        if (Environment.GetEnvironmentVariable("SERVE_CERTIFICATE_SAMPLES") is { Length: > 0 } dir)
+            await File.WriteAllBytesAsync(Path.Combine(dir, "application-form.pdf"), pdf);
+
+        var applicant = await _factory.CreateApplicantClientAsync();
+        var denied = await applicant.GetAsync($"/api/v1/registration-cases/{caseId}/application-form");
+        Assert.Equal(HttpStatusCode.Forbidden, denied.StatusCode);
     }
 
     [Fact]

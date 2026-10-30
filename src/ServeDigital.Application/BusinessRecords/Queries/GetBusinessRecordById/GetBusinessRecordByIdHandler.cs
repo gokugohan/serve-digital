@@ -55,6 +55,9 @@ public sealed class GetBusinessRecordByIdHandler
             record.CommencementDeclaredAtUtc,
             record.CommencementDeclaredBy,
             record.ShareCapital,
-            record.TaxIdentificationNumber);
+            record.TaxIdentificationNumber,
+            record.Origin?.ToString(),
+            record.ContactPhone,
+            record.ContactEmail);
     }
 }

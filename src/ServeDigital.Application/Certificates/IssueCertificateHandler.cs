@@ -55,7 +55,9 @@ public sealed class IssueCertificateHandler
             r.FullName,
             r.IdentificationNumber,
             r.CapitalContribution,
-            r.CapitalContribution is { } c && record.ShareCapital is > 0 ? Math.Round(c / record.ShareCapital.Value * 100, 2) : null);
+            r.CapitalContribution is { } c && record.ShareCapital is > 0 ? Math.Round(c / record.ShareCapital.Value * 100, 2) : null,
+            CertificateText.IdDocument(r.IdentificationType),
+            r.PersonalTaxIdentificationNumber);
         bool HasRole(BusinessRepresentative p, params string[] roles) => roles.Contains(p.Role, StringComparer.OrdinalIgnoreCase);
         List<CertificatePerson> WithRoles(params string[] roles) => people.Where(p => HasRole(p, roles)).Select(Person).ToList();
 
@@ -82,7 +84,8 @@ public sealed class IssueCertificateHandler
             FiscalCouncil: WithRoles("FiscalCouncilMember"),
             Secretaries: WithRoles("Secretary"),
             IssuedOnUtc: now,
-            ValidUntilUtc: record.ExpirationDateUtc);
+            ValidUntilUtc: record.ExpirationDateUtc,
+            ObjectClauseArticle: origin?.BusinessParticulars?.ObjectClauseArticle);
 
         return await ArchiveAsync(
             _renderer.RenderRegistration(data),
@@ -298,5 +301,16 @@ public static class CertificateText
         BusinessType.ForeignBranch => "Sucursal de Sociedade Estrangeira",
         BusinessType.StateOwnedEnterprise => "Empresa Pública",
         _ => type.ToString(),
+    };
+
+    /// <summary>Portuguese name of an identity document type captured on SERVE_F_1-3.</summary>
+    public static string? IdDocument(string? type) => type switch
+    {
+        null => null,
+        "NationalId" => "Bilhete de Identidade",
+        "ElectoralCard" => "Cartão Eleitoral",
+        "Passport" => "Passaporte",
+        "ResidencePermit" => "Autorização de Residência",
+        _ => type,
     };
 }

@@ -159,8 +159,11 @@ public static class DependencyInjection
         services.AddScoped<IDocumentGeneratorService, ProvisionalDocumentGeneratorService>();
         services.Configure<ServeDigital.Infrastructure.Certificates.CertificateOptions>(
             configuration.GetSection(ServeDigital.Infrastructure.Certificates.CertificateOptions.SectionName));
-        services.AddSingleton<ICertificateRenderer, ServeDigital.Infrastructure.Certificates.QuestPdfCertificateRenderer>();
+        services.AddSingleton<ServeDigital.Infrastructure.Certificates.QuestPdfCertificateRenderer>();
+        services.AddSingleton<ICertificateRenderer>(sp => sp.GetRequiredService<ServeDigital.Infrastructure.Certificates.QuestPdfCertificateRenderer>());
+        services.AddSingleton<IApplicationFormRenderer>(sp => sp.GetRequiredService<ServeDigital.Infrastructure.Certificates.QuestPdfCertificateRenderer>());
         services.AddScoped<ServeDigital.Application.Certificates.IssueCertificateHandler>();
+        services.AddScoped<ServeDigital.Application.Cases.Queries.GetApplicationForm.GetApplicationFormHandler>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IBackgroundJobService, HangfireBackgroundJobService>();
         services.AddScoped<OverdueApplicationsJob>();

@@ -68,6 +68,7 @@ public class CompletionTests : IClassFixture<ServeDigitalFactory>
         Assert.Equal(HttpStatusCode.Forbidden, byOther.StatusCode);
         Assert.Equal(HttpStatusCode.Created, create.StatusCode);
         var caseId = (await create.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString()!;
+        await ServeDigitalFactory.AttachDocumentsForSubmissionAsync(owner, caseId);
         (await owner.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null)).EnsureSuccessStatusCode();
         await ProcessAndApproveAsync(caseId);
 
@@ -100,6 +101,7 @@ public class CompletionTests : IClassFixture<ServeDigitalFactory>
         var create = await applicant.PostAsJsonAsync("/api/v1/registration-cases", new { legalName = name, businessType = "SoleTrader" });
         create.EnsureSuccessStatusCode();
         var caseId = (await create.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString()!;
+        await ServeDigitalFactory.AttachDocumentsForSubmissionAsync(applicant, caseId);
         (await applicant.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null)).EnsureSuccessStatusCode();
         return caseId;
     }

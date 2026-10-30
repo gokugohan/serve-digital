@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ServeDigital.Application.Authorization;
+using ServeDigital.Application.Cases.Queries.GetApplicationForm;
 using ServeDigital.Application.Certificates;
 using System.Security.Claims;
 
@@ -10,6 +11,7 @@ namespace ServeDigital.Api.Controllers;
 /// Issues SERVE's certificates as PDF: the registration certificate (Certidão do Registo Comercial),
 /// endorsements (averbamentos) for approved changes, and activity authorizations (DL 34/2017). Each
 /// issue is archived as a document; download it from <c>/api/v1/documents/{id}/download</c>.
+/// Also prints the pre-filled application form SERVE_F_1-3 for the applicant to sign.
 /// </summary>
 [ApiController]
 [Route("api/v1")]
@@ -17,10 +19,36 @@ namespace ServeDigital.Api.Controllers;
 public class CertificatesController : ControllerBase
 {
     private readonly IssueCertificateHandler _handler;
+    private readonly GetApplicationFormHandler _formHandler;
 
-    public CertificatesController(IssueCertificateHandler handler)
+    public CertificatesController(IssueCertificateHandler handler, GetApplicationFormHandler formHandler)
     {
         _handler = handler;
+        _formHandler = formHandler;
+    }
+
+    /// <summary>The application form SERVE_F_1-3, filled in from the captured application, as a PDF to print and sign.</summary>
+    [HttpGet("registration-cases/{caseId:guid}/application-form")]
+    [Authorize(Policy = Policies.CanManageCases)]
+    [Produces("application/pdf")]
+    [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ApplicationForm(Guid caseId, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var form = await _formHandler.HandleAsync(new GetApplicationFormQuery(caseId), cancellationToken);
+            return File(form.Content, "application/pdf", form.FileName);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { error = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
     }
 
     [HttpPost("business-records/{id:guid}/certificates/registration")]

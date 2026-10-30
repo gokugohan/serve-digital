@@ -199,7 +199,7 @@ export function ChoiceGroup<T extends string>({
   legend: ReactNode;
   value: T;
   onChange: (value: T) => void;
-  options: { value: T; label: ReactNode; tone?: "default" | "danger" }[];
+  options: { value: T; label: ReactNode; tone?: "default" | "danger"; disabled?: boolean }[];
   name: string;
 }) {
   return (
@@ -213,6 +213,7 @@ export function ChoiceGroup<T extends string>({
               key={o.value}
               className={cn(
                 "flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-sm transition",
+                o.disabled && "cursor-not-allowed opacity-50",
                 checked
                   ? o.tone === "danger"
                     ? "border-error-500 bg-error-50 text-error-700 dark:bg-error-500/10 dark:text-error-400"
@@ -225,6 +226,7 @@ export function ChoiceGroup<T extends string>({
                 name={name}
                 value={o.value}
                 checked={checked}
+                disabled={o.disabled}
                 onChange={() => onChange(o.value)}
                 className="size-4 accent-brand-500"
               />

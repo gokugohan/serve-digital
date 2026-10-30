@@ -16,7 +16,7 @@ namespace ServeDigital.Infrastructure.Certificates;
 /// docs/Template de Certificados: Portuguese first, then Tetum and English (and Bahasa Indonesia on
 /// authorizations). Every certificate carries a QR code to the public verification page.
 /// </summary>
-public sealed class QuestPdfCertificateRenderer : ICertificateRenderer
+public sealed partial class QuestPdfCertificateRenderer : ICertificateRenderer
 {
     private static readonly CultureInfo Pt = CultureInfo.GetCultureInfo("pt-PT");
     private static readonly byte[] Emblem = LoadAsset("rdtl-emblem.png");
@@ -68,7 +68,8 @@ public sealed class QuestPdfCertificateRenderer : ICertificateRenderer
                 if (d.IsSoleTrader)
                 {
                     Field(col, "Nome do Empresário(a)", "Naran Emprezáriu / Business Owner's Name", d.Owner?.FullName);
-                    Field(col, "N.º de Identificação", "Númeru Identifikasaun / ID number", d.Owner?.IdentificationNumber);
+                    Field(col, "N.º de Identificação", "Númeru Identifikasaun / ID number",
+                        d.Owner is null ? null : string.Join(" ", new[] { d.Owner.IdentificationType, d.Owner.IdentificationNumber }.Where(v => v is not null)));
                     Field(col, "Firma", "Naran / Business Name", d.LegalName);
                     Field(col, "Endereço", "Hela Fatin / Address", d.Address);
                 }
@@ -96,7 +97,11 @@ public sealed class QuestPdfCertificateRenderer : ICertificateRenderer
                         "Termus Estatutu nian",
                         "In accordance with the Articles of Association (AoA)");
                     Field(col, "Capital Social (USD)", "Kapitál Sosiál / Share Capital", d.ShareCapital is { } capital ? Money(capital) : null);
-                    Activities(col, "Objeto Social", "Objetu Sosiál / Objectives — conforme o artigo 3.º do estatuto em anexo", d.Activities);
+                    Activities(col, "Objeto Social",
+                        d.ObjectClauseArticle is { } article
+                            ? $"Objetu Sosiál / Objectives — conforme o artigo {article.TrimEnd('.', 'º', '°')}.º do estatuto em anexo"
+                            : "Objetu Sosiál / Objectives — conforme o estatuto em anexo",
+                        d.Activities);
                     People(col, "Sócio(s)", "Sósiu sira / Shareholders", d.Shareholders, withShares: true);
                     People(col, "Administração / Conselho de Administração", "Administrasaun / Administration Board", d.Administrators);
                     People(col, "Representante Legal", "Reprezentante Legál / Legal Representative", d.LegalRepresentatives);
@@ -322,20 +327,24 @@ public sealed class QuestPdfCertificateRenderer : ICertificateRenderer
             {
                 table.ColumnsDefinition(cols =>
                 {
-                    cols.RelativeColumn(5);
+                    cols.RelativeColumn(4.4f);
                     cols.RelativeColumn(2.2f);
+                    cols.RelativeColumn(2);
                     if (withShares)
                     {
-                        cols.RelativeColumn(2);
-                        cols.RelativeColumn(1.2f);
+                        cols.RelativeColumn(1.8f);
+                        cols.RelativeColumn(1.8f);
+                        cols.RelativeColumn(1);
                     }
                 });
                 table.Header(h =>
                 {
                     h.Cell().Element(HeaderCell).Text("Nome / Naran / Name");
+                    h.Cell().Element(HeaderCell).Text("Tipo I.D.");
                     h.Cell().Element(HeaderCell).Text("I.D. N.º");
                     if (withShares)
                     {
+                        h.Cell().Element(HeaderCell).Text("TIN");
                         h.Cell().Element(HeaderCell).AlignRight().Text("Quota (USD)");
                         h.Cell().Element(HeaderCell).AlignRight().Text("%");
                     }
@@ -343,9 +352,11 @@ public sealed class QuestPdfCertificateRenderer : ICertificateRenderer
                 foreach (var p in people)
                 {
                     table.Cell().Element(BodyCell).Text(p.FullName);
+                    table.Cell().Element(BodyCell).Text(p.IdentificationType ?? "—");
                     table.Cell().Element(BodyCell).Text(p.IdentificationNumber);
                     if (withShares)
                     {
+                        table.Cell().Element(BodyCell).Text(p.PersonalTaxIdentificationNumber ?? "—");
                         table.Cell().Element(BodyCell).AlignRight().Text(p.Contribution is { } q ? Money(q) : "—");
                         table.Cell().Element(BodyCell).AlignRight().Text(p.SharePercent is { } pct ? pct.ToString("0.##", Pt) : "—");
                     }

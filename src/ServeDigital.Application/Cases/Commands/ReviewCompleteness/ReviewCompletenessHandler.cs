@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ServeDigital.Application.Common.Interfaces;
+using ServeDigital.Domain.CaseManagement;
 
 namespace ServeDigital.Application.Cases.Commands.ReviewCompleteness;
 
@@ -21,6 +22,10 @@ public sealed class ReviewCompletenessHandler
         var registrationCase = await _db.RegistrationCases
             .FirstOrDefaultAsync(c => c.Id == command.CaseId, cancellationToken)
             ?? throw new KeyNotFoundException($"Registration case '{command.CaseId}' was not found.");
+
+        // An application cannot be found complete without its documents, even one submitted before submission enforced them
+        if (command.Outcome == CompletenessOutcome.Complete)
+            await CaseDocumentRules.EnsureOnFileAsync(_db, registrationCase, cancellationToken);
 
         registrationCase.RecordCompletenessReview(command.Outcome, command.Notes, command.OfficerUserId);
 

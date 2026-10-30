@@ -12,4 +12,9 @@ public sealed record BusinessRepresentativeDto(
     DateTime AppointedDate,
     DateTime? RevokedDate,
     string? Notes,
-    decimal? CapitalContribution);
+    decimal? CapitalContribution,
+    string? IdentificationType = null,
+    string? Nationality = null,
+    string? CivilStatus = null,
+    string? PersonalTaxIdentificationNumber = null,
+    string? PhoneNumber = null);

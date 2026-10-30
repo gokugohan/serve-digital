@@ -245,6 +245,7 @@ public class RegistrationCasesControllerTests : IClassFixture<ServeDigitalFactor
         Assert.NotNull(caseId);
 
         // 2. Applicant submits draft
+        await ServeDigitalFactory.AttachDocumentsForSubmissionAsync(applicantClient, caseId!);
         var submitResp = await applicantClient.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null);
         Assert.Equal(HttpStatusCode.OK, submitResp.StatusCode);
 
@@ -325,6 +326,7 @@ public class RegistrationCasesControllerTests : IClassFixture<ServeDigitalFactor
         });
         var caseId = (await createResp.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString();
 
+        await ServeDigitalFactory.AttachDocumentsForSubmissionAsync(applicantClient, caseId!);
         await applicantClient.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null);
 
         // Completeness -> Complete
@@ -379,6 +381,7 @@ public class RegistrationCasesControllerTests : IClassFixture<ServeDigitalFactor
             businessType = "SoleTrader"
         });
         var caseId = (await createResp.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString();
+        await ServeDigitalFactory.AttachDocumentsForSubmissionAsync(applicantClient, caseId!);
         await applicantClient.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null);
 
         // 2. Officer requests correction

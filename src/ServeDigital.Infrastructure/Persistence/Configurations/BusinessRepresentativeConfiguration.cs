@@ -34,6 +34,11 @@ public class BusinessRepresentativeConfiguration : IEntityTypeConfiguration<Busi
             .IsRequired(false);
 
         builder.Property(r => r.CapitalContribution).HasPrecision(18, 2);
+        builder.Property(r => r.IdentificationType).HasMaxLength(50);
+        builder.Property(r => r.Nationality).HasMaxLength(100);
+        builder.Property(r => r.CivilStatus).HasConversion<string>().HasMaxLength(20);
+        builder.Property(r => r.PersonalTaxIdentificationNumber).HasMaxLength(50);
+        builder.Property(r => r.PhoneNumber).HasMaxLength(50);
 
         builder.Property(r => r.Notes)
             .HasMaxLength(1000)

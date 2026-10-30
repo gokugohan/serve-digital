@@ -1,13 +1,11 @@
-using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using ServeDigital.Application.Common.Interfaces;
 using ServeDigital.Application.NameReservations;
 using ServeDigital.Domain.CaseManagement;
-using ServeDigital.Domain.Documents;
 
 namespace ServeDigital.Application.Cases.Commands.SubmitCase;
 
-public sealed partial class SubmitCaseHandler
+public sealed class SubmitCaseHandler
 {
     private readonly IApplicationDbContext _db;
     private readonly IAuditService _audit;
@@ -33,19 +31,8 @@ public sealed partial class SubmitCaseHandler
         if (registrationCase.CaseType == CaseType.NewRegistration)
             await HoldNameCertificateAsync(registrationCase, cancellationToken);
 
-        // SERVE only issues a receipt for a complete package; at the counter the officer holds the documents
-        if (registrationCase.IntakeChannel == IntakeChannel.Counter && registrationCase.CaseType == CaseType.NewRegistration)
-        {
-            var onFile = await _db.Documents
-                .Where(d => d.CaseId == registrationCase.Id)
-                .Select(d => d.DocumentType)
-                .Distinct()
-                .ToListAsync(cancellationToken);
-            var missing = DocumentRequirements.Missing(registrationCase.BusinessType, registrationCase.Applicant?.Capacity, onFile);
-            if (missing.Count > 0)
-                throw new InvalidOperationException(
-                    $"Required documents are missing: {string.Join(", ", missing.Select(Describe))}.");
-        }
+        // SERVE only issues a receipt for a complete package
+        await CaseDocumentRules.EnsureOnFileAsync(_db, registrationCase, cancellationToken);
 
         registrationCase.Submit(command.ActorUserId);
         registrationCase.IssueReceipt(
@@ -79,9 +66,4 @@ public sealed partial class SubmitCaseHandler
 
         certificate.HoldFor(registrationCase.Id, now);
     }
-
-    private static string Describe(DocumentType type) => WordBoundary().Replace(type.ToString(), " $1").ToLowerInvariant();
-
-    [GeneratedRegex("(?<=[a-z])([A-Z])")]
-    private static partial Regex WordBoundary();
 }

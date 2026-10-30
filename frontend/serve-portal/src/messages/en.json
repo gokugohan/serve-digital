@@ -256,7 +256,6 @@
     "resubmit": "Resubmit to SERVE",
     "submitTitle": "Submit your application?",
     "submitBody": "SERVE will start checking it. You will not be able to change the details after submitting.",
-    "submitNoDocs": "You have not uploaded any documents. Applications without documents are usually returned for correction.",
     "submittedDone": "Application submitted. We will notify you of any change.",
     "history": "Progress",
     "historyEntry": "{status}",
@@ -277,7 +276,9 @@
     "reserveName": "Reserve the name",
     "receipt": "Receipt",
     "collectionDue": "Ready for collection from",
-    "requestedActivities": "Activities to add"
+    "requestedActivities": "Activities to add",
+    "needDocuments": "Upload the required documents before you submit: {items}.",
+    "needAnyDocument": "Upload at least one supporting document before you submit."
   },
   "businesses": {
     "title": "My businesses",

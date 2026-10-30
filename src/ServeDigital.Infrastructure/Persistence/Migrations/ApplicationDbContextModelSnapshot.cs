@@ -717,6 +717,14 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
+                    b.Property<string>("ContactEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ContactPhone")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<DateTime>("CreatedAtUtc")
                         .HasColumnType("timestamp with time zone");
 
@@ -733,6 +741,10 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Origin")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<decimal?>("ShareCapital")
                         .HasPrecision(18, 2)
@@ -829,6 +841,10 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
 
+                    b.Property<string>("CivilStatus")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<string>("FullName")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -839,12 +855,28 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
+                    b.Property<string>("IdentificationType")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("Nationality")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<string>("Notes")
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
+
+                    b.Property<string>("PersonalTaxIdentificationNumber")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<DateTime?>("RevokedDate")
                         .HasColumnType("timestamp with time zone");
@@ -947,11 +979,11 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                     b.HasIndex("Code")
                         .IsUnique();
 
+                    b.HasIndex("GroupCode");
+
                     b.HasIndex("IsActive");
 
                     b.HasIndex("SectionCode");
-
-                    b.HasIndex("GroupCode");
 
                     b.ToTable("EconomicActivities", "registry");
                 });
@@ -1320,6 +1352,10 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                             b1.Property<Guid>("CaseId")
                                 .HasColumnType("uuid");
 
+                            b1.Property<string>("CivilStatus")
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
                             b1.Property<string>("FullName")
                                 .IsRequired()
                                 .HasMaxLength(200)
@@ -1330,9 +1366,21 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                                 .HasMaxLength(50)
                                 .HasColumnType("character varying(50)");
 
+                            b1.Property<string>("IdentificationType")
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)");
+
                             b1.Property<string>("Nationality")
                                 .HasMaxLength(100)
                                 .HasColumnType("character varying(100)");
+
+                            b1.Property<string>("PersonalTaxIdentificationNumber")
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)");
+
+                            b1.Property<string>("PhoneNumber")
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)");
 
                             b1.Property<string>("Role")
                                 .IsRequired()
@@ -1360,6 +1408,10 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                                 .HasColumnType("character varying(50)")
                                 .HasColumnName("ApplicantCapacity");
 
+                            b1.Property<DateOnly?>("DateOfBirth")
+                                .HasColumnType("date")
+                                .HasColumnName("ApplicantDateOfBirth");
+
                             b1.Property<string>("Email")
                                 .HasMaxLength(256)
                                 .HasColumnType("character varying(256)")
@@ -1383,10 +1435,64 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                                 .HasColumnType("character varying(50)")
                                 .HasColumnName("ApplicantIdType");
 
+                            b1.Property<string>("Nationality")
+                                .HasMaxLength(100)
+                                .HasColumnType("character varying(100)")
+                                .HasColumnName("ApplicantNationality");
+
                             b1.Property<string>("PhoneNumber")
                                 .HasMaxLength(50)
                                 .HasColumnType("character varying(50)")
                                 .HasColumnName("ApplicantPhone");
+
+                            b1.Property<string>("PreferredLanguage")
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)")
+                                .HasColumnName("ApplicantPreferredLanguage");
+
+                            b1.Property<string>("ResidentialAddress")
+                                .HasMaxLength(300)
+                                .HasColumnType("character varying(300)")
+                                .HasColumnName("ApplicantResidentialAddress");
+
+                            b1.HasKey("RegistrationCaseId");
+
+                            b1.ToTable("RegistrationCases", "cases");
+
+                            b1.WithOwner()
+                                .HasForeignKey("RegistrationCaseId");
+                        });
+
+                    b.OwnsOne("ServeDigital.Domain.CaseManagement.BusinessParticulars", "BusinessParticulars", b1 =>
+                        {
+                            b1.Property<Guid>("RegistrationCaseId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Email")
+                                .HasMaxLength(256)
+                                .HasColumnType("character varying(256)")
+                                .HasColumnName("BusinessEmail");
+
+                            b1.Property<string>("ExistingTaxIdentificationNumber")
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)")
+                                .HasColumnName("BusinessExistingTin");
+
+                            b1.Property<string>("ObjectClauseArticle")
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)")
+                                .HasColumnName("BusinessObjectClauseArticle");
+
+                            b1.Property<string>("Origin")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)")
+                                .HasColumnName("BusinessOrigin");
+
+                            b1.Property<string>("PhoneNumber")
+                                .HasMaxLength(50)
+                                .HasColumnType("character varying(50)")
+                                .HasColumnName("BusinessPhone");
 
                             b1.HasKey("RegistrationCaseId");
 
@@ -1434,6 +1540,8 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                     b.Navigation("Address");
 
                     b.Navigation("Applicant");
+
+                    b.Navigation("BusinessParticulars");
 
                     b.Navigation("ProposedActivities");
 

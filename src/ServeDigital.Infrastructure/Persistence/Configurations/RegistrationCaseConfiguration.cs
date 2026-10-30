@@ -62,8 +62,22 @@ public class RegistrationCaseConfiguration : IEntityTypeConfiguration<Registrati
             a.Property(p => p.PhoneNumber).HasColumnName("ApplicantPhone").HasMaxLength(50);
             a.Property(p => p.Email).HasColumnName("ApplicantEmail").HasMaxLength(256);
             a.Property(p => p.Capacity).HasColumnName("ApplicantCapacity").HasConversion<string>().HasMaxLength(50);
+            a.Property(p => p.Nationality).HasColumnName("ApplicantNationality").HasMaxLength(100);
+            a.Property(p => p.DateOfBirth).HasColumnName("ApplicantDateOfBirth");
+            a.Property(p => p.ResidentialAddress).HasColumnName("ApplicantResidentialAddress").HasMaxLength(300);
+            a.Property(p => p.PreferredLanguage).HasColumnName("ApplicantPreferredLanguage").HasConversion<string>().HasMaxLength(20);
         });
         builder.Navigation(c => c.Applicant).IsRequired(false);
+
+        builder.OwnsOne(c => c.BusinessParticulars, b =>
+        {
+            b.Property(p => p.Origin).HasColumnName("BusinessOrigin").HasConversion<string>().HasMaxLength(20);
+            b.Property(p => p.PhoneNumber).HasColumnName("BusinessPhone").HasMaxLength(50);
+            b.Property(p => p.Email).HasColumnName("BusinessEmail").HasMaxLength(256);
+            b.Property(p => p.ObjectClauseArticle).HasColumnName("BusinessObjectClauseArticle").HasMaxLength(20);
+            b.Property(p => p.ExistingTaxIdentificationNumber).HasColumnName("BusinessExistingTin").HasMaxLength(50);
+        });
+        builder.Navigation(c => c.BusinessParticulars).IsRequired(false);
 
         builder.OwnsOne(c => c.Address, a =>
         {
@@ -96,6 +110,10 @@ public class RegistrationCaseConfiguration : IEntityTypeConfiguration<Registrati
             p.Property(x => x.Role).HasMaxLength(100).IsRequired();
             p.Property(x => x.Nationality).HasMaxLength(100);
             p.Property(x => x.CapitalContribution).HasPrecision(18, 2);
+            p.Property(x => x.IdentificationType).HasMaxLength(50);
+            p.Property(x => x.CivilStatus).HasConversion<string>().HasMaxLength(20);
+            p.Property(x => x.PersonalTaxIdentificationNumber).HasMaxLength(50);
+            p.Property(x => x.PhoneNumber).HasMaxLength(50);
         });
 
         builder.Property(c => c.CreatedAtUtc).IsRequired();

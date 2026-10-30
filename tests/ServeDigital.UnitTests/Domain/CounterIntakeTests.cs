@@ -140,6 +140,44 @@ public class CounterIntakeTests
     }
 
     [Fact]
+    public void Applicant_BornInTheFuture_IsRejected()
+    {
+        var tomorrow = DateOnly.FromDateTime(DateTime.UtcNow).AddDays(1);
+
+        Assert.Throws<ArgumentException>(() =>
+            new ApplicantDetails("Maria Soares", "NationalId", "123", "+670 7700 0000", null, ApplicantCapacity.Owner, dateOfBirth: tomorrow));
+    }
+
+    [Fact]
+    public void Person_WithUndefinedCivilStatus_IsRejected()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            new ProposedPerson("Maria Soares", "123", "Owner", null, civilStatus: (CivilStatus)99));
+    }
+
+    [Fact]
+    public void BusinessParticulars_AreKeptWithTheApplication()
+    {
+        var c = RegistrationCase.CreateAtCounter(
+            "Kafe Timor Lda", BusinessType.SoleTrader, Applicant(), Address(), [], [], OfficerId, "CASE-20261031-PART",
+            particulars: new BusinessParticulars(BusinessOrigin.Foreign, "+670 331 0000", null, "4", "TIN-1"));
+
+        Assert.Equal(BusinessOrigin.Foreign, c.BusinessParticulars!.Origin);
+        Assert.Equal("4", c.BusinessParticulars.ObjectClauseArticle);
+    }
+
+    [Fact]
+    public void BusinessRecord_SetParticulars_RecordsHistory()
+    {
+        var record = BusinessRecord.Create("Kafe Timor Lda", BusinessType.LimitedLiabilityCompany, OfficerId);
+
+        record.SetParticulars(BusinessOrigin.National, " +670 331 0000 ", "kafe@example.tl", OfficerId);
+
+        Assert.Equal("+670 331 0000", record.ContactPhone);
+        Assert.Contains(record.History, h => h.FieldName == "Particulars");
+    }
+
+    [Fact]
     public void OnlineDraft_IsNotSubjectToCounterCompletenessRule()
     {
         var c = RegistrationCase.Create("Online Lda", BusinessType.SoleTrader, Guid.NewGuid(), "CASE-20261025-ONLN");

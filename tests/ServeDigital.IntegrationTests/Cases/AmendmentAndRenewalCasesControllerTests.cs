@@ -149,7 +149,10 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
         Assert.Equal(HttpStatusCode.Created, createResp.StatusCode);
         var caseId = (await createResp.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString()!;
 
-        // 2. Submit case
+        // 2. Submit case, which needs at least one supporting document
+        var noDocuments = await filingClient.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null);
+        Assert.Equal(HttpStatusCode.BadRequest, noDocuments.StatusCode);
+        await ServeDigitalFactory.AttachDocumentsForSubmissionAsync(filingClient, caseId);
         var submitResp = await filingClient.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null);
         Assert.Equal(HttpStatusCode.OK, submitResp.StatusCode);
 
@@ -217,7 +220,10 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
         Assert.Equal(HttpStatusCode.Created, createResp.StatusCode);
         var caseId = (await createResp.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString()!;
 
-        // 2. Submit case
+        // 2. Submit case, which needs at least one supporting document
+        var noDocuments = await filingClient.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null);
+        Assert.Equal(HttpStatusCode.BadRequest, noDocuments.StatusCode);
+        await ServeDigitalFactory.AttachDocumentsForSubmissionAsync(filingClient, caseId);
         var submitResp = await filingClient.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null);
         Assert.Equal(HttpStatusCode.OK, submitResp.StatusCode);
 

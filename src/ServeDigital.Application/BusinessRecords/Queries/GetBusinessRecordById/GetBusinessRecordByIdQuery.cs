@@ -30,4 +30,7 @@ public sealed record BusinessRecordDetailDto(
     DateTime? CommencementDeclaredAtUtc = null,
     string? CommencementDeclaredBy = null,
     decimal? ShareCapital = null,
-    string? TaxIdentificationNumber = null);
+    string? TaxIdentificationNumber = null,
+    string? Origin = null,
+    string? ContactPhone = null,
+    string? ContactEmail = null);

@@ -103,6 +103,7 @@ public class CertificateTests : IClassFixture<ServeDigitalFactory>
         await _factory.ReserveNameAsync(owner, name);
         var create = await owner.PostAsJsonAsync("/api/v1/registration-cases", new { legalName = name, businessType = "SoleTrader" });
         var registrationCase = (await create.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString()!;
+        await ServeDigitalFactory.AttachDocumentsForSubmissionAsync(owner, registrationCase);
         (await owner.PostAsync($"/api/v1/registration-cases/{registrationCase}/submit", null)).EnsureSuccessStatusCode();
         await ApproveAsync(registrationCase);
         var businessId = (await officer.GetFromJsonAsync<JsonElement>($"/api/v1/registration-cases/{registrationCase}"))
@@ -115,6 +116,7 @@ public class CertificateTests : IClassFixture<ServeDigitalFactory>
             activities = new[] { new { economicActivityId = await _factory.ActivityIdAsync("4711"), isPrimary = false } },
         });
         var additionCase = (await addition.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString()!;
+        await ServeDigitalFactory.AttachDocumentsForSubmissionAsync(owner, additionCase);
         (await owner.PostAsync($"/api/v1/registration-cases/{additionCase}/submit", null)).EnsureSuccessStatusCode();
 
         var beforeApproval = await officer.PostAsync($"/api/v1/registration-cases/{additionCase}/certificates/endorsement", null);

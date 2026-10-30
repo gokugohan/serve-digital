@@ -16,7 +16,8 @@ public sealed record CaptureApplicationCommand(
     IReadOnlyList<ActivityInput> Activities,
     IReadOnlyList<PersonInput> People,
     Guid OfficerUserId,
-    decimal? ShareCapital = null);
+    decimal? ShareCapital = null,
+    BusinessParticularsInput? Business = null);
 
 public sealed record UpdateApplicationCommand(
     Guid CaseId,
@@ -27,7 +28,8 @@ public sealed record UpdateApplicationCommand(
     IReadOnlyList<ActivityInput> Activities,
     IReadOnlyList<PersonInput> People,
     Guid ActorUserId,
-    decimal? ShareCapital = null);
+    decimal? ShareCapital = null,
+    BusinessParticularsInput? Business = null);
 
 public sealed class CaptureApplicationHandler
 {
@@ -64,7 +66,8 @@ public sealed class CaptureApplicationHandler
             command.People.Select(p => p.ToDomain()),
             command.OfficerUserId,
             caseReference,
-            command.ShareCapital);
+            command.ShareCapital,
+            command.Business?.ToDomain());
 
         _db.RegistrationCases.Add(registrationCase);
 
@@ -99,7 +102,8 @@ public sealed class CaptureApplicationHandler
             activities,
             command.People.Select(p => p.ToDomain()),
             command.ActorUserId,
-            command.ShareCapital);
+            command.ShareCapital,
+            command.Business?.ToDomain());
 
         await _audit.RecordAsync(
             actionType: "Case.ApplicationUpdated",

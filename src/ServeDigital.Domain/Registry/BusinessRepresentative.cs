@@ -17,6 +17,12 @@ public sealed class BusinessRepresentative : Entity
     public string? Notes { get; private set; }
     /// <summary>Share capital this person holds in the business (quota or shares), when they are an owner.</summary>
     public decimal? CapitalContribution { get; private set; }
+    public string? IdentificationType { get; private set; }
+    public string? Nationality { get; private set; }
+    public CivilStatus? CivilStatus { get; private set; }
+    /// <summary>The person's own TIN ("TIN Individuál" on SERVE_F_1-3).</summary>
+    public string? PersonalTaxIdentificationNumber { get; private set; }
+    public string? PhoneNumber { get; private set; }
 
     private BusinessRepresentative() { } // EF Core
 
@@ -27,7 +33,8 @@ public sealed class BusinessRepresentative : Entity
         string role,
         DateTime appointedDate,
         string? notes = null,
-        decimal? capitalContribution = null)
+        decimal? capitalContribution = null,
+        RepresentativeParticulars? particulars = null)
     {
         if (capitalContribution <= 0)
             throw new ArgumentException("A capital contribution must be greater than zero.", nameof(capitalContribution));
@@ -65,6 +72,15 @@ public sealed class BusinessRepresentative : Entity
         AppointedDate = appointedDate;
         Notes = notes?.Trim();
         CapitalContribution = capitalContribution;
+        if (particulars is not null)
+        {
+            IdentificationType = Guard.Optional(particulars.IdentificationType, nameof(particulars.IdentificationType), 50);
+            Nationality = Guard.Optional(particulars.Nationality, nameof(particulars.Nationality), 100);
+            CivilStatus = Particulars.Civil(particulars.CivilStatus, nameof(particulars.CivilStatus));
+            PersonalTaxIdentificationNumber = Guard.Optional(
+                particulars.PersonalTaxIdentificationNumber, nameof(particulars.PersonalTaxIdentificationNumber), 50);
+            PhoneNumber = Guard.Optional(particulars.PhoneNumber, nameof(particulars.PhoneNumber), 50);
+        }
     }
 
     public void Revoke(DateTime revokedDate, string? reason = null)

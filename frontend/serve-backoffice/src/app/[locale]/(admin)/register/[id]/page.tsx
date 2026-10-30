@@ -16,14 +16,14 @@ import { useToast } from "@/components/common/Toast";
 import DocumentsPanel from "@/components/documents/DocumentsPanel";
 import CertificatesPanel from "@/components/records/CertificatesPanel";
 import { ActivityPicker } from "@/components/form/ActivityPicker";
-import { TextAreaField, TextField } from "@/components/form/Field";
+import { SelectField, TextAreaField, TextField } from "@/components/form/Field";
 import Alert from "@/components/ui/alert/Alert";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
 import { ApiError } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
 import { LicenceNote } from "@/components/intake/ApplicationForm";
-import { parseAmount } from "@/lib/domain";
+import { CIVIL_STATUSES, ID_DOCUMENT_TYPES, parseAmount } from "@/lib/domain";
 import { formatAmount, formatDate, formatDateTime } from "@/lib/format";
 import {
   useActivities,
@@ -41,6 +41,7 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
   const { id } = use(params);
   const t = useTranslations("record");
   const tBiz = useTranslations("businessType");
+  const tOrigin = useTranslations("businessOrigin");
   const tCommon = useTranslations("common");
   const { can } = useAuth();
   const [tab, setTab] = useState<Tab>("activities");
@@ -94,6 +95,8 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
               { label: t("expires"), value: formatDate(record.expirationDateUtc) },
               { label: t("renewed"), value: formatDate(record.lastRenewedAtUtc) },
               { label: t("shareCapital"), value: formatAmount(record.shareCapital) },
+              { label: t("origin"), value: record.origin ? tOrigin(record.origin) : "—" },
+              { label: t("contact"), value: [record.contactPhone, record.contactEmail].filter(Boolean).join(" · ") || "—" },
               {
                 label: t("tin"),
                 value: <TinValue id={record.id} tin={record.taxIdentificationNumber} editable={can("manageRegister")} />,
@@ -443,12 +446,25 @@ function Representatives({
 }) {
   const t = useTranslations("record.representatives");
   const tTabs = useTranslations("record.tabs");
+  const tId = useTranslations("idDocumentType");
+  const tCivil = useTranslations("civilStatus");
   const tCommon = useTranslations("common");
   const toast = useToast();
   const { data, isLoading, error, refetch } = useRecordRepresentatives(id);
   const actions = useRecordActions(id);
   const [adding, setAdding] = useState(false);
-  const empty = { fullName: "", identificationNumber: "", role: "", notes: "", contribution: "" };
+  const empty = {
+    fullName: "",
+    identificationType: "NationalId",
+    identificationNumber: "",
+    role: "",
+    notes: "",
+    contribution: "",
+    nationality: "",
+    civilStatus: "",
+    personalTin: "",
+    phone: "",
+  };
   const [form, setForm] = useState(empty);
   const capital = Number(shareCapital ?? 0);
   const [removing, setRemoving] = useState<string | null>(null);
@@ -463,6 +479,11 @@ function Representatives({
         notes: form.notes.trim() || null,
         appointedDate: null,
         capitalContribution: parseAmount(form.contribution),
+        identificationType: form.identificationType || null,
+        nationality: form.nationality.trim() || null,
+        civilStatus: form.civilStatus || null,
+        personalTaxIdentificationNumber: form.personalTin.trim() || null,
+        phoneNumber: form.phone.trim() || null,
       });
       toast.success(t("added"));
       setAdding(false);
@@ -509,9 +530,22 @@ function Representatives({
                   </p>
                 )}
                 <p className="mt-0.5 text-theme-xs text-gray-500">
+                  {r.identificationType && `${tId.has(r.identificationType) ? tId(r.identificationType) : r.identificationType} `}
                   <span className="font-mono">{r.identificationNumber}</span> ·{" "}
                   {r.isActive ? t("appointed", { date: formatDate(r.appointedDate) }) : t("revoked", { date: formatDate(r.revokedDate) })}
                 </p>
+                {(r.nationality || r.civilStatus || r.personalTaxIdentificationNumber || r.phoneNumber) && (
+                  <p className="mt-0.5 text-theme-xs text-gray-500">
+                    {[
+                      r.nationality,
+                      r.civilStatus && (tCivil.has(r.civilStatus) ? tCivil(r.civilStatus) : r.civilStatus),
+                      r.personalTaxIdentificationNumber && t("personalTinValue", { tin: r.personalTaxIdentificationNumber }),
+                      r.phoneNumber,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </p>
+                )}
               </div>
               {editable && r.isActive && (
                 <Button size="sm" variant="ghost" onClick={() => setRemoving(r.id)}>
@@ -543,6 +577,13 @@ function Representatives({
         }
       >
         <TextField label={t("name")} maxLength={200} value={form.fullName} onChange={(v) => setForm({ ...form, fullName: v })} />
+        <SelectField
+          label={t("idType")}
+          value={form.identificationType}
+          onChange={(v) => setForm({ ...form, identificationType: v })}
+          placeholder={t("notRecorded")}
+          options={ID_DOCUMENT_TYPES.map((d) => ({ value: d, label: tId(d) }))}
+        />
         <TextField
           label={t("idNumber")}
           maxLength={50}
@@ -564,6 +605,28 @@ function Representatives({
           value={form.contribution}
           onChange={(v) => setForm({ ...form, contribution: v })}
         />
+        <TextField
+          label={t("nationality")}
+          optional
+          maxLength={100}
+          value={form.nationality}
+          onChange={(v) => setForm({ ...form, nationality: v })}
+        />
+        <SelectField
+          label={t("civilStatus")}
+          value={form.civilStatus}
+          onChange={(v) => setForm({ ...form, civilStatus: v })}
+          placeholder={t("notRecorded")}
+          options={CIVIL_STATUSES.map((c) => ({ value: c, label: tCivil(c) }))}
+        />
+        <TextField
+          label={t("personalTin")}
+          optional
+          maxLength={50}
+          value={form.personalTin}
+          onChange={(v) => setForm({ ...form, personalTin: v })}
+        />
+        <TextField label={t("phone")} optional maxLength={50} value={form.phone} onChange={(v) => setForm({ ...form, phone: v })} />
         <TextAreaField label={t("notes")} optional rows={2} maxLength={1000} value={form.notes} onChange={(v) => setForm({ ...form, notes: v })} />
       </Dialog>
 

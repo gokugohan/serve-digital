@@ -104,8 +104,8 @@ function SubmitStep({ application }: { application: Application }) {
   const missing = application.application.missing;
   const docCount = num(documents?.totalCount);
   const missingDocs = checklist?.applies ? checklist.missingRequired : [];
-  // Mirrors SubmitCaseHandler: counter applications need SERVE's required documents on file
-  const docsBlock = application.intakeChannel === "Counter" && missingDocs.length > 0;
+  // Mirrors SubmitCaseHandler: a new registration needs SERVE's required documents on file, anything else at least one
+  const docsBlock = !checklist || (checklist.applies ? missingDocs.length > 0 : docCount === 0);
   // Mirrors SubmitCaseHandler: a new registration needs a valid name certificate (CAF)
   const isNew = application.caseType === "NewRegistration";
   const certificate = application.nameCertificate;
@@ -172,8 +172,8 @@ function SubmitStep({ application }: { application: Application }) {
             )}
           </li>
         ) : (
-          <li className={docCount ? "text-success-700 dark:text-success-500" : "text-warning-700 dark:text-warning-500"}>
-            <span aria-hidden="true">{docCount ? "✓" : "!"}</span> {t("documents", { count: docCount })}
+          <li className={docCount ? "text-success-700 dark:text-success-500" : "text-error-600 dark:text-error-400"}>
+            <span aria-hidden="true">{docCount ? "✓" : "✕"}</span> {t("documents", { count: docCount })}
           </li>
         )}
       </ul>
@@ -194,7 +194,7 @@ function SubmitStep({ application }: { application: Application }) {
         open={confirming}
         onClose={() => setConfirming(false)}
         title={t("confirmTitle")}
-        description={docCount ? t("confirmBody") : t("noDocsWarning")}
+        description={t("confirmBody")}
         footer={
           <>
             <Button variant="outline" onClick={() => setConfirming(false)}>
@@ -213,8 +213,16 @@ function SubmitStep({ application }: { application: Application }) {
 function CompletenessStep({ application }: { application: Application }) {
   const t = useTranslations("application.completeness");
   const toast = useToast();
+  const tSubmit = useTranslations("application.submit");
+  const tType = useTranslations("documentType");
   const { completeness } = useApplicationActions(application.id);
-  const [outcome, setOutcome] = useState<"Complete" | "Incomplete">("Complete");
+  const { data: documents } = useDocuments({ caseId: application.id, pageSize: 1 });
+  const { data: checklist } = useDocumentChecklist(application.id);
+  const missingDocs = checklist?.applies ? checklist.missingRequired : [];
+  // Mirrors ReviewCompletenessHandler: no "complete" while documents are missing
+  const docsMissing = !checklist || (checklist.applies ? missingDocs.length > 0 : num(documents?.totalCount) === 0);
+  const [choice, setOutcome] = useState<"Complete" | "Incomplete">("Complete");
+  const outcome = docsMissing ? "Incomplete" : choice;
   const [notes, setNotes] = useState("");
 
   const submit = async () => {
@@ -229,13 +237,21 @@ function CompletenessStep({ application }: { application: Application }) {
 
   return (
     <StepCard title={t("title")} help={t("help")}>
+      {checklist && docsMissing && (
+        <p className="text-sm text-error-600 dark:text-error-400">
+          <span aria-hidden="true">✕</span>{" "}
+          {missingDocs.length
+            ? tSubmit("missingDocuments", { items: missingDocs.map((d) => (tType.has(d) ? tType(d) : d)).join(", ") })
+            : t("noDocuments")}
+        </p>
+      )}
       <ChoiceGroup
         name="completeness"
         legend={<span className="sr-only">{t("title")}</span>}
         value={outcome}
         onChange={setOutcome}
         options={[
-          { value: "Complete", label: t("complete") },
+          { value: "Complete", label: t("complete"), disabled: docsMissing },
           { value: "Incomplete", label: t("incomplete"), tone: "danger" },
         ]}
       />

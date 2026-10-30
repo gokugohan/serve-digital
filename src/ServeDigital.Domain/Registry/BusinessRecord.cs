@@ -130,6 +130,28 @@ public class BusinessRecord : AuditableEntity
         _history.Add(new BusinessRecordHistory(Id, nameof(ShareCapital), previous, shareCapital.ToString("N2"), actorUserId, reason ?? "Share capital set", now));
     }
 
+    /// <summary>National or foreign business; null for records created before SERVE_F_1-3 was captured.</summary>
+    public BusinessOrigin? Origin { get; private set; }
+    public string? ContactPhone { get; private set; }
+    public string? ContactEmail { get; private set; }
+
+    /// <summary>Sets the business's origin and contact details, recording the change in history.</summary>
+    public void SetParticulars(BusinessOrigin origin, string? contactPhone, string? contactEmail, Guid actorUserId, string? reason = null)
+    {
+        if (!Enum.IsDefined(origin))
+            throw new ArgumentException("Business origin is not valid.", nameof(origin));
+
+        var previous = Origin is null ? null : $"{Origin}; {ContactPhone}; {ContactEmail}";
+        Origin = origin;
+        ContactPhone = Guard.Optional(contactPhone, nameof(contactPhone), 50);
+        ContactEmail = Guard.Optional(contactEmail, nameof(contactEmail), 256);
+        var now = DateTime.UtcNow;
+        UpdatedAtUtc = now;
+        UpdatedByUserId = actorUserId;
+        _history.Add(new BusinessRecordHistory(
+            Id, "Particulars", previous, $"{Origin}; {ContactPhone}; {ContactEmail}", actorUserId, reason ?? "Business particulars set", now));
+    }
+
     /// <summary>Registered business address. Null for records created before addresses were captured.</summary>
     public BusinessAddress? RegisteredAddress { get; private set; }
 
@@ -448,12 +470,14 @@ public class BusinessRecord : AuditableEntity
         DateTime appointedDate,
         string? notes,
         Guid actorUserId,
-        decimal? capitalContribution = null)
+        decimal? capitalContribution = null,
+        RepresentativeParticulars? particulars = null)
     {
         if (Status == BusinessStatus.Revoked || Status == BusinessStatus.Archived)
             throw new InvalidOperationException($"Cannot add a representative to a business in '{Status}' status.");
 
-        var rep = new BusinessRepresentative(Id, fullName, identificationNumber, role, appointedDate, notes, capitalContribution);
+        var rep = new BusinessRepresentative(
+            Id, fullName, identificationNumber, role, appointedDate, notes, capitalContribution, particulars);
         _representatives.Add(rep);
 
         var now = DateTime.UtcNow;

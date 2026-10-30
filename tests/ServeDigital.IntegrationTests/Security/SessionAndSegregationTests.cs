@@ -146,6 +146,7 @@ public class SessionAndSegregationTests : IClassFixture<ServeDigitalFactory>
         });
         create.EnsureSuccessStatusCode();
         var caseId = (await create.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString()!;
+        await ServeDigitalFactory.AttachDocumentsForSubmissionAsync(creator, caseId);
         (await creator.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null)).EnsureSuccessStatusCode();
         (await reviewer.PostAsJsonAsync($"/api/v1/registration-cases/{caseId}/completeness-review",
             new { outcome = "Complete" })).EnsureSuccessStatusCode();

@@ -295,7 +295,8 @@
       "notes": "Notes",
       "submit": "Record result",
       "doneComplete": "Marked complete. The application is now in review.",
-      "doneIncomplete": "Marked incomplete. It has been returned to the applicant."
+      "doneIncomplete": "Marked incomplete. It has been returned to the applicant.",
+      "noDocuments": "No documents are attached, so the application can only be recorded as incomplete."
     },
     "review": {
       "title": "Review",
@@ -380,7 +381,13 @@
       "incompleteHelp": "Still needed: {items}.",
       "requestedActivities": "Activities to add",
       "shareCapital": "Share capital",
-      "contribution": "contributes {amount}"
+      "contribution": "contributes {amount}",
+      "born": "born {date}",
+      "residence": "Lives at",
+      "language": "Preferred language",
+      "objectClause": "Company object: article {article} of the statutes",
+      "existingTin": "Existing TIN",
+      "printForm": "Print form SERVE_F_1-3"
     },
     "submit": {
       "title": "Submit the application",
@@ -391,7 +398,6 @@
       "resubmit": "Resubmit application",
       "confirmTitle": "Submit this application?",
       "confirmBody": "It moves to the completeness check. Details can no longer be edited unless it is returned for correction.",
-      "noDocsWarning": "No documents are attached. Submit anyway?",
       "done": "Application submitted.",
       "missingDocuments": "Missing documents: {items}.",
       "requiredDocumentsOnFile": "All required documents are on file",
@@ -486,7 +492,14 @@
       "added": "Representative added.",
       "removed": "Representative removed.",
       "holds": "Holds {amount} of the share capital",
-      "contribution": "Capital contribution (USD)"
+      "contribution": "Capital contribution (USD)",
+      "idType": "Identity document",
+      "nationality": "Nationality",
+      "civilStatus": "Civil status",
+      "personalTin": "Personal TIN",
+      "personalTinValue": "TIN {tin}",
+      "phone": "Phone number",
+      "notRecorded": "Not recorded"
     },
     "history": {
       "empty": "No changes recorded.",
@@ -549,7 +562,9 @@
       "noEndorsements": "No endorsements yet.",
       "download": "Download PDF",
       "unavailable": "Certificates can be issued once the business has a registration number and is pending collection or active."
-    }
+    },
+    "origin": "Origin",
+    "contact": "Business contact"
   },
   "documents": {
     "title": "Documents",
@@ -640,6 +655,23 @@
     "FiscalCouncilMember": "Fiscal council member",
     "Secretary": "Company secretary"
   },
+  "civilStatus": {
+    "Single": "Single",
+    "Married": "Married",
+    "Divorced": "Divorced",
+    "Widowed": "Widowed",
+    "Separated": "Separated"
+  },
+  "communicationLanguage": {
+    "Portuguese": "Portuguese",
+    "Tetum": "Tetum",
+    "English": "English",
+    "Indonesian": "Indonesian"
+  },
+  "businessOrigin": {
+    "National": "National",
+    "Foreign": "Foreign"
+  },
   "intake": {
     "title": "New business registration",
     "subtitle": "Capture the application for an applicant at the SERVE office. You can save it as a draft, attach documents, and submit when it is complete.",
@@ -665,7 +697,12 @@
       "phone": "Phone number",
       "email": "Email",
       "contactHint": "Give at least a phone number or an email so SERVE can contact the applicant.",
-      "capacity": "Applying as"
+      "capacity": "Applying as",
+      "nationality": "Nationality",
+      "dateOfBirth": "Date of birth",
+      "residentialAddress": "Home address",
+      "language": "Preferred language",
+      "languageNone": "Not stated"
     },
     "business": {
       "title": "About the business",
@@ -687,7 +724,14 @@
       "certificateMissing": "No valid name certificate for this name yet. One is needed before submitting.",
       "issueCertificate": "Issue certificate",
       "shareCapital": "Share capital (USD)",
-      "shareCapitalHint": "As stated in the articles of association. Shareholders' contributions must add up to it."
+      "shareCapitalHint": "As stated in the articles of association. Shareholders' contributions must add up to it.",
+      "origin": "National or foreign business",
+      "phone": "Business phone",
+      "email": "Business email",
+      "objectClause": "Statute article on the company's object",
+      "objectClauseHint": "The article of the articles of association that sets out what the company does, e.g. 3.",
+      "existingTin": "Existing TIN",
+      "existingTinHint": "Only if the business already trades and holds a TIN."
     },
     "activities": {
       "title": "What will the business do?",
@@ -714,7 +758,12 @@
       "remove": "Remove",
       "item": "Person {n}",
       "contribution": "Capital contribution (USD)",
-      "contributionHint": "For owners and shareholders: their quota or shares."
+      "contributionHint": "For owners and shareholders: their quota or shares.",
+      "idType": "Identity document",
+      "civilStatus": "Civil status",
+      "personalTin": "Personal TIN",
+      "phone": "Phone number",
+      "notRecorded": "Not recorded"
     },
     "review": {
       "title": "Check the application",
@@ -731,7 +780,8 @@
       "amount": "Enter an amount greater than zero.",
       "owners": "Add at least {count} shareholders with a capital contribution.",
       "oneOwner": "A single-shareholder company has exactly one shareholder with a capital contribution.",
-      "capitalSum": "Contributions add up to {total}, but the share capital is {capital}."
+      "capitalSum": "Contributions add up to {total}, but the share capital is {capital}.",
+      "date": "Enter a valid date in the past."
     },
     "edit": {
       "title": "Edit application",

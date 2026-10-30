@@ -331,6 +331,9 @@ export function useUploadDocument() {
 
 export const documentDownloadUrl = (id: string) => `/api/v1/documents/${id}/download`;
 
+/** SERVE_F_1-3 filled in from the application, for the applicant to sign. */
+export const applicationFormUrl = (caseId: string) => `/api/v1/registration-cases/${caseId}/application-form`;
+
 // ── Certificates ─────────────────────────────────────────────────────────────
 
 /** Issues SERVE's certificates; each issue is archived as a document, so the document lists refresh. */

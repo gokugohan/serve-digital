@@ -7,6 +7,7 @@ import Badge from "@/components/ui/badge/Badge";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Schemas } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
+import { applicationFormUrl } from "@/lib/queries";
 import { useTranslations } from "next-intl";
 
 /** The captured application: applicant, business, address, activities and people. */
@@ -50,6 +51,7 @@ export default function ApplicationDetailsCard({ application: app }: { applicati
     },
     address: d.address ?? { municipality: "", administrativePost: null, suco: null, streetAddress: "" },
     shareCapital: d.shareCapital,
+    business: d.business,
     activities: d.activities,
     people: d.people,
   };
@@ -62,6 +64,16 @@ export default function ApplicationDetailsCard({ application: app }: { applicati
           <Badge size="sm" color={app.intakeChannel === "Counter" ? "primary" : "light"}>
             {app.intakeChannel === "Counter" ? t("channelCounter") : t("channelOnline")}
           </Badge>
+          {can("manageApplications") && app.caseType === "NewRegistration" && (
+            <a
+              href={applicationFormUrl(app.id)}
+              target="_blank"
+              rel="noopener"
+              className="inline-flex h-9 items-center rounded-lg px-3.5 text-theme-sm font-medium text-gray-700 ring-1 ring-gray-300 ring-inset hover:bg-gray-50 dark:text-gray-300 dark:ring-gray-700 dark:hover:bg-white/3"
+            >
+              {t("printForm")}
+            </a>
+          )}
           {editable && (
             <Link
               href={`/applications/${app.id}/edit`}

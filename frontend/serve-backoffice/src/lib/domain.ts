@@ -183,6 +183,11 @@ export const MUNICIPALITIES = [
 
 export const ID_DOCUMENT_TYPES = ["NationalId", "ElectoralCard", "Passport", "ResidencePermit"] as const;
 
+/** Mirror ServeDigital.Domain.Registry's SERVE_F_1-3 reference values (FormReferenceValues.cs). */
+export const CIVIL_STATUSES = ["Single", "Married", "Divorced", "Widowed", "Separated"] as const;
+export const COMMUNICATION_LANGUAGES = ["Portuguese", "Tetum", "English", "Indonesian"] as const;
+export const BUSINESS_ORIGINS = ["National", "Foreign"] as const;
+
 /** Mirrors ServeDigital.Domain.CaseManagement.ApplicantCapacity. */
 export const APPLICANT_CAPACITIES = ["Owner", "Director", "LegalRepresentative", "AuthorisedAgent"] as const;
 
