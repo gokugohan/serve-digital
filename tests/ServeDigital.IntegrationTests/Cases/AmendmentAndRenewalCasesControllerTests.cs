@@ -26,8 +26,7 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
         var recordId = (await createResp.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString()!;
 
         // 2. Activate it
-        var activateResp = await officerClient.PostAsync($"/api/v1/business-records/{recordId}/activate", null);
-        activateResp.EnsureSuccessStatusCode();
+        (await _factory.CommenceAsync(officerClient, recordId)).EnsureSuccessStatusCode();
 
         return recordId;
     }
@@ -75,7 +74,7 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
         {
             businessRecordId = recordId,
             legalName = $"Amended Name {Guid.NewGuid():N}",
-            businessType = "ForeignCompany",
+            businessType = "ForeignBranch",
             changeReason = "Expansion and reincorporation"
         });
 
@@ -144,7 +143,7 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
         {
             businessRecordId = recordId,
             legalName = updatedName,
-            businessType = "ForeignCompany",
+            businessType = "ForeignBranch",
             changeReason = "IPO Preparation and Capital Expansion"
         });
         Assert.Equal(HttpStatusCode.Created, createResp.StatusCode);
@@ -184,14 +183,14 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
         var record = await getRecordResp.Content.ReadFromJsonAsync<JsonElement>();
 
         Assert.Equal(updatedName, record.GetProperty("legalName").GetString());
-        Assert.Equal("ForeignCompany", record.GetProperty("businessType").GetString());
+        Assert.Equal("ForeignBranch", record.GetProperty("businessType").GetString());
 
         // Check history contains LegalName and BusinessType entries
         var history = record.GetProperty("history").EnumerateArray().ToList();
         Assert.Contains(history, h => h.GetProperty("fieldName").GetString() == "LegalName" &&
                                       h.GetProperty("newValue").GetString() == updatedName);
         Assert.Contains(history, h => h.GetProperty("fieldName").GetString() == "BusinessType" &&
-                                      h.GetProperty("newValue").GetString() == "ForeignCompany");
+                                      h.GetProperty("newValue").GetString() == "ForeignBranch");
     }
 
     [Fact]

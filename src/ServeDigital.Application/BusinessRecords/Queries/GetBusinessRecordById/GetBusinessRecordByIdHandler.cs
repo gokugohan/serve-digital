@@ -51,6 +51,8 @@ public sealed class GetBusinessRecordByIdHandler
             historyDtos,
             record.ExpirationDateUtc,
             record.LastRenewedAtUtc,
-            record.RegisteredAddress.ToDto());
+            record.RegisteredAddress.ToDto(),
+            record.CommencementDeclaredAtUtc,
+            record.CommencementDeclaredBy);
     }
 }

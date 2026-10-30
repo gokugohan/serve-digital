@@ -2,7 +2,7 @@
 
 import { useSidebar } from "@/context/SidebarContext";
 import { Link, usePathname } from "@/i18n/navigation";
-import { BellIcon, DocsIcon, PlusIcon, FolderIcon, GridIcon, HorizontaLDots, PieChartIcon, TaskIcon } from "@/icons";
+import { BellIcon, CheckCircleIcon, DocsIcon, ListIcon, PlusIcon, FolderIcon, GridIcon, HorizontaLDots, PieChartIcon, TaskIcon } from "@/icons";
 import { useAuth } from "@/lib/auth";
 import type { Permission } from "@/lib/domain";
 import { cn } from "@/utils";
@@ -21,6 +21,7 @@ const groups: { key: string; items: NavItem[] }[] = [
     key: "work",
     items: [
       { key: "overview", path: "/", icon: <GridIcon />, permission: "viewReports" },
+      { key: "names", path: "/names", icon: <CheckCircleIcon />, permission: "manageApplications" },
       { key: "newRegistration", path: "/applications/new", icon: <PlusIcon />, permission: "manageApplications" },
       { key: "applications", path: "/applications", icon: <TaskIcon />, permission: "manageApplications" },
       { key: "register", path: "/register", icon: <FolderIcon />, permission: "viewRegister" },
@@ -33,6 +34,10 @@ const groups: { key: string; items: NavItem[] }[] = [
       { key: "reports", path: "/reports", icon: <PieChartIcon />, permission: "viewReports" },
       { key: "notifications", path: "/notifications", icon: <BellIcon /> },
     ],
+  },
+  {
+    key: "system",
+    items: [{ key: "activities", path: "/activities", icon: <ListIcon />, permission: "manageActivities" }],
   },
 ];
 

@@ -24,7 +24,17 @@ public sealed record CaseDetailDto(
     IReadOnlyList<ReviewRecordDto> Reviews,
     IReadOnlyList<DecisionRecordDto> Decisions,
     string IntakeChannel,
-    ApplicationDetailsDto Application);
+    ApplicationDetailsDto Application,
+    NameCertificateDto? NameCertificate,
+    string? ReceiptNumber,
+    DateTime? CollectionDueAtUtc,
+    string? DeadlineState);
+
+/// <summary>
+/// The name certificate (CAF) a new registration uses: the one it holds once submitted, or while it is
+/// editable the valid certificate that would be used on submission. Null when there is none.
+/// </summary>
+public sealed record NameCertificateDto(string CertificateNumber, string Name, DateTime? ExpiresAtUtc, string State);
 
 public sealed record CaseStatusHistoryDto(
     Guid Id,

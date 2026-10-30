@@ -12,6 +12,9 @@ public class BusinessActivityConfiguration : IEntityTypeConfiguration<BusinessAc
 
         builder.HasKey(a => a.Id);
 
+        builder.Property(a => a.EconomicActivityId)
+            .IsRequired();
+
         builder.Property(a => a.ActivityCode)
             .HasMaxLength(20)
             .IsRequired();

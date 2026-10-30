@@ -9,6 +9,7 @@ namespace ServeDigital.Domain.Registry;
 public sealed class BusinessActivity : Entity
 {
     public Guid BusinessRecordId { get; private set; }
+    public Guid EconomicActivityId { get; private set; }
     public string ActivityCode { get; private set; } = string.Empty;
     public string Description { get; private set; } = string.Empty;
     public bool IsPrimary { get; private set; }
@@ -18,8 +19,14 @@ public sealed class BusinessActivity : Entity
 
     private BusinessActivity() { } // EF Core
 
+    /// <summary>
+    /// Creates a business activity from a catalog <see cref="EconomicActivity"/>. The code and
+    /// description are copied at the time of selection so the historical record is stable even
+    /// if the catalog entry is later edited.
+    /// </summary>
     public BusinessActivity(
         Guid businessRecordId,
+        Guid economicActivityId,
         string activityCode,
         string description,
         bool isPrimary,
@@ -27,6 +34,9 @@ public sealed class BusinessActivity : Entity
     {
         if (businessRecordId == Guid.Empty)
             throw new ArgumentException("Business record ID must not be empty.", nameof(businessRecordId));
+
+        if (economicActivityId == Guid.Empty)
+            throw new ArgumentException("An economic activity must be selected.", nameof(economicActivityId));
 
         if (string.IsNullOrWhiteSpace(activityCode))
             throw new ArgumentException("Activity code must not be empty.", nameof(activityCode));
@@ -44,6 +54,7 @@ public sealed class BusinessActivity : Entity
 
         Id = Guid.NewGuid();
         BusinessRecordId = businessRecordId;
+        EconomicActivityId = economicActivityId;
         ActivityCode = trimmedCode;
         Description = trimmedDesc;
         IsPrimary = isPrimary;

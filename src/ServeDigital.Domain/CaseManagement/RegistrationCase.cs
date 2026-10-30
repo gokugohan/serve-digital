@@ -29,6 +29,39 @@ public sealed class RegistrationCase : AuditableEntity
     public DateTime? SubmittedAtUtc { get; private set; }
     public string? ChangeReason { get; private set; }
     public IntakeChannel IntakeChannel { get; private set; } = IntakeChannel.Online;
+    /// <summary>Number of the receipt SERVE issues for a complete submission; kept across resubmissions.</summary>
+    public string? ReceiptNumber { get; private set; }
+    /// <summary>
+    /// When the outcome can be collected: the legal processing limit after the latest submission. It is also
+    /// SERVE's deadline for deciding the application.
+    /// </summary>
+    public DateTime? CollectionDueAtUtc { get; private set; }
+    /// <summary>When staff were alerted that the application passed its deadline; cleared on resubmission.</summary>
+    public DateTime? OverdueNotifiedAtUtc { get; private set; }
+
+    /// <summary>Statuses in which SERVE, not the applicant, must act; only these count against the deadline.</summary>
+    public static readonly CaseStatus[] WithServeStatuses =
+        [CaseStatus.Submitted, CaseStatus.CompletenessCheck, CaseStatus.InReview, CaseStatus.AwaitingDecision];
+
+    /// <summary>SERVE holds the application and its processing deadline has passed.</summary>
+    public bool IsOverdueAt(DateTime utcNow) =>
+        CollectionDueAtUtc < utcNow && WithServeStatuses.Contains(Status);
+
+    public void MarkOverdueNotified(DateTime utcNow) => OverdueNotifiedAtUtc = utcNow;
+
+    /// <summary>
+    /// Standing against the processing deadline: "OnTime" or "Late" once decided; "Overdue", "DueSoon"
+    /// (within a day) or "OnTrack" while SERVE holds it; null when there is no deadline or the applicant must act.
+    /// </summary>
+    public static string? DeadlineState(CaseStatus status, DateTime? dueAtUtc, DateTime? decidedAtUtc, DateTime utcNow)
+    {
+        if (dueAtUtc is null) return null;
+        if (decidedAtUtc is not null && status is CaseStatus.Approved or CaseStatus.Rejected or CaseStatus.Closed)
+            return decidedAtUtc <= dueAtUtc ? "OnTime" : "Late";
+        if (WithServeStatuses.Contains(status))
+            return dueAtUtc < utcNow ? "Overdue" : dueAtUtc < utcNow.AddDays(1) ? "DueSoon" : "OnTrack";
+        return null;
+    }
     public ApplicantDetails? Applicant { get; private set; }
     public BusinessAddress? Address { get; private set; }
     public IReadOnlyCollection<ProposedActivity> ProposedActivities => _proposedActivities.AsReadOnly();
@@ -221,6 +254,51 @@ public sealed class RegistrationCase : AuditableEntity
             reason: "Renewal draft initiated"));
 
         return registrationCase;
+    }
+
+    /// <summary>
+    /// Factory method for a request to add economic activities to a registered business (SERVE_F_1-14).
+    /// The activities are copied from the catalog by the caller and added to the business on approval.
+    /// </summary>
+    public static RegistrationCase CreateActivityAddition(
+        Guid businessRecordId,
+        string legalName,
+        BusinessType businessType,
+        IEnumerable<ProposedActivity> activities,
+        Guid applicantId,
+        string caseReference,
+        string? notes = null)
+    {
+        var activityList = activities.ToList();
+        if (activityList.Count == 0)
+            throw new ArgumentException("Select at least one activity to add.", nameof(activities));
+        if (activityList.Count(a => a.IsPrimary) > 1)
+            throw new ArgumentException("Only one activity can be the primary activity.", nameof(activities));
+
+        var registrationCase = CreateRenewal(businessRecordId, legalName, businessType, applicantId, caseReference, notes);
+        registrationCase.CaseType = CaseType.ActivityAddition;
+        registrationCase._proposedActivities.AddRange(activityList);
+        registrationCase._statusHistory[0] = new CaseStatusHistory(
+            registrationCase.Id,
+            fromStatus: CaseStatus.Draft,
+            toStatus: CaseStatus.Draft,
+            changedByUserId: applicantId,
+            reason: $"Request to add {activityList.Count} business {(activityList.Count == 1 ? "activity" : "activities")} initiated");
+        return registrationCase;
+    }
+
+    /// <summary>
+    /// Issues the receipt for a complete submission: the number is assigned once, and the collection date
+    /// is set to the legal processing limit counted from this submission.
+    /// </summary>
+    public void IssueReceipt(string receiptNumber, DateTime submittedAtUtc)
+    {
+        if (Status != CaseStatus.Submitted)
+            throw new InvalidOperationException("A receipt is only issued for a submitted application.");
+
+        ReceiptNumber ??= Guard.Required(receiptNumber, nameof(receiptNumber), 30);
+        CollectionDueAtUtc = WorkingDays.Add(submittedAtUtc, WorkingDays.RegistrationProcessingLimit);
+        OverdueNotifiedAtUtc = null;
     }
 
     /// <summary>

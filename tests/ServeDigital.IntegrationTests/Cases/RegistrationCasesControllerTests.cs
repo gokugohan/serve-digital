@@ -231,6 +231,7 @@ public class RegistrationCasesControllerTests : IClassFixture<ServeDigitalFactor
         var supervisorClient = await _factory.CreateSupervisorClientAsync();
 
         var uniqueName = $"Auto Verified Corp {Guid.NewGuid():N}";
+        await _factory.ReserveNameAsync(applicantClient, uniqueName);
 
         // 1. Applicant creates draft
         var createResp = await applicantClient.PostAsJsonAsync("/api/v1/registration-cases", new
@@ -314,12 +315,13 @@ public class RegistrationCasesControllerTests : IClassFixture<ServeDigitalFactor
         var officerClient = await _factory.CreateOfficerClientAsync();
 
         var uniqueName = $"Rejection Case {Guid.NewGuid():N}";
+        await _factory.ReserveNameAsync(applicantClient, uniqueName);
 
         // Create & submit
         var createResp = await applicantClient.PostAsJsonAsync("/api/v1/registration-cases", new
         {
             legalName = uniqueName,
-            businessType = "Partnership"
+            businessType = "SingleShareholderCompany"
         });
         var caseId = (await createResp.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString();
 
@@ -355,6 +357,11 @@ public class RegistrationCasesControllerTests : IClassFixture<ServeDigitalFactor
         var caseResp = await officerClient.GetAsync($"/api/v1/registration-cases/{caseId}");
         var caseDetail = await caseResp.Content.ReadFromJsonAsync<JsonElement>();
         Assert.Equal("Rejected", caseDetail.GetProperty("status").GetString());
+
+        // The rejected application releases its name certificate for reuse while it is valid
+        var mine = await applicantClient.GetFromJsonAsync<JsonElement>(
+            $"/api/v1/name-reservations?searchTerm={Uri.EscapeDataString(uniqueName)}");
+        Assert.Equal("Valid", mine.GetProperty("items")[0].GetProperty("state").GetString());
     }
 
     [Fact]
@@ -364,9 +371,11 @@ public class RegistrationCasesControllerTests : IClassFixture<ServeDigitalFactor
         var officerClient = await _factory.CreateOfficerClientAsync();
 
         // 1. Create and submit
+        var name = $"Correction Flow {Guid.NewGuid():N}";
+        await _factory.ReserveNameAsync(applicantClient, name);
         var createResp = await applicantClient.PostAsJsonAsync("/api/v1/registration-cases", new
         {
-            legalName = $"Correction Flow {Guid.NewGuid():N}",
+            legalName = name,
             businessType = "SoleTrader"
         });
         var caseId = (await createResp.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString();

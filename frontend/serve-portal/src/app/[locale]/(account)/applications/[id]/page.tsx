@@ -10,9 +10,9 @@ import {
   PageHeader,
 } from "@/components/common/Page";
 import { useToast } from "@/components/common/Toast";
-import { TextField } from "@/components/form/Field";
 import { BusinessTypeChoice } from "@/components/portal/BusinessTypeChoice";
 import { ApplicationDocuments } from "@/components/portal/ApplicationDocuments";
+import { DocumentChecklist } from "@/components/portal/DocumentChecklist";
 import { JourneyTracker } from "@/components/portal/JourneyTracker";
 import Alert from "@/components/ui/alert/Alert";
 import Button from "@/components/ui/button/Button";
@@ -74,6 +74,11 @@ export default function ApplicationPage({ params }: { params: Promise<{ id: stri
       <div className="space-y-6">
         <StatusPanel application={app} />
         <DetailsCard application={app} />
+        {app.caseType === "NewRegistration" && (
+          <Card title={t("checklist.title")} description={t("checklist.help")}>
+            <DocumentChecklist caseId={app.id} businessType={app.businessType} />
+          </Card>
+        )}
         <Card title={t("documents")} description={editable ? t("documentsLead") : t("documentsLocked")} bodyClassName="p-0">
           <ApplicationDocuments caseId={app.id} editable={editable} />
         </Card>
@@ -146,7 +151,6 @@ function DetailsCard({ application: app }: { application: Application }) {
   const toast = useToast();
   const { updateDraft } = useApplicationActions(app.id);
   const [editing, setEditing] = useState(false);
-  const [legalName, setLegalName] = useState(app.legalName);
   const [businessType, setBusinessType] = useState(app.businessType);
 
   // Only drafts can change name and type (RegistrationCase.UpdateDraft)
@@ -154,7 +158,8 @@ function DetailsCard({ application: app }: { application: Application }) {
 
   const save = async () => {
     try {
-      await updateDraft.mutateAsync({ legalName: legalName.trim(), businessType });
+      // The name is fixed by its name certificate; only the business type can change here
+      await updateDraft.mutateAsync({ legalName: app.legalName, businessType });
       toast.success(t("saved"));
       setEditing(false);
     } catch (e) {
@@ -171,7 +176,6 @@ function DetailsCard({ application: app }: { application: Application }) {
             size="sm"
             variant="outline"
             onClick={() => {
-              setLegalName(app.legalName);
               setBusinessType(app.businessType);
               setEditing(true);
             }}
@@ -185,10 +189,36 @@ function DetailsCard({ application: app }: { application: Application }) {
         items={[
           { label: t("businessType"), value: tBiz.has(app.businessType) ? tBiz(app.businessType) : app.businessType },
           { label: t("reference"), value: app.caseReference },
+          ...(app.caseType === "NewRegistration"
+            ? [
+                {
+                  label: t("nameCertificate"),
+                  value: app.nameCertificate ? app.nameCertificate.certificateNumber : t("noNameCertificate"),
+                },
+              ]
+            : []),
           { label: t("started"), value: formatDate(app.createdAtUtc) },
           { label: t("submitted"), value: app.submittedAtUtc ? formatDate(app.submittedAtUtc) : t("notSubmitted") },
+          ...(app.receiptNumber
+            ? [
+                { label: t("receipt"), value: app.receiptNumber },
+                { label: t("collectionDue"), value: formatDate(app.collectionDueAtUtc) },
+              ]
+            : []),
         ]}
       />
+      {app.caseType === "ActivityAddition" && (
+        <div className="mt-5">
+          <h3 className="text-theme-xs font-medium text-gray-500 uppercase dark:text-gray-400">{t("requestedActivities")}</h3>
+          <ul className="mt-2 space-y-1 text-sm text-gray-800 dark:text-white/90">
+            {app.application.activities.map((a) => (
+              <li key={a.id}>
+                <span className="font-mono text-theme-xs text-gray-500">{a.activityCode}</span> {a.description}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <Dialog
         open={editing}
         onClose={() => setEditing(false)}
@@ -198,13 +228,12 @@ function DetailsCard({ application: app }: { application: Application }) {
             <Button variant="outline" onClick={() => setEditing(false)}>
               {tCommon("cancel")}
             </Button>
-            <Button onClick={save} loading={updateDraft.isPending} disabled={!legalName.trim()}>
+            <Button onClick={save} loading={updateDraft.isPending}>
               {tCommon("save")}
             </Button>
           </>
         }
       >
-        <TextField label={tStart("name")} maxLength={200} value={legalName} onChange={setLegalName} />
         <BusinessTypeChoice value={businessType} onChange={setBusinessType} legend={tStart("type")} />
       </Dialog>
     </Card>
@@ -219,6 +248,7 @@ function SubmitBar({ application: app }: { application: Application }) {
   const { data: documents } = useApplicationDocuments(app.id);
   const [confirming, setConfirming] = useState(false);
   const noDocuments = num(documents?.totalCount) === 0;
+  const needsCertificate = app.caseType === "NewRegistration" && !app.nameCertificate;
   const label = app.status === "ReturnedForCorrection" ? t("resubmit") : t("submit");
 
   const run = async () => {
@@ -235,8 +265,19 @@ function SubmitBar({ application: app }: { application: Application }) {
 
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-brand-200 bg-brand-25 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-brand-500/30 dark:bg-brand-500/5">
-      <p className="text-sm text-gray-700 dark:text-gray-300">{t("submitBody")}</p>
-      <Button onClick={() => setConfirming(true)} className="shrink-0">
+      <p className="text-sm text-gray-700 dark:text-gray-300">
+        {needsCertificate ? (
+          <>
+            {t("needCertificate")}{" "}
+            <Link href="/names" className="font-medium text-brand-600 hover:underline dark:text-brand-400">
+              {t("reserveName")}
+            </Link>
+          </>
+        ) : (
+          t("submitBody")
+        )}
+      </p>
+      <Button onClick={() => setConfirming(true)} className="shrink-0" disabled={needsCertificate}>
         {label}
       </Button>
       <Dialog

@@ -14,7 +14,7 @@ public class ActivitiesAndRepresentativesControllerTests : IClassFixture<ServeDi
         _factory = factory;
     }
 
-    private async Task<string> CreateActiveBusinessRecordAsync(HttpClient officerClient, string legalName)
+    private async Task<string> CreateBusinessRecordAsync(HttpClient officerClient, string legalName)
     {
         var createResp = await officerClient.PostAsJsonAsync("/api/v1/business-records", new
         {
@@ -22,12 +22,8 @@ public class ActivitiesAndRepresentativesControllerTests : IClassFixture<ServeDi
             businessType = "LimitedLiabilityCompany"
         });
         createResp.EnsureSuccessStatusCode();
-        var recordId = (await createResp.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString()!;
-
-        var activateResp = await officerClient.PostAsync($"/api/v1/business-records/{recordId}/activate", null);
-        activateResp.EnsureSuccessStatusCode();
-
-        return recordId;
+        // Activities and representatives can be managed while the business is still being set up
+        return (await createResp.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString()!;
     }
 
     [Fact]
@@ -37,8 +33,7 @@ public class ActivitiesAndRepresentativesControllerTests : IClassFixture<ServeDi
 
         var response = await client.PostAsJsonAsync($"/api/v1/business-records/{Guid.NewGuid()}/activities", new
         {
-            activityCode = "6201",
-            description = "Computer programming activities",
+            economicActivityId = Guid.NewGuid(),
             isPrimary = true
         });
 
@@ -52,8 +47,7 @@ public class ActivitiesAndRepresentativesControllerTests : IClassFixture<ServeDi
 
         var response = await applicantClient.PostAsJsonAsync($"/api/v1/business-records/{Guid.NewGuid()}/activities", new
         {
-            activityCode = "6201",
-            description = "Computer programming activities",
+            economicActivityId = Guid.NewGuid(),
             isPrimary = true
         });
 
@@ -64,7 +58,7 @@ public class ActivitiesAndRepresentativesControllerTests : IClassFixture<ServeDi
     public async Task Activities_Add_List_And_End_Lifecycle_WorksCorrectly()
     {
         var officerClient = await _factory.CreateOfficerClientAsync();
-        var recordId = await CreateActiveBusinessRecordAsync(officerClient, $"Activity Test {Guid.NewGuid():N}");
+        var recordId = await CreateBusinessRecordAsync(officerClient, $"Activity Test {Guid.NewGuid():N}");
 
         // 1. Initial activities list is empty
         var initialListResp = await officerClient.GetAsync($"/api/v1/business-records/{recordId}/activities");
@@ -75,8 +69,7 @@ public class ActivitiesAndRepresentativesControllerTests : IClassFixture<ServeDi
         // 2. Add primary economic activity
         var addResp1 = await officerClient.PostAsJsonAsync($"/api/v1/business-records/{recordId}/activities", new
         {
-            activityCode = "6201",
-            description = "Software development and computer programming",
+            economicActivityId = await _factory.EnsureActivityAsync("6201", "Computer programming"),
             isPrimary = true,
             startDate = "2026-01-01T00:00:00Z"
         });
@@ -89,8 +82,7 @@ public class ActivitiesAndRepresentativesControllerTests : IClassFixture<ServeDi
         // 3. Add secondary economic activity with isPrimary = true (should demote act1)
         var addResp2 = await officerClient.PostAsJsonAsync($"/api/v1/business-records/{recordId}/activities", new
         {
-            activityCode = "6202",
-            description = "Computer consultancy activities",
+            economicActivityId = await _factory.EnsureActivityAsync("6202", "Computer consultancy"),
             isPrimary = true,
             startDate = "2026-02-01T00:00:00Z"
         });
@@ -125,7 +117,7 @@ public class ActivitiesAndRepresentativesControllerTests : IClassFixture<ServeDi
     public async Task Representatives_Add_List_And_Revoke_Lifecycle_WorksCorrectly()
     {
         var officerClient = await _factory.CreateOfficerClientAsync();
-        var recordId = await CreateActiveBusinessRecordAsync(officerClient, $"Rep Test {Guid.NewGuid():N}");
+        var recordId = await CreateBusinessRecordAsync(officerClient, $"Rep Test {Guid.NewGuid():N}");
 
         // 1. Initial representatives list is empty
         var initialListResp = await officerClient.GetAsync($"/api/v1/business-records/{recordId}/representatives");

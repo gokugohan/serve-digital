@@ -33,7 +33,8 @@
     "toggleTheme": "Switch light / dark mode",
     "signIn": "Sign in",
     "createAccount": "Create account",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "names": "Business names"
   },
   "home": {
     "title": "Register your business with SERVE",
@@ -42,14 +43,29 @@
     "signIn": "I already have an account",
     "stepsTitle": "How it works",
     "steps": {
-      "one": { "title": "Create an account", "body": "Use your email address. It takes a minute." },
-      "two": { "title": "Prepare your application", "body": "Enter your business name and type, and upload your documents." },
-      "three": { "title": "Submit and follow progress", "body": "SERVE checks and reviews it. You are notified at every step." },
-      "four": { "title": "Get your decision", "body": "Once approved, your business is added to the business register." }
+      "one": {
+        "title": "Create an account",
+        "body": "Use your email address. It takes a minute."
+      },
+      "two": {
+        "title": "Reserve your business name",
+        "body": "SERVE checks the name and issues a certificate valid for 60 days."
+      },
+      "three": {
+        "title": "Prepare and submit",
+        "body": "Choose your type of business, upload your documents and submit. You are notified at every step."
+      },
+      "four": {
+        "title": "Get your decision",
+        "body": "Once approved, your business is added to the business register."
+      }
     },
     "alsoTitle": "Already registered?",
     "alsoBody": "Sign in to renew your registration or request a change to your business details.",
-    "alsoAction": "Sign in"
+    "alsoAction": "Sign in",
+    "nameCheckTitle": "Is your business name available?",
+    "nameCheckBody": "Search the names already registered or reserved with SERVE.",
+    "nameCheckAction": "Create an account to reserve it"
   },
   "auth": {
     "signInTitle": "Sign in",
@@ -88,19 +104,24 @@
   "applicationType": {
     "NewRegistration": "New business registration",
     "Amendment": "Change of business details",
-    "Renewal": "Registration renewal"
+    "Renewal": "Registration renewal",
+    "ActivityAddition": "Add a business activity"
   },
   "businessType": {
-    "SoleTrader": "Sole trader",
-    "Partnership": "Partnership",
-    "LimitedLiabilityCompany": "Limited liability company",
-    "ForeignCompany": "Foreign company"
+    "SoleTrader": "Sole trader (Empresário em Nome Individual)",
+    "SingleShareholderCompany": "Single-shareholder company (Unipessoal Lda)",
+    "LimitedLiabilityCompany": "Limited liability company (Lda)",
+    "JointStockCompany": "Joint stock company (SA)",
+    "ForeignBranch": "Foreign branch (Sucursal)",
+    "StateOwnedEnterprise": "State-owned enterprise (Empresa Pública)"
   },
   "businessTypeHelp": {
-    "SoleTrader": "One person trading in their own name.",
-    "Partnership": "Two or more people running a business together.",
-    "LimitedLiabilityCompany": "A company whose owners' liability is limited (e.g. Lda).",
-    "ForeignCompany": "A company registered abroad that operates in Timor-Leste."
+    "SoleTrader": "One person trading in their own name, personally responsible for the business's debts.",
+    "SingleShareholderCompany": "A limited company owned by one person. Your liability is limited to the share capital.",
+    "LimitedLiabilityCompany": "A limited company with two or more shareholders. The usual choice for small and medium businesses.",
+    "JointStockCompany": "A larger company whose capital is divided into shares.",
+    "ForeignBranch": "A branch in Timor-Leste of a company registered in another country.",
+    "StateOwnedEnterprise": "A company owned by the State."
   },
   "recordStatus": {
     "Draft": "Being set up",
@@ -112,9 +133,16 @@
     "Archived": "Archived"
   },
   "documentType": {
-    "ArticlesOfIncorporation": "Articles of incorporation / statutes",
+    "RegistrationForm": "Registration form (SERVE_F_1-3)",
     "Identification": "Identity document",
-    "ProofOfAddress": "Proof of address",
+    "ProofOfAddress": "Main office address and location map",
+    "ProofOfResidence": "Proof of residence in Timor-Leste",
+    "MaritalStatus": "Marital status document",
+    "TaxIdentification": "Personal tax number (TIN)",
+    "ArticlesOfAssociation": "Articles of association",
+    "ShareCapital": "Share capital statement or deposit",
+    "BoardResolution": "Board minutes or resolution",
+    "ForeignIncorporation": "Parent company documents (legalised and translated)",
     "PowerOfAttorney": "Power of attorney",
     "SupportingDocument": "Supporting document",
     "ProvisionalRegistrationCertificate": "Provisional registration certificate",
@@ -143,11 +171,14 @@
     "title": "Start a new business registration",
     "lead": "You can save this as a draft and come back later. Nothing is sent to SERVE until you submit.",
     "name": "Business name",
-    "nameHint": "The name you want to register, as it should appear on the register.",
+    "nameHint": "Your approved names. To use another name, reserve it first.",
     "type": "Type of business",
-    "typeNote": "Business types shown here are provisional and will be confirmed by SERVE.",
+    "typeNote": "Your type of business decides which documents SERVE will ask for.",
     "submit": "Create draft",
-    "created": "Draft created. Next, upload your documents."
+    "created": "Draft created. Next, upload your documents.",
+    "needName": "You need an approved business name before you can start a registration.",
+    "reserveName": "Reserve a business name",
+    "validUntil": "valid until {date}"
   },
   "application": {
     "back": "My applications",
@@ -184,7 +215,7 @@
       },
       "Approved": {
         "title": "Congratulations — your application is approved",
-        "body": "Your business has been added to the business register. SERVE will activate it shortly."
+        "body": "Your business has been added to the business register. Bring your receipt and identity document to a SERVE office to collect your certificate and sign the declaration of commencement. Your business becomes active once you have signed."
       },
       "Rejected": {
         "title": "Your application was not approved",
@@ -223,13 +254,30 @@
     "submittedDone": "Application submitted. We will notify you of any change.",
     "history": "Progress",
     "historyEntry": "{status}",
-    "viewBusiness": "View my businesses"
+    "viewBusiness": "View my businesses",
+    "checklist": {
+      "title": "Documents SERVE needs",
+      "help": "What SERVE asks for with your type of business. Upload them below, or bring them to a SERVE office.",
+      "complete": "You have provided every required document.",
+      "missing": "{count, plural, one {# required document still to provide.} other {# required documents still to provide.}}",
+      "required": "Required",
+      "ifApplicable": "If it applies to you",
+      "onFile": "(provided)",
+      "notOnFile": "(not provided yet)"
+    },
+    "nameCertificate": "Name certificate",
+    "noNameCertificate": "None yet",
+    "needCertificate": "You need a valid certificate for this business name before you can submit.",
+    "reserveName": "Reserve the name",
+    "receipt": "Receipt",
+    "collectionDue": "Ready for collection from",
+    "requestedActivities": "Activities to add"
   },
   "businesses": {
     "title": "My businesses",
     "lead": "Businesses registered through your approved applications.",
     "empty": "You have no registered businesses yet. They appear here once a registration is approved.",
-    "number": "Business number",
+    "number": "NUE (unique business number)",
     "numberPending": "To be issued",
     "type": "Type",
     "registered": "Registered",
@@ -247,7 +295,15 @@
     "newName": "Business name",
     "newType": "Type of business",
     "reason": "Reason for the change",
-    "created": "Application started. Review it and submit when ready."
+    "created": "Application started. Review it and submit when ready.",
+    "addActivity": "Add an activity",
+    "addActivityTitle": "Add business activities",
+    "addActivityBody": "Choose the activities {name} wants to start. SERVE reviews the request; once approved the business may carry them out.",
+    "activity": "Activity {n}",
+    "chooseActivity": "Choose an activity",
+    "anotherActivity": "Add another activity",
+    "activityNotes": "Notes for SERVE",
+    "collectCertificate": "Approved. Collect your certificate at a SERVE office and sign the declaration of commencement to activate your business."
   },
   "notifications": {
     "title": "Notifications",
@@ -272,5 +328,37 @@
     "title": "Page not found",
     "message": "The page you are looking for does not exist or has moved.",
     "home": "Back to the portal"
+  },
+  "names": {
+    "title": "Business names",
+    "lead": "Before you register, SERVE must approve your business name. An approved name gets a Certificate of Admissibility (CAF), valid for 60 days. Register your business before it expires.",
+    "requestTitle": "Reserve a name",
+    "requestHelp": "Check that the name is free, then ask SERVE to reserve it. SERVE usually replies within 2 working days, and you are notified.",
+    "reserve": "Reserve this name",
+    "requested": "Name sent to SERVE for approval.",
+    "mine": "Your names",
+    "empty": "You have not asked for a business name yet.",
+    "requestedOn": "Requested {date}",
+    "certificate": "Certificate {number}, valid until {date}",
+    "rejectedBecause": "Not approved: {reason}",
+    "startApplication": "Register this business",
+    "state": {
+      "Pending": "Awaiting SERVE",
+      "Valid": "Approved",
+      "InUse": "In an application",
+      "Used": "Registered",
+      "Expired": "Expired",
+      "Rejected": "Not approved"
+    },
+    "check": {
+      "label": "Business name",
+      "hint": "Words like Lda, Unipessoal or SA don't make a name different.",
+      "checking": "Checking…",
+      "available": "This name is available.",
+      "taken": "This name is already registered or reserved.",
+      "similar": "Similar names",
+      "registered": "registered business",
+      "reservedUntil": "reserved until {date}"
+    }
   }
 }

@@ -22,7 +22,10 @@ public sealed record CaseReportItemDto(
     Guid? AssignedToUserId,
     DateTime CreatedAtUtc,
     DateTime? SubmittedAtUtc,
-    Guid? BusinessRecordId);
+    Guid? BusinessRecordId,
+    DateTime? DueAtUtc,
+    DateTime? DecidedAtUtc,
+    string? DeadlineState);
 
 public sealed record CaseReportResult(
     IReadOnlyList<CaseReportItemDto> Items,

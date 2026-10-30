@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ServeDigital.Application.Common.Interfaces;
+using ServeDigital.Domain.CaseManagement;
 
 namespace ServeDigital.Application.Reporting.Queries.GetCaseReport;
 
@@ -35,23 +36,30 @@ public sealed class GetCaseReportHandler
 
         var totalCount = await dbQuery.CountAsync(cancellationToken);
 
-        var items = await dbQuery
+        var rows = await dbQuery
             .OrderByDescending(c => c.CreatedAtUtc)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(c => new CaseReportItemDto(
-                c.Id,
-                c.CaseReference,
-                c.CaseType.ToString(),
-                c.Status.ToString(),
-                c.LegalName,
-                c.BusinessType.ToString(),
-                c.ApplicantId,
-                c.AssignedToUserId,
-                c.CreatedAtUtc,
-                c.SubmittedAtUtc,
-                c.BusinessRecordId))
+            .Select(c => new { Case = c, DecidedAtUtc = c.Decisions.Max(d => (DateTime?)d.DecidedAtUtc) })
             .ToListAsync(cancellationToken);
+
+        var now = DateTime.UtcNow;
+        var items = rows.Select(r => new CaseReportItemDto(
+                r.Case.Id,
+                r.Case.CaseReference,
+                r.Case.CaseType.ToString(),
+                r.Case.Status.ToString(),
+                r.Case.LegalName,
+                r.Case.BusinessType.ToString(),
+                r.Case.ApplicantId,
+                r.Case.AssignedToUserId,
+                r.Case.CreatedAtUtc,
+                r.Case.SubmittedAtUtc,
+                r.Case.BusinessRecordId,
+                r.Case.CollectionDueAtUtc,
+                r.DecidedAtUtc,
+                RegistrationCase.DeadlineState(r.Case.Status, r.Case.CollectionDueAtUtc, r.DecidedAtUtc, now)))
+            .ToList();
 
         return new CaseReportResult(items, totalCount, page, pageSize);
     }

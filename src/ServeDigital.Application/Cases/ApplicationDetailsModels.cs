@@ -19,7 +19,8 @@ public sealed record AddressInput(
     string? Suco,
     string StreetAddress);
 
-public sealed record ActivityInput(string ActivityCode, string Description, bool IsPrimary);
+/// <summary>An activity selected from the catalog (<see cref="ServeDigital.Domain.Registry.EconomicActivity"/>).</summary>
+public sealed record ActivityInput(Guid EconomicActivityId, bool IsPrimary);
 
 public sealed record PersonInput(string FullName, string IdentificationNumber, string Role, string? Nationality);
 
@@ -33,7 +34,7 @@ public sealed record ApplicantDto(
 
 public sealed record AddressDto(string Municipality, string? AdministrativePost, string? Suco, string StreetAddress);
 
-public sealed record ProposedActivityDto(Guid Id, string ActivityCode, string Description, bool IsPrimary);
+public sealed record ProposedActivityDto(Guid Id, Guid EconomicActivityId, string ActivityCode, string Description, bool IsPrimary);
 
 public sealed record ProposedPersonDto(Guid Id, string FullName, string IdentificationNumber, string Role, string? Nationality);
 
@@ -53,8 +54,6 @@ public static class ApplicationDetailsMapping
     public static BusinessAddress ToDomain(this AddressInput a) =>
         new(a.Municipality, a.AdministrativePost, a.Suco, a.StreetAddress);
 
-    public static ProposedActivity ToDomain(this ActivityInput a) => new(a.ActivityCode, a.Description, a.IsPrimary);
-
     public static ProposedPerson ToDomain(this PersonInput p) => new(p.FullName, p.IdentificationNumber, p.Role, p.Nationality);
 
     public static AddressDto? ToDto(this BusinessAddress? a) =>
@@ -73,7 +72,7 @@ public static class ApplicationDetailsMapping
         c.Address.ToDto(),
         c.ProposedActivities
             .OrderByDescending(a => a.IsPrimary)
-            .Select(a => new ProposedActivityDto(a.Id, a.ActivityCode, a.Description, a.IsPrimary))
+            .Select(a => new ProposedActivityDto(a.Id, a.EconomicActivityId, a.ActivityCode, a.Description, a.IsPrimary))
             .ToList(),
         c.ProposedPeople
             .Select(p => new ProposedPersonDto(p.Id, p.FullName, p.IdentificationNumber, p.Role, p.Nationality))

@@ -20,6 +20,272 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    includeInactive?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ActivityDto"][];
+                        "application/json": components["schemas"]["ActivityDto"][];
+                        "text/json": components["schemas"]["ActivityDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateActivityRequest"];
+                    "text/json": components["schemas"]["CreateActivityRequest"];
+                    "application/*+json": components["schemas"]["CreateActivityRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ActivityDto"];
+                        "application/json": components["schemas"]["ActivityDto"];
+                        "text/json": components["schemas"]["ActivityDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/activities/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateActivityRequest"];
+                    "text/json": components["schemas"]["UpdateActivityRequest"];
+                    "application/*+json": components["schemas"]["UpdateActivityRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ActivityDto"];
+                        "application/json": components["schemas"]["ActivityDto"];
+                        "text/json": components["schemas"]["ActivityDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/activities/{id}/retire": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ActivityDto"];
+                        "application/json": components["schemas"]["ActivityDto"];
+                        "text/json": components["schemas"]["ActivityDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/activities/{id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ActivityDto"];
+                        "application/json": components["schemas"]["ActivityDto"];
+                        "text/json": components["schemas"]["ActivityDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -501,6 +767,69 @@ export interface paths {
             };
         };
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/business-records/{id}/commencement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["DeclareCommencementRequest"];
+                    "text/json": components["schemas"]["DeclareCommencementRequest"];
+                    "application/*+json": components["schemas"]["DeclareCommencementRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -1363,6 +1692,286 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/name-reservations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    state?: string;
+                    searchTerm?: string;
+                    page?: number | string;
+                    pageSize?: number | string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["GetNameReservationsResult"];
+                        "application/json": components["schemas"]["GetNameReservationsResult"];
+                        "text/json": components["schemas"]["GetNameReservationsResult"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RequestNameReservationRequest"];
+                    "text/json": components["schemas"]["RequestNameReservationRequest"];
+                    "application/*+json": components["schemas"]["RequestNameReservationRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["NameReservationDto"];
+                        "application/json": components["schemas"]["NameReservationDto"];
+                        "text/json": components["schemas"]["NameReservationDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/name-reservations/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["NameReservationDto"];
+                        "application/json": components["schemas"]["NameReservationDto"];
+                        "text/json": components["schemas"]["NameReservationDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/name-reservations/{id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["RejectNameReservationRequest"];
+                    "text/json": components["schemas"]["RejectNameReservationRequest"];
+                    "application/*+json": components["schemas"]["RejectNameReservationRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["NameReservationDto"];
+                        "application/json": components["schemas"]["NameReservationDto"];
+                        "text/json": components["schemas"]["NameReservationDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/names": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query: {
+                    search: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PublicNameSearchResult"];
+                        "application/json": components["schemas"]["PublicNameSearchResult"];
+                        "text/json": components["schemas"]["PublicNameSearchResult"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/notifications": {
         parameters: {
             query?: never;
@@ -1499,6 +2108,7 @@ export interface paths {
                     page?: number | string;
                     pageSize?: number | string;
                     searchTerm?: string;
+                    overdue?: boolean;
                 };
                 header?: never;
                 path?: never;
@@ -1769,6 +2379,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/registration-cases/activity-additions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateActivityAdditionRequest"];
+                    "text/json": components["schemas"]["CreateActivityAdditionRequest"];
+                    "application/*+json": components["schemas"]["CreateActivityAdditionRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CreateCaseResult"];
+                        "application/json": components["schemas"]["CreateCaseResult"];
+                        "text/json": components["schemas"]["CreateCaseResult"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/registration-cases/renewals": {
         parameters: {
             query?: never;
@@ -1946,6 +2621,56 @@ export interface paths {
                 };
             };
         };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/registration-cases/{id}/document-checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["DocumentChecklistDto"];
+                        "application/json": components["schemas"]["DocumentChecklistDto"];
+                        "text/json": components["schemas"]["DocumentChecklistDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -2466,14 +3191,25 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ActivityDto: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            isActive: boolean;
+            /** Format: date-time */
+            createdAtUtc: string;
+            /** Format: date-time */
+            updatedAtUtc: string;
+        };
         ActivityRequest: {
-            activityCode: string;
-            description: string;
+            /** Format: uuid */
+            economicActivityId: string;
             isPrimary: boolean;
         };
         AddBusinessActivityRequest: {
-            activityCode: string;
-            description: string;
+            /** Format: uuid */
+            economicActivityId: string;
             /** @default false */
             isPrimary: boolean;
             /** Format: date-time */
@@ -2484,6 +3220,8 @@ export interface components {
             id: string;
             /** Format: uuid */
             businessRecordId: string;
+            /** Format: uuid */
+            economicActivityId: string;
             activityCode: string;
             description: string;
             isPrimary: boolean;
@@ -2569,6 +3307,8 @@ export interface components {
             id: string;
             /** Format: uuid */
             businessRecordId: string;
+            /** Format: uuid */
+            economicActivityId: string;
             activityCode: string;
             description: string;
             isPrimary: boolean;
@@ -2599,6 +3339,9 @@ export interface components {
             /** Format: date-time */
             lastRenewedAtUtc?: null | string;
             registeredAddress?: null | components["schemas"]["AddressDto"];
+            /** Format: date-time */
+            commencementDeclaredAtUtc?: null | string;
+            commencementDeclaredBy?: null | string;
         };
         BusinessRecordHistoryDto: {
             /** Format: uuid */
@@ -2678,6 +3421,11 @@ export interface components {
             decisions: components["schemas"]["DecisionRecordDto"][];
             intakeChannel: string;
             application: components["schemas"]["ApplicationDetailsDto"];
+            nameCertificate: null | components["schemas"]["NameCertificateDto"];
+            receiptNumber: null | string;
+            /** Format: date-time */
+            collectionDueAtUtc: null | string;
+            deadlineState: null | string;
         };
         CaseReportItemDto: {
             /** Format: uuid */
@@ -2697,6 +3445,11 @@ export interface components {
             submittedAtUtc: null | string;
             /** Format: uuid */
             businessRecordId: null | string;
+            /** Format: date-time */
+            dueAtUtc: null | string;
+            /** Format: date-time */
+            decidedAtUtc: null | string;
+            deadlineState: null | string;
         };
         CaseReportResult: {
             items: components["schemas"]["CaseReportItemDto"][];
@@ -2736,6 +3489,9 @@ export interface components {
             createdAtUtc: string;
             /** Format: date-time */
             submittedAtUtc: null | string;
+            /** Format: date-time */
+            dueAtUtc: null | string;
+            deadlineState: null | string;
         };
         CompletenessReviewDto: {
             /** Format: uuid */
@@ -2767,6 +3523,16 @@ export interface components {
             requestedAtUtc: string;
             instructions: string;
             items: components["schemas"]["CorrectionItemDto"][];
+        };
+        CreateActivityAdditionRequest: {
+            /** Format: uuid */
+            businessRecordId: string;
+            activities: components["schemas"]["ActivityRequest"][];
+            notes?: null | string;
+        };
+        CreateActivityRequest: {
+            code: string;
+            name: string;
         };
         CreateAmendmentCaseRequest: {
             /** Format: uuid */
@@ -2825,6 +3591,7 @@ export interface components {
             recentActivity: components["schemas"]["DashboardAuditEventDto"][];
             /** Format: date-time */
             generatedAtUtc: string;
+            processing: components["schemas"]["ProcessingSummaryDto"];
         };
         DecisionOutcome: number;
         DecisionRecordDto: {
@@ -2836,6 +3603,21 @@ export interface components {
             decidedAtUtc: string;
             outcome: string;
             reasons: string;
+        };
+        DeclareCommencementRequest: {
+            signedBy: string;
+        };
+        DocumentChecklistDto: {
+            applies: boolean;
+            businessType: string;
+            items: components["schemas"]["DocumentChecklistItemDto"][];
+            missingRequired: string[];
+        };
+        DocumentChecklistItemDto: {
+            documentType: string;
+            level: string;
+            /** Format: int32 */
+            provided: number | string;
         };
         DocumentDetailDto: {
             /** Format: uuid */
@@ -2937,6 +3719,15 @@ export interface components {
             /** Format: int32 */
             pageSize: number | string;
         };
+        GetNameReservationsResult: {
+            items: components["schemas"]["NameReservationDto"][];
+            /** Format: int32 */
+            totalCount: number | string;
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+        };
         GetNotificationsResult: {
             items: components["schemas"]["NotificationItemDto"][];
             /** Format: int32 */
@@ -2974,6 +3765,34 @@ export interface components {
             expirationDateUtc: null | string;
             hasOpenApplication: boolean;
         };
+        NameCertificateDto: {
+            certificateNumber: string;
+            name: string;
+            /** Format: date-time */
+            expiresAtUtc: null | string;
+            state: string;
+        };
+        NameReservationDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            holderName: null | string;
+            /** Format: uuid */
+            requestedByUserId: string;
+            /** Format: date-time */
+            requestedAtUtc: string;
+            state: string;
+            certificateNumber: null | string;
+            /** Format: uuid */
+            decidedByUserId: null | string;
+            /** Format: date-time */
+            decidedAtUtc: null | string;
+            /** Format: date-time */
+            expiresAtUtc: null | string;
+            rejectionReason: null | string;
+            /** Format: uuid */
+            caseId: null | string;
+        };
         NotificationItemDto: {
             /** Format: uuid */
             id: string;
@@ -3002,9 +3821,21 @@ export interface components {
             detail?: null | string;
             instance?: null | string;
         };
+        ProcessingSummaryDto: {
+            /** Format: int32 */
+            overdue: number | string;
+            /** Format: int32 */
+            dueWithinOneDay: number | string;
+            /** Format: int32 */
+            decidedLast30Days: number | string;
+            /** Format: int32 */
+            decidedOnTimeLast30Days: number | string;
+        };
         ProposedActivityDto: {
             /** Format: uuid */
             id: string;
+            /** Format: uuid */
+            economicActivityId: string;
             activityCode: string;
             description: string;
             isPrimary: boolean;
@@ -3016,6 +3847,17 @@ export interface components {
             identificationNumber: string;
             role: string;
             nationality: null | string;
+        };
+        PublicNameDto: {
+            name: string;
+            kind: string;
+            /** Format: date-time */
+            reservedUntilUtc: null | string;
+        };
+        PublicNameSearchResult: {
+            searchTerm: string;
+            available: boolean;
+            matches: components["schemas"]["PublicNameDto"][];
         };
         RecordCompletenessRequest: {
             outcome: string;
@@ -3042,9 +3884,18 @@ export interface components {
             email: string;
             password: string;
         };
+        RejectNameReservationRequest: {
+            reason: string;
+        };
         RequestCorrectionRequest: {
             instructions: string;
             items: components["schemas"]["CorrectionItemRequestDto"][];
+        };
+        RequestNameReservationRequest: {
+            name: string;
+            holderName?: null | string;
+            /** @default false */
+            approveNow: boolean;
         };
         ReviewRecordDto: {
             /** Format: uuid */
@@ -3070,6 +3921,10 @@ export interface components {
         };
         SuspendBusinessRecordRequest: {
             reason: string;
+        };
+        UpdateActivityRequest: {
+            code: string;
+            name: string;
         };
         UpdateBusinessRecordRequest: {
             legalName: string;

@@ -48,7 +48,7 @@ public class DocumentTests
     [Fact]
     public void AddVersion_AppendsVersionWithIncrementingVersionNumber()
     {
-        var doc = Document.Create("Articles of Association", DocumentType.ArticlesOfIncorporation, TestUserId);
+        var doc = Document.Create("Articles of Association", DocumentType.ArticlesOfAssociation, TestUserId);
 
         var v1 = doc.AddVersion(
             "articles_v1.pdf",
@@ -78,7 +78,7 @@ public class DocumentTests
     [Fact]
     public void AddVersion_WithBlankFilename_ThrowsArgumentException()
     {
-        var doc = Document.Create("Statutes", DocumentType.ArticlesOfIncorporation, TestUserId);
+        var doc = Document.Create("Statutes", DocumentType.ArticlesOfAssociation, TestUserId);
 
         Assert.Throws<ArgumentException>(() =>
             doc.AddVersion("", "application/pdf", 100, "storage/path", "checksum", TestUserId));
@@ -87,7 +87,7 @@ public class DocumentTests
     [Fact]
     public void AddVersion_WithNegativeFileSize_ThrowsArgumentOutOfRangeException()
     {
-        var doc = Document.Create("Statutes", DocumentType.ArticlesOfIncorporation, TestUserId);
+        var doc = Document.Create("Statutes", DocumentType.ArticlesOfAssociation, TestUserId);
 
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             doc.AddVersion("file.pdf", "application/pdf", -5, "storage/path", "checksum", TestUserId));

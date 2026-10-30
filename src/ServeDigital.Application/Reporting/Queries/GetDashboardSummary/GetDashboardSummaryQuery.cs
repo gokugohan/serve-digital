@@ -18,4 +18,15 @@ public sealed record DashboardSummaryDto(
     IReadOnlyDictionary<string, int> BusinessRecordsByStatus,
     int TotalDocuments,
     IReadOnlyList<DashboardAuditEventDto> RecentActivity,
-    DateTime GeneratedAtUtc);
+    DateTime GeneratedAtUtc,
+    ProcessingSummaryDto Processing);
+
+/// <summary>
+/// Standing against the legal processing limit (DL 16/2017 art. 25): applications SERVE holds past or
+/// near their deadline, and how many decisions of the last 30 days were made within it.
+/// </summary>
+public sealed record ProcessingSummaryDto(
+    int Overdue,
+    int DueWithinOneDay,
+    int DecidedLast30Days,
+    int DecidedOnTimeLast30Days);

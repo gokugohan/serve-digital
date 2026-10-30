@@ -31,6 +31,9 @@ public static class Policies
     /// <summary>Supervisor can assign and reassign cases to officers.</summary>
     public const string CanAssignCases = "CanAssignCases";
 
+    /// <summary>Administrator can create, edit and retire entries in the economic activity catalog.</summary>
+    public const string CanManageActivities = "CanManageActivities";
+
     /// <summary>Roles that work inside SERVE. Anyone else is treated as an applicant.</summary>
     public static readonly string[] StaffRoles = ["Administrator", "RegistrationOfficer", "Supervisor"];
 }

@@ -101,7 +101,7 @@ public class BusinessRecordsControllerTests : IClassFixture<ServeDigitalFactory>
         var createResp = await client.PostAsJsonAsync("/api/v1/business-records", new
         {
             legalName = uniqueName,
-            businessType = "Partnership",
+            businessType = "SingleShareholderCompany",
         });
         createResp.EnsureSuccessStatusCode();
 
@@ -273,7 +273,11 @@ AND ""TargetEntityId"" = '{id}';
         createResp.EnsureSuccessStatusCode();
         var id = (await createResp.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString();
 
-        var actResp = await client.PostAsync($"/api/v1/business-records/{id}/activate", null);
+        // A new business cannot simply be activated: commencement must be declared first
+        var direct = await client.PostAsync($"/api/v1/business-records/{id}/activate", null);
+        Assert.Equal(HttpStatusCode.BadRequest, direct.StatusCode);
+
+        var actResp = await _factory.CommenceAsync(client, id!);
         Assert.Equal(HttpStatusCode.OK, actResp.StatusCode);
 
         var getResp = await client.GetAsync($"/api/v1/business-records/{id}");
@@ -294,13 +298,13 @@ AND ""TargetEntityId"" = '{id}';
         var createResp = await client.PostAsJsonAsync("/api/v1/business-records", new
         {
             legalName = uniqueName,
-            businessType = "Partnership",
+            businessType = "SingleShareholderCompany",
         });
         createResp.EnsureSuccessStatusCode();
         var id = (await createResp.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString();
 
         // Must be Active before suspending
-        (await client.PostAsync($"/api/v1/business-records/{id}/activate", null)).EnsureSuccessStatusCode();
+        (await _factory.CommenceAsync(client, id!)).EnsureSuccessStatusCode();
 
         var suspResp = await client.PostAsJsonAsync($"/api/v1/business-records/{id}/suspend", new
         {
@@ -322,13 +326,13 @@ AND ""TargetEntityId"" = '{id}';
         var createResp = await client.PostAsJsonAsync("/api/v1/business-records", new
         {
             legalName = uniqueName,
-            businessType = "Partnership",
+            businessType = "SingleShareholderCompany",
         });
         createResp.EnsureSuccessStatusCode();
         var id = (await createResp.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString();
 
         // Activate first
-        (await client.PostAsync($"/api/v1/business-records/{id}/activate", null)).EnsureSuccessStatusCode();
+        (await _factory.CommenceAsync(client, id!)).EnsureSuccessStatusCode();
 
         var revokeResp = await client.PostAsJsonAsync($"/api/v1/business-records/{id}/revoke", new
         {

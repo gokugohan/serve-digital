@@ -14,6 +14,7 @@ using ServeDigital.Application.Cases.Commands.UpdateDraft;
 using ServeDigital.Api.Security;
 using ServeDigital.Application.Cases.Queries.GetCaseById;
 using ServeDigital.Application.Cases.Queries.GetCases;
+using ServeDigital.Application.Cases.Queries.GetDocumentChecklist;
 using ServeDigital.Domain.CaseManagement;
 using ServeDigital.Domain.Registry;
 using System.ComponentModel.DataAnnotations;
@@ -21,6 +22,7 @@ using System.Security.Claims;
 
 using ServeDigital.Application.Cases.Commands.CreateAmendmentCase;
 using ServeDigital.Application.Cases.Commands.CreateRenewalCase;
+using ServeDigital.Application.Cases.Commands.CreateActivityAdditionCase;
 
 namespace ServeDigital.Api.Controllers;
 
@@ -42,6 +44,8 @@ public class RegistrationCasesController : ControllerBase
     private readonly GetCaseByIdHandler _getCaseByIdHandler;
     private readonly UpdateDraftHandler _updateDraftHandler;
     private readonly CaptureApplicationHandler _captureHandler;
+    private readonly CreateActivityAdditionCaseHandler _activityAdditionHandler;
+    private readonly GetDocumentChecklistHandler _checklistHandler;
     private readonly ApplicantAccess _applicantAccess;
     private readonly ILogger<RegistrationCasesController> _logger;
 
@@ -59,6 +63,8 @@ public class RegistrationCasesController : ControllerBase
         GetCaseByIdHandler getCaseByIdHandler,
         UpdateDraftHandler updateDraftHandler,
         CaptureApplicationHandler captureHandler,
+        CreateActivityAdditionCaseHandler activityAdditionHandler,
+        GetDocumentChecklistHandler checklistHandler,
         ApplicantAccess applicantAccess,
         ILogger<RegistrationCasesController> logger)
     {
@@ -75,6 +81,8 @@ public class RegistrationCasesController : ControllerBase
         _getCaseByIdHandler = getCaseByIdHandler;
         _updateDraftHandler = updateDraftHandler;
         _captureHandler = captureHandler;
+        _activityAdditionHandler = activityAdditionHandler;
+        _checklistHandler = checklistHandler;
         _applicantAccess = applicantAccess;
         _logger = logger;
     }
@@ -236,7 +244,7 @@ public class RegistrationCasesController : ControllerBase
     private static AddressInput ToInput(AddressRequest a) =>
         new(a.Municipality, a.AdministrativePost, a.Suco, a.StreetAddress);
 
-    private static ActivityInput ToInput(ActivityRequest a) => new(a.ActivityCode, a.Description, a.IsPrimary);
+    private static ActivityInput ToInput(ActivityRequest a) => new(a.EconomicActivityId, a.IsPrimary);
 
     private static PersonInput ToInput(PersonRequest p) => new(p.FullName, p.IdentificationNumber, p.Role, p.Nationality);
 
@@ -280,6 +288,52 @@ public class RegistrationCasesController : ControllerBase
                 nameof(GetById),
                 new { id = result.Id },
                 result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { error = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    // ── POST /api/v1/registration-cases/activity-additions ───────────────────
+
+    /// <summary>Requests that catalog activities be added to a registered business (SERVE_F_1-14).</summary>
+    [HttpPost("activity-additions")]
+    [ProducesResponseType(typeof(CreateCaseResult), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> CreateActivityAddition(
+        [FromBody] CreateActivityAdditionRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var userId = GetCurrentUserId();
+        if (userId == Guid.Empty) return Unauthorized();
+
+        // Applicants may only change businesses they registered
+        if (!User.IsStaff() && !await _applicantAccess.OwnsBusinessAsync(request.BusinessRecordId, userId, cancellationToken))
+            return Forbid();
+
+        try
+        {
+            var result = await _activityAdditionHandler.HandleAsync(
+                new CreateActivityAdditionCaseCommand(
+                    request.BusinessRecordId,
+                    request.Activities.Select(ToInput).ToList(),
+                    userId,
+                    request.Notes),
+                cancellationToken);
+            return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
         }
         catch (KeyNotFoundException ex)
         {
@@ -350,6 +404,7 @@ public class RegistrationCasesController : ControllerBase
     /// <summary>Lists registration cases matching filters.</summary>
     /// <param name="status">One status, or several separated by commas (e.g. "Submitted,InReview").</param>
     /// <param name="searchTerm">Matches the case reference or the business's legal name.</param>
+    /// <param name="overdue">Only applications SERVE holds past their processing deadline.</param>
     [HttpGet]
     [ProducesResponseType(typeof(GetCasesResult), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll(
@@ -359,6 +414,7 @@ public class RegistrationCasesController : ControllerBase
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 25,
         [FromQuery] string? searchTerm = null,
+        [FromQuery] bool overdue = false,
         CancellationToken cancellationToken = default)
     {
         var statusFilter = new List<CaseStatus>();
@@ -379,7 +435,7 @@ public class RegistrationCasesController : ControllerBase
             applicantId = userId;
         }
 
-        var query = new GetCasesQuery(statusFilter, applicantId, assignedToUserId, page, pageSize, searchTerm);
+        var query = new GetCasesQuery(statusFilter, applicantId, assignedToUserId, page, pageSize, searchTerm, overdue);
         var result = await _getCasesHandler.HandleAsync(query, cancellationToken);
         return Ok(result);
     }
@@ -464,6 +520,24 @@ public class RegistrationCasesController : ControllerBase
         {
             return BadRequest(new { error = ex.Message });
         }
+    }
+
+    // ── GET /api/v1/registration-cases/{id}/document-checklist ────────────────
+
+    /// <summary>Documents SERVE requires for this application's legal form, and which are on file.</summary>
+    [HttpGet("{id:guid}/document-checklist")]
+    [ProducesResponseType(typeof(DocumentChecklistDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetDocumentChecklist(Guid id, CancellationToken cancellationToken = default)
+    {
+        var userId = GetCurrentUserId();
+        if (!User.IsStaff() && !await _applicantAccess.OwnsCaseAsync(id, userId, cancellationToken))
+            return Forbid();
+
+        var checklist = await _checklistHandler.HandleAsync(new GetDocumentChecklistQuery(id), cancellationToken);
+        return checklist is null
+            ? NotFound(new { error = $"Registration case '{id}' was not found." })
+            : Ok(checklist);
     }
 
     // ── POST /api/v1/registration-cases/{id}/submit ───────────────────────────
@@ -739,8 +813,7 @@ public sealed record AddressRequest(
     [Required][MaxLength(300)] string StreetAddress);
 
 public sealed record ActivityRequest(
-    [Required][MaxLength(20)] string ActivityCode,
-    [Required][MaxLength(500)] string Description,
+    [Required] Guid EconomicActivityId,
     bool IsPrimary);
 
 public sealed record PersonRequest(
@@ -758,6 +831,11 @@ public sealed record CreateAmendmentCaseRequest(
     [Required][MaxLength(200)] string LegalName,
     [Required] string BusinessType,
     [Required][MaxLength(2000)] string ChangeReason);
+
+public sealed record CreateActivityAdditionRequest(
+    [Required] Guid BusinessRecordId,
+    [Required][MinLength(1)][MaxLength(20)] List<ActivityRequest> Activities,
+    [MaxLength(2000)] string? Notes = null);
 
 public sealed record CreateRenewalCaseRequest(
     [Required] Guid BusinessRecordId,

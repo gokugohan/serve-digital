@@ -63,15 +63,25 @@ public sealed class ApplicantDetails
 public sealed class ProposedActivity
 {
     public Guid Id { get; private set; }
+    public Guid EconomicActivityId { get; private set; }
     public string ActivityCode { get; private set; } = string.Empty;
     public string Description { get; private set; } = string.Empty;
     public bool IsPrimary { get; private set; }
 
     private ProposedActivity() { } // EF Core
 
-    public ProposedActivity(string activityCode, string description, bool isPrimary)
+    /// <summary>
+    /// Creates a proposed activity from a catalog <see cref="Registry.EconomicActivity"/>. The
+    /// code and description are copied at the time of selection, which keeps the captured
+    /// application stable even if the catalog entry is later edited.
+    /// </summary>
+    public ProposedActivity(Guid economicActivityId, string activityCode, string description, bool isPrimary)
     {
+        if (economicActivityId == Guid.Empty)
+            throw new ArgumentException("An economic activity must be selected.", nameof(economicActivityId));
+
         Id = Guid.NewGuid();
+        EconomicActivityId = economicActivityId;
         ActivityCode = Guard.Required(activityCode, nameof(activityCode), 20);
         Description = Guard.Required(description, nameof(description), 500);
         IsPrimary = isPrimary;

@@ -84,9 +84,11 @@ public class SessionAndSegregationTests : IClassFixture<ServeDigitalFactory>
     {
         var admin = await _factory.CreateAdminClientAsync();
         var officer = await _factory.CreateOfficerClientAsync();
+        var name = $"Segregation {Guid.NewGuid():N}";
+        await _factory.ReserveNameAsync(admin, name);
         var capture = await admin.PostAsJsonAsync("/api/v1/registration-cases/intake", new
         {
-            legalName = $"Segregation {Guid.NewGuid():N}",
+            legalName = name,
             businessType = "SoleTrader",
             applicant = new
             {
@@ -97,11 +99,12 @@ public class SessionAndSegregationTests : IClassFixture<ServeDigitalFactory>
                 capacity = "Owner",
             },
             address = new { municipality = "Dili", streetAddress = "Rua 1" },
-            activities = new[] { new { activityCode = "4711", description = "Shop", isPrimary = true } },
+            activities = new[] { new { economicActivityId = await _factory.EnsureActivityAsync("4711", "Retail shop"), isPrimary = true } },
             people = new[] { new { fullName = "Ana Pereira", identificationNumber = "999", role = "Owner" } },
         });
         capture.EnsureSuccessStatusCode();
         var caseId = (await capture.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString()!;
+        await ServeDigitalFactory.AttachRequiredDocumentsAsync(admin, caseId, ServeDigital.Domain.Registry.BusinessType.SoleTrader);
         (await admin.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null)).EnsureSuccessStatusCode();
         (await officer.PostAsJsonAsync($"/api/v1/registration-cases/{caseId}/completeness-review",
             new { outcome = "Complete" })).EnsureSuccessStatusCode();
@@ -132,11 +135,13 @@ public class SessionAndSegregationTests : IClassFixture<ServeDigitalFactory>
         return (client, cookie, email);
     }
 
-    private static async Task<string> CaseAwaitingDecisionAsync(HttpClient creator, HttpClient reviewer)
+    private async Task<string> CaseAwaitingDecisionAsync(HttpClient creator, HttpClient reviewer)
     {
+        var name = $"Segregation {Guid.NewGuid():N}";
+        await _factory.ReserveNameAsync(creator, name);
         var create = await creator.PostAsJsonAsync("/api/v1/registration-cases", new
         {
-            legalName = $"Segregation {Guid.NewGuid():N}",
+            legalName = name,
             businessType = "SoleTrader",
         });
         create.EnsureSuccessStatusCode();

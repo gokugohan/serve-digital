@@ -33,7 +33,7 @@ public class BusinessRecordTests
     public void Create_WithEmptyLegalName_ThrowsArgumentException(string? legalName)
     {
         var ex = Assert.Throws<ArgumentException>(
-            () => BusinessRecord.Create(legalName!, BusinessType.Partnership, TestUserId));
+            () => BusinessRecord.Create(legalName!, BusinessType.SingleShareholderCompany, TestUserId));
 
         Assert.Equal("legalName", ex.ParamName);
     }
@@ -61,7 +61,7 @@ public class BusinessRecordTests
     public void Create_SetsCreatedAtUtcApproximatelyNow()
     {
         var before = DateTime.UtcNow.AddSeconds(-1);
-        var record = BusinessRecord.Create("Test Business", BusinessType.Partnership, TestUserId);
+        var record = BusinessRecord.Create("Test Business", BusinessType.SingleShareholderCompany, TestUserId);
         var after = DateTime.UtcNow.AddSeconds(1);
 
         Assert.InRange(record.CreatedAtUtc, before, after);
@@ -183,18 +183,20 @@ public class BusinessRecordTests
     // ── Lifecycle Transitions ────────────────────────────────────────────────
 
     [Fact]
-    public void Activate_FromDraft_TransitionsToActive()
+    public void DeclareCommencement_FromDraft_RecordsDeclarationAndActivates()
     {
         var record = BusinessRecord.Create("Draft Co", BusinessType.SoleTrader, TestUserId);
         var officerId = Guid.NewGuid();
+        record.AddActivity(Guid.NewGuid(), "5610", "Restaurant", isPrimary: true, DateTime.UtcNow, officerId);
 
-        record.Activate(officerId);
+        record.DeclareCommencement("Maria Soares", officerId);
 
         Assert.Equal(BusinessStatus.Active, record.Status);
-        Assert.Equal(officerId, record.UpdatedByUserId);
-        Assert.Single(record.History);
-
-        var statusHistory = record.History.First();
+        Assert.Equal("Maria Soares", record.CommencementDeclaredBy);
+        Assert.NotNull(record.CommencementDeclaredAtUtc);
+        var declaration = Assert.Single(record.History, h => h.FieldName == "CommencementDeclared");
+        Assert.Contains("5610", declaration.NewValue);
+        var statusHistory = record.History.Last();
         Assert.Equal("Status", statusHistory.FieldName);
         Assert.Equal(BusinessStatus.Draft.ToString(), statusHistory.OldValue);
         Assert.Equal(BusinessStatus.Active.ToString(), statusHistory.NewValue);
@@ -202,10 +204,39 @@ public class BusinessRecordTests
     }
 
     [Fact]
+    public void DeclareCommencement_WithoutActivities_IsRejected()
+    {
+        var record = BusinessRecord.Create("Draft Co", BusinessType.SoleTrader, TestUserId);
+
+        Assert.Throws<InvalidOperationException>(() => record.DeclareCommencement("Maria Soares", TestUserId));
+        Assert.Equal(BusinessStatus.Draft, record.Status);
+    }
+
+    [Fact]
+    public void Activate_NewBusinessWithoutCommencement_IsRejected()
+    {
+        var record = BusinessRecord.Create("Draft Co", BusinessType.SoleTrader, TestUserId);
+
+        Assert.Throws<InvalidOperationException>(() => record.Activate(TestUserId));
+    }
+
+    [Fact]
+    public void Activate_SuspendedBusiness_Reactivates()
+    {
+        var record = BusinessRecord.Create("Draft Co", BusinessType.SoleTrader, TestUserId);
+        Commence(record);
+        record.Suspend(TestUserId, "Inspection pending");
+
+        record.Activate(TestUserId);
+
+        Assert.Equal(BusinessStatus.Active, record.Status);
+    }
+
+    [Fact]
     public void Activate_FromActive_ThrowsInvalidOperationException()
     {
         var record = BusinessRecord.Create("Draft Co", BusinessType.SoleTrader, TestUserId);
-        record.Activate(TestUserId);
+        Commence(record);
 
         Assert.Throws<InvalidOperationException>(() => record.Activate(TestUserId));
     }
@@ -213,15 +244,14 @@ public class BusinessRecordTests
     [Fact]
     public void Suspend_FromActive_TransitionsToSuspended()
     {
-        var record = BusinessRecord.Create("Active Co", BusinessType.Partnership, TestUserId);
-        record.Activate(TestUserId);
+        var record = BusinessRecord.Create("Active Co", BusinessType.SingleShareholderCompany, TestUserId);
+        Commence(record);
         var officerId = Guid.NewGuid();
 
         record.Suspend(officerId, "Regulatory compliance failure");
 
         Assert.Equal(BusinessStatus.Suspended, record.Status);
         Assert.Equal(officerId, record.UpdatedByUserId);
-        Assert.Equal(2, record.History.Count);
 
         var suspendHistory = record.History.Last();
         Assert.Equal("Status", suspendHistory.FieldName);
@@ -233,8 +263,8 @@ public class BusinessRecordTests
     [Fact]
     public void Suspend_WithEmptyReason_ThrowsArgumentException()
     {
-        var record = BusinessRecord.Create("Active Co", BusinessType.Partnership, TestUserId);
-        record.Activate(TestUserId);
+        var record = BusinessRecord.Create("Active Co", BusinessType.SingleShareholderCompany, TestUserId);
+        Commence(record);
 
         Assert.Throws<ArgumentException>(() => record.Suspend(TestUserId, "  "));
     }
@@ -243,14 +273,13 @@ public class BusinessRecordTests
     public void Revoke_FromActive_TransitionsToRevoked()
     {
         var record = BusinessRecord.Create("Active Co", BusinessType.SoleTrader, TestUserId);
-        record.Activate(TestUserId);
+        Commence(record);
         var officerId = Guid.NewGuid();
 
         record.Revoke(officerId, "Court ordered liquidation");
 
         Assert.Equal(BusinessStatus.Revoked, record.Status);
         Assert.Equal(officerId, record.UpdatedByUserId);
-        Assert.Equal(2, record.History.Count);
 
         var revokeHistory = record.History.Last();
         Assert.Equal("Status", revokeHistory.FieldName);
@@ -271,7 +300,7 @@ public class BusinessRecordTests
     public void Revoke_WithEmptyReason_ThrowsArgumentException()
     {
         var record = BusinessRecord.Create("Active Co", BusinessType.SoleTrader, TestUserId);
-        record.Activate(TestUserId);
+        Commence(record);
 
         Assert.Throws<ArgumentException>(() => record.Revoke(TestUserId, ""));
     }
@@ -315,9 +344,8 @@ public class BusinessRecordTests
     public void AddActivity_AppendsToActivitiesAndHistory()
     {
         var record = BusinessRecord.Create("Test Lda", BusinessType.LimitedLiabilityCompany, TestUserId);
-        record.Activate(TestUserId);
 
-        var activity = record.AddActivity("62010", "Computer programming activities", isPrimary: true, DateTime.UtcNow, TestUserId);
+        var activity = record.AddActivity(Guid.NewGuid(), "62010", "Computer programming activities", isPrimary: true, DateTime.UtcNow, TestUserId);
 
         Assert.Single(record.Activities);
         Assert.Equal("62010", activity.ActivityCode);
@@ -329,10 +357,9 @@ public class BusinessRecordTests
     public void AddActivity_WhenPrimary_DemotesPreviousPrimaryActivity()
     {
         var record = BusinessRecord.Create("Test Lda", BusinessType.LimitedLiabilityCompany, TestUserId);
-        record.Activate(TestUserId);
 
-        var first = record.AddActivity("62010", "Programming", isPrimary: true, DateTime.UtcNow, TestUserId);
-        var second = record.AddActivity("62020", "Consultancy", isPrimary: true, DateTime.UtcNow, TestUserId);
+        var first = record.AddActivity(Guid.NewGuid(), "62010", "Programming", isPrimary: true, DateTime.UtcNow, TestUserId);
+        var second = record.AddActivity(Guid.NewGuid(), "62020", "Consultancy", isPrimary: true, DateTime.UtcNow, TestUserId);
 
         Assert.Equal(2, record.Activities.Count);
         Assert.False(first.IsPrimary);
@@ -343,10 +370,9 @@ public class BusinessRecordTests
     public void RemoveActivity_EndsActivityAndAppendsHistory()
     {
         var record = BusinessRecord.Create("Test Lda", BusinessType.LimitedLiabilityCompany, TestUserId);
-        record.Activate(TestUserId);
 
         var start = DateTime.UtcNow.AddMonths(-6);
-        var act = record.AddActivity("62010", "Programming", isPrimary: true, start, TestUserId);
+        var act = record.AddActivity(Guid.NewGuid(), "62010", "Programming", isPrimary: true, start, TestUserId);
 
         var end = DateTime.UtcNow;
         record.RemoveActivity(act.Id, end, TestUserId);
@@ -359,7 +385,7 @@ public class BusinessRecordTests
     public void AddRepresentative_AppendsToRepresentativesAndHistory()
     {
         var record = BusinessRecord.Create("Test Lda", BusinessType.LimitedLiabilityCompany, TestUserId);
-        record.Activate(TestUserId);
+        Commence(record);
 
         var rep = record.AddRepresentative("Ana Belo", "TL-00123", "Director", DateTime.UtcNow, "Elected", TestUserId);
 
@@ -373,7 +399,7 @@ public class BusinessRecordTests
     public void RevokeRepresentative_DeactivatesAndAppendsHistory()
     {
         var record = BusinessRecord.Create("Test Lda", BusinessType.LimitedLiabilityCompany, TestUserId);
-        record.Activate(TestUserId);
+        Commence(record);
 
         var rep = record.AddRepresentative("Ana Belo", "TL-00123", "Director", DateTime.UtcNow.AddYears(-1), "Elected", TestUserId);
 
@@ -387,7 +413,7 @@ public class BusinessRecordTests
     public void Renew_ExtendsExpirationDateAndAppendsHistory()
     {
         var record = BusinessRecord.Create("Renewable Lda", BusinessType.LimitedLiabilityCompany, TestUserId);
-        record.Activate(TestUserId);
+        Commence(record);
 
         record.Renew(2, TestUserId, "2-year biennial renewal");
 
@@ -401,7 +427,7 @@ public class BusinessRecordTests
     public void Renew_WhenSuspended_ReactivatesBusiness()
     {
         var record = BusinessRecord.Create("Renewable Lda", BusinessType.LimitedLiabilityCompany, TestUserId);
-        record.Activate(TestUserId);
+        Commence(record);
         record.Suspend(TestUserId, "Expired license");
 
         Assert.Equal(BusinessStatus.Suspended, record.Status);
@@ -409,5 +435,12 @@ public class BusinessRecordTests
         record.Renew(1, TestUserId, "License renewal");
 
         Assert.Equal(BusinessStatus.Active, record.Status);
+    }
+
+    /// <summary>Takes a new business through certificate collection and commencement, making it active.</summary>
+    private static void Commence(BusinessRecord record)
+    {
+        record.AddActivity(Guid.NewGuid(), "5610", "Restaurant", isPrimary: true, DateTime.UtcNow, TestUserId);
+        record.DeclareCommencement("Maria Soares", TestUserId);
     }
 }

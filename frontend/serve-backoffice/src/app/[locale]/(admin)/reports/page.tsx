@@ -1,5 +1,6 @@
 "use client";
 
+import { DeadlineBadge } from "@/components/applications/DeadlineBadge";
 import { DataTable, type Column } from "@/components/common/DataTable";
 import {
   ApplicationStatusBadge,
@@ -83,6 +84,11 @@ function Reports() {
       cell: (r) => (r.assignedToUserId ? <UserName id={r.assignedToUserId} /> : "—"),
     },
     { key: "submitted", header: tApps("col.submitted"), hideBelow: "sm", cell: (r) => formatDate(r.submittedAtUtc) },
+    {
+      key: "deadline",
+      header: tApps("col.deadline"),
+      cell: (r) => <DeadlineBadge state={r.deadlineState} dueAtUtc={r.dueAtUtc} />,
+    },
   ];
 
   return (

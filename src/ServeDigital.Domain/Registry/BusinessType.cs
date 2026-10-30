@@ -1,22 +1,26 @@
 namespace ServeDigital.Domain.Registry;
 
 /// <summary>
-/// Broad classification of the legal form of a registered business.
-/// These categories are provisional pending confirmation of the authoritative
-/// Timor-Leste legal forms. They must not be presented to end users as legally
-/// authoritative classifications without validation.
+/// Legal forms registered by SERVE, I.P. (Company Law 10/2017, DL 16/2017; SERVE form SERVE_F_1-3).
+/// Values are persisted as strings; numeric values are not stored.
 /// </summary>
 public enum BusinessType
 {
-    /// <summary>Single natural-person owner bearing unlimited personal liability.</summary>
+    /// <summary>Empresário em Nome Individual — one natural person trading with unlimited liability.</summary>
     SoleTrader = 1,
 
-    /// <summary>Two or more persons operating under a partnership agreement.</summary>
-    Partnership = 2,
+    /// <summary>Sociedade Unipessoal por Quotas — limited company with a single shareholder.</summary>
+    SingleShareholderCompany = 5,
 
-    /// <summary>Company with liability limited to share capital.</summary>
+    /// <summary>Sociedade por Quotas (Lda) — limited company with two or more shareholders.</summary>
     LimitedLiabilityCompany = 3,
 
-    /// <summary>Entity incorporated in another jurisdiction operating in Timor-Leste.</summary>
-    ForeignCompany = 4,
+    /// <summary>Sociedade Anónima (SA) — company with capital divided into shares.</summary>
+    JointStockCompany = 6,
+
+    /// <summary>Sucursal / Representação Permanente — branch of a company incorporated abroad.</summary>
+    ForeignBranch = 4,
+
+    /// <summary>Empresa Pública — state-owned enterprise.</summary>
+    StateOwnedEnterprise = 7,
 }

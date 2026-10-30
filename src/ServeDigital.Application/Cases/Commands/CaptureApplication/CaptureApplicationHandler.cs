@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using ServeDigital.Application.Activities;
 using ServeDigital.Application.Cases.Commands.CreateCase;
 using ServeDigital.Application.Common.Interfaces;
 using ServeDigital.Domain.CaseManagement;
@@ -31,15 +32,18 @@ public sealed class CaptureApplicationHandler
     private readonly IApplicationDbContext _db;
     private readonly IAuditService _audit;
     private readonly ICaseReferenceGenerator _referenceGenerator;
+    private readonly ActivityCatalog _catalog;
 
     public CaptureApplicationHandler(
         IApplicationDbContext db,
         IAuditService audit,
-        ICaseReferenceGenerator referenceGenerator)
+        ICaseReferenceGenerator referenceGenerator,
+        ActivityCatalog catalog)
     {
         _db = db;
         _audit = audit;
         _referenceGenerator = referenceGenerator;
+        _catalog = catalog;
     }
 
     public async Task<CreateCaseResult> HandleAsync(
@@ -47,13 +51,14 @@ public sealed class CaptureApplicationHandler
         CancellationToken cancellationToken = default)
     {
         var caseReference = _referenceGenerator.GenerateReference();
+        var activities = await _catalog.ResolveAsync(command.Activities, cancellationToken);
 
         var registrationCase = RegistrationCase.CreateAtCounter(
             command.LegalName,
             command.BusinessType,
             command.Applicant.ToDomain(),
             command.Address.ToDomain(),
-            command.Activities.Select(a => a.ToDomain()),
+            activities,
             command.People.Select(p => p.ToDomain()),
             command.OfficerUserId,
             caseReference);
@@ -81,12 +86,14 @@ public sealed class CaptureApplicationHandler
             .FirstOrDefaultAsync(c => c.Id == command.CaseId, cancellationToken)
             ?? throw new KeyNotFoundException($"Registration case '{command.CaseId}' was not found.");
 
+        var activities = await _catalog.ResolveAsync(command.Activities, cancellationToken);
+
         registrationCase.UpdateApplication(
             command.LegalName,
             command.BusinessType,
             command.Applicant.ToDomain(),
             command.Address.ToDomain(),
-            command.Activities.Select(a => a.ToDomain()),
+            activities,
             command.People.Select(p => p.ToDomain()),
             command.ActorUserId);
 

@@ -62,7 +62,7 @@ export const OPEN_FOR_STAFF: ApplicationStatus[] = [
   "AwaitingDecision",
 ];
 
-export const APPLICATION_TYPES = ["NewRegistration", "Amendment", "Renewal"] as const;
+export const APPLICATION_TYPES = ["NewRegistration", "Amendment", "Renewal", "ActivityAddition"] as const;
 
 // ── Business register (backend: BusinessRecord / BusinessStatus) ─────────────
 
@@ -87,15 +87,43 @@ export const RECORD_STATUS_COLOR: Record<RecordStatus, BadgeColor> = {
   Archived: "dark",
 };
 
-/** Business types are provisional in the backend (BusinessType.cs) pending confirmation of TL legal forms. */
-export const BUSINESS_TYPES = ["SoleTrader", "Partnership", "LimitedLiabilityCompany", "ForeignCompany"] as const;
+/** SERVE, I.P. legal forms (mirrors BusinessType.cs). */
+export const BUSINESS_TYPES = [
+  "SoleTrader",
+  "SingleShareholderCompany",
+  "LimitedLiabilityCompany",
+  "JointStockCompany",
+  "ForeignBranch",
+  "StateOwnedEnterprise",
+] as const;
+
+// ── Name reservations ────────────────────────────────────────────────────────
+
+/** Mirrors NameReservationMapping.StateAt. */
+export const NAME_STATES = ["Pending", "Valid", "InUse", "Used", "Expired", "Rejected"] as const;
+
+export const NAME_STATE_COLOR: Record<string, BadgeColor> = {
+  Pending: "warning",
+  Valid: "success",
+  InUse: "info",
+  Used: "light",
+  Expired: "dark",
+  Rejected: "error",
+};
 
 // ── Documents ────────────────────────────────────────────────────────────────
 
 export const DOCUMENT_TYPES = [
-  "ArticlesOfIncorporation",
+  "RegistrationForm",
   "Identification",
   "ProofOfAddress",
+  "ProofOfResidence",
+  "MaritalStatus",
+  "TaxIdentification",
+  "ArticlesOfAssociation",
+  "ShareCapital",
+  "BoardResolution",
+  "ForeignIncorporation",
   "PowerOfAttorney",
   "SupportingDocument",
   "ProvisionalRegistrationCertificate",
@@ -147,6 +175,7 @@ const POLICIES = {
   assignApplications: ["Administrator", "Supervisor"],
   viewReports: ["Administrator", "Supervisor"],
   manageUsers: ["Administrator"],
+  manageActivities: ["Administrator"],
 } satisfies Record<string, Role[]>;
 
 export type Permission = keyof typeof POLICIES;

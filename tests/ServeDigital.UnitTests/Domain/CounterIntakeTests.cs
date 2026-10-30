@@ -18,7 +18,7 @@ public class CounterIntakeTests
             BusinessType.LimitedLiabilityCompany,
             Applicant(),
             Address(),
-            activities ?? [new ProposedActivity("5610", "Restaurant and café", isPrimary: true)],
+            activities ?? [new ProposedActivity(Guid.NewGuid(), "5610", "Restaurant and café", isPrimary: true)],
             people ?? [new ProposedPerson("Maria Soares", "1234567890", "Owner", "Timorese")],
             OfficerId,
             "CASE-20261025-TEST");
@@ -54,7 +54,7 @@ public class CounterIntakeTests
     [Fact]
     public void Submit_CounterApplicationWithoutPrimaryActivity_IsRejected()
     {
-        var c = Capture(activities: [new ProposedActivity("5610", "Café", isPrimary: false)]);
+        var c = Capture(activities: [new ProposedActivity(Guid.NewGuid(), "5610", "Café", isPrimary: false)]);
 
         var ex = Assert.Throws<InvalidOperationException>(() => c.Submit(OfficerId));
 
@@ -78,13 +78,13 @@ public class CounterIntakeTests
         c.Submit(OfficerId);
 
         Assert.Throws<InvalidOperationException>(() => c.UpdateApplication(
-            "New Name Lda", BusinessType.Partnership, Applicant(), Address(), c.ProposedActivities, c.ProposedPeople, OfficerId));
+            "New Name Lda", BusinessType.SingleShareholderCompany, Applicant(), Address(), c.ProposedActivities, c.ProposedPeople, OfficerId));
 
         c.RequestCorrection("Fix the address", [("Address", "Street number missing")], OfficerId);
         c.UpdateApplication(
-            "New Name Lda", BusinessType.Partnership, Applicant(),
+            "New Name Lda", BusinessType.SingleShareholderCompany, Applicant(),
             new BusinessAddress("Dili", null, null, "Rua de Bemori 12A"),
-            [new ProposedActivity("5610", "Café", isPrimary: true)],
+            [new ProposedActivity(Guid.NewGuid(), "5610", "Café", isPrimary: true)],
             [new ProposedPerson("Maria Soares", "1234567890", "Owner", null)],
             OfficerId);
 
@@ -99,7 +99,7 @@ public class CounterIntakeTests
 
         Assert.Throws<ArgumentException>(() => c.UpdateApplication(
             c.LegalName, c.BusinessType, Applicant(), Address(),
-            [new ProposedActivity("5610", "Café", true), new ProposedActivity("4711", "Shop", true)],
+            [new ProposedActivity(Guid.NewGuid(), "5610", "Café", true), new ProposedActivity(Guid.NewGuid(), "4711", "Shop", true)],
             c.ProposedPeople, OfficerId));
     }
 

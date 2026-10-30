@@ -54,7 +54,15 @@ export const APPLICANT_EDITABLE: string[] = ["Draft", "ReturnedForCorrection"];
 /** Statuses in which the applicant must act. */
 export const NEEDS_APPLICANT: string[] = ["Draft", "ReturnedForCorrection"];
 
-export const BUSINESS_TYPES = ["SoleTrader", "Partnership", "LimitedLiabilityCompany", "ForeignCompany"] as const;
+/** SERVE, I.P. legal forms (mirrors BusinessType.cs). */
+export const BUSINESS_TYPES = [
+  "SoleTrader",
+  "SingleShareholderCompany",
+  "LimitedLiabilityCompany",
+  "JointStockCompany",
+  "ForeignBranch",
+  "StateOwnedEnterprise",
+] as const;
 
 export const RECORD_STATUS_COLOR: Record<string, BadgeColor> = {
   Draft: "info",
@@ -71,9 +79,16 @@ export const CHANGEABLE_RECORD_STATUSES = ["Active", "Suspended"];
 
 /** Document types an applicant may upload; certificates are issued by SERVE. */
 export const APPLICANT_DOCUMENT_TYPES = [
-  "ArticlesOfIncorporation",
+  "RegistrationForm",
   "Identification",
   "ProofOfAddress",
+  "ProofOfResidence",
+  "MaritalStatus",
+  "TaxIdentification",
+  "ArticlesOfAssociation",
+  "ShareCapital",
+  "BoardResolution",
+  "ForeignIncorporation",
   "PowerOfAttorney",
   "SupportingDocument",
   "Other",

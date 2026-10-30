@@ -114,10 +114,12 @@ public class DocumentsControllerTests : IClassFixture<ServeDigitalFactory>
 
         var supervisorClient = await _factory.CreateSupervisorClientAsync();
 
-        // 1. Create a case
+        // 1. Create a case for a reserved name
+        var name = $"Provisional Test Ltd {Guid.NewGuid():N}";
+        await _factory.ReserveNameAsync(officerClient, name);
         var createResponse = await officerClient.PostAsJsonAsync("/api/v1/registration-cases", new
         {
-            legalName = $"Provisional Test Ltd {Guid.NewGuid():N}",
+            legalName = name,
             businessType = "LimitedLiabilityCompany"
         });
         Assert.Equal(HttpStatusCode.Created, createResponse.StatusCode);

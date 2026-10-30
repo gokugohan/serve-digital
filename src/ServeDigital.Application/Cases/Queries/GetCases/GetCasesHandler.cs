@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ServeDigital.Application.Common.Interfaces;
+using ServeDigital.Domain.CaseManagement;
 
 namespace ServeDigital.Application.Cases.Queries.GetCases;
 
@@ -19,7 +20,12 @@ public sealed class GetCasesHandler
         var page = Math.Max(1, query.Page);
         var pageSize = Math.Clamp(query.PageSize, 1, 100);
 
+        var now = DateTime.UtcNow;
+        var withServe = RegistrationCase.WithServeStatuses;
         var dbQuery = _db.RegistrationCases.AsNoTracking();
+
+        if (query.OverdueOnly)
+            dbQuery = dbQuery.Where(c => c.CollectionDueAtUtc < now && withServe.Contains(c.Status));
 
         if (query.Statuses is { Count: > 0 })
             dbQuery = dbQuery.Where(c => query.Statuses.Contains(c.Status));
@@ -40,8 +46,12 @@ public sealed class GetCasesHandler
 
         var totalCount = await dbQuery.CountAsync(cancellationToken);
 
-        var items = await dbQuery
-            .OrderByDescending(c => c.CreatedAtUtc)
+        // Overdue work is shown most overdue first
+        var ordered = query.OverdueOnly
+            ? dbQuery.OrderBy(c => c.CollectionDueAtUtc)
+            : dbQuery.OrderByDescending(c => c.CreatedAtUtc);
+
+        var rows = await ordered
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
             .Select(c => new CaseSummaryDto(
@@ -55,8 +65,18 @@ public sealed class GetCasesHandler
                 c.AssignedToUserId,
                 c.BusinessRecordId,
                 c.CreatedAtUtc,
-                c.SubmittedAtUtc))
+                c.SubmittedAtUtc,
+                c.CollectionDueAtUtc,
+                null))
             .ToListAsync(cancellationToken);
+
+        // Decision dates are not loaded here, so decided applications show no deadline state in lists
+        var items = rows
+            .Select(r => r with
+            {
+                DeadlineState = RegistrationCase.DeadlineState(Enum.Parse<CaseStatus>(r.Status), r.DueAtUtc, null, now),
+            })
+            .ToList();
 
         return new GetCasesResult(items, totalCount, page, pageSize);
     }

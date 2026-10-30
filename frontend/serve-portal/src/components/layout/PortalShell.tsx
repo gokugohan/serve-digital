@@ -14,6 +14,7 @@ import Image from "next/image";
 import { useState } from "react";
 
 const NAV = [
+  { key: "names", href: "/names" },
   { key: "applications", href: "/applications" },
   { key: "businesses", href: "/businesses" },
 ] as const;

@@ -59,12 +59,49 @@ export function useApplicationActions(id: string) {
   };
 }
 
+// ── Business names (Certificates of Admissibility) ──────────────────────────
+
+export type NameReservation = Schemas["NameReservationDto"];
+
+export const useMyNames = () =>
+  useQuery({
+    queryKey: ["names"],
+    queryFn: () => unwrap(api.GET("/api/v1/name-reservations", { params: { query: { pageSize: 100 } } })),
+  });
+
+/** SERVE's public name check; works without signing in. */
+export function useNameCheck(name: string) {
+  const search = name.trim();
+  return useQuery({
+    queryKey: ["names", "check", search.toLowerCase()],
+    queryFn: () => unwrap(api.GET("/api/v1/public/names", { params: { query: { search } } })),
+    enabled: search.length >= 3,
+    staleTime: 30_000,
+  });
+}
+
+export function useRequestName() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (name: string) => unwrap(api.POST("/api/v1/name-reservations", { body: { name, approveNow: false } })),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["names"] }),
+  });
+}
+
 // ── Documents ────────────────────────────────────────────────────────────────
 
 export const useApplicationDocuments = (caseId: string) =>
   useQuery({
     queryKey: keys.documents(caseId),
     queryFn: () => unwrap(api.GET("/api/v1/documents", { params: { query: { caseId, pageSize: 100 } } })),
+  });
+
+/** Documents SERVE requires for this business type. Keyed under the case's documents so uploads refresh it. */
+export const useDocumentChecklist = (caseId: string, businessType: string) =>
+  useQuery({
+    queryKey: [...keys.documents(caseId), "checklist", businessType],
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/registration-cases/{id}/document-checklist", { params: { path: { id: caseId } } })),
   });
 
 export type UploadInput = { caseId: string; file: File; title: string; documentType: string };
@@ -121,8 +158,22 @@ export function useBusinessChanges() {
         unwrap(api.POST("/api/v1/registration-cases/renewals", { body })),
       onSuccess,
     }),
+    addActivities: useMutation({
+      mutationFn: (body: Schemas["CreateActivityAdditionRequest"]) =>
+        unwrap(api.POST("/api/v1/registration-cases/activity-additions", { body })),
+      onSuccess,
+    }),
   };
 }
+
+/** SERVE's economic activity catalog (active entries), for choosing activities to add. */
+export const useActivityCatalog = (enabled = true) =>
+  useQuery({
+    queryKey: ["activities"],
+    queryFn: () => unwrap(api.GET("/api/v1/activities")),
+    staleTime: 5 * 60_000,
+    enabled,
+  });
 
 // ── Notifications ────────────────────────────────────────────────────────────
 

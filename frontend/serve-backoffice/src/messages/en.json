@@ -9,6 +9,8 @@
     "retry": "Try again",
     "cancel": "Cancel",
     "save": "Save",
+    "edit": "Edit",
+    "actions": "Actions",
     "close": "Close",
     "confirm": "Confirm",
     "search": "Search",
@@ -38,6 +40,7 @@
     "overview": "Overview",
     "applications": "Applications",
     "register": "Business register",
+    "activities": "Activities",
     "documents": "Documents",
     "reports": "Reports",
     "notifications": "Notifications",
@@ -45,7 +48,8 @@
     "toggleSidebar": "Toggle sidebar",
     "skipToContent": "Skip to content",
     "toggleTheme": "Switch light / dark mode",
-    "newRegistration": "New registration"
+    "newRegistration": "New registration",
+    "names": "Name requests"
   },
   "auth": {
     "title": "Sign in",
@@ -102,13 +106,16 @@
   "applicationType": {
     "NewRegistration": "New registration",
     "Amendment": "Amendment",
-    "Renewal": "Renewal"
+    "Renewal": "Renewal",
+    "ActivityAddition": "Add business activity"
   },
   "businessType": {
-    "SoleTrader": "Sole trader",
-    "Partnership": "Partnership",
-    "LimitedLiabilityCompany": "Limited liability company",
-    "ForeignCompany": "Foreign company"
+    "SoleTrader": "Sole trader (Empresário em Nome Individual)",
+    "SingleShareholderCompany": "Single-shareholder company (Sociedade Unipessoal por Quotas)",
+    "LimitedLiabilityCompany": "Limited liability company (Lda)",
+    "JointStockCompany": "Joint stock company (SA)",
+    "ForeignBranch": "Foreign branch (Sucursal)",
+    "StateOwnedEnterprise": "State-owned enterprise (Empresa Pública)"
   },
   "recordStatus": {
     "Draft": "Draft",
@@ -120,9 +127,16 @@
     "Archived": "Archived"
   },
   "documentType": {
-    "ArticlesOfIncorporation": "Articles of incorporation / statutes",
+    "RegistrationForm": "Registration form (SERVE_F_1-3)",
     "Identification": "Identity document",
-    "ProofOfAddress": "Proof of address",
+    "ProofOfAddress": "Main office address and location map",
+    "ProofOfResidence": "Proof of residence in Timor-Leste",
+    "MaritalStatus": "Marital status document",
+    "TaxIdentification": "Personal tax number (TIN)",
+    "ArticlesOfAssociation": "Articles of association",
+    "ShareCapital": "Share capital statement or deposit",
+    "BoardResolution": "Board minutes or resolution",
+    "ForeignIncorporation": "Parent company documents (legalised and translated)",
     "PowerOfAttorney": "Power of attorney",
     "SupportingDocument": "Supporting document",
     "ProvisionalRegistrationCertificate": "Provisional registration certificate",
@@ -185,7 +199,17 @@
     "recent": "Recent activity",
     "noActivity": "No activity yet.",
     "updated": "Updated {time}",
-    "total": "{count} total"
+    "total": "{count} total",
+    "processing": {
+      "title": "Processing time",
+      "help": "SERVE must decide within 5 working days of a complete submission (DL 16/2017, art. 25). Time with the applicant for corrections does not count.",
+      "overdue": "Overdue",
+      "overdueHint": "Past the deadline and waiting on SERVE",
+      "dueSoon": "Due within a day",
+      "dueSoonHint": "Decide these next",
+      "onTime": "Decided on time",
+      "onTimeHint": "{onTime} of {decided} decisions in the last 30 days"
+    }
   },
   "applications": {
     "title": "Applications",
@@ -196,7 +220,8 @@
       "returned": "With applicant",
       "decided": "Decided",
       "all": "All",
-      "drafts": "Drafts"
+      "drafts": "Drafts",
+      "overdue": "Overdue"
     },
     "searchPlaceholder": "Search by reference or business name",
     "statusFilter": "Status",
@@ -207,14 +232,17 @@
       "type": "Type",
       "status": "Status",
       "assignee": "Assigned to",
-      "submitted": "Submitted"
+      "submitted": "Submitted",
+      "due": "Due",
+      "deadline": "Deadline"
     },
     "unassigned": "Unassigned",
     "notSubmitted": "Not submitted",
     "empty": "No applications match these filters.",
     "emptyNeedsAction": "Nothing is waiting for action. New submissions will appear here.",
     "newRegistration": "New registration",
-    "emptyDrafts": "No draft applications. Start a new registration for an applicant at the counter."
+    "emptyDrafts": "No draft applications. Start a new registration for an applicant at the counter.",
+    "emptyOverdue": "Nothing is overdue. Every application SERVE holds is within the 5-working-day limit."
   },
   "application": {
     "back": "All applications",
@@ -346,7 +374,8 @@
       "none": "Not provided",
       "edit": "Edit application",
       "incomplete": "Not ready to submit",
-      "incompleteHelp": "Still needed: {items}."
+      "incompleteHelp": "Still needed: {items}.",
+      "requestedActivities": "Activities to add"
     },
     "submit": {
       "title": "Submit the application",
@@ -358,10 +387,29 @@
       "confirmTitle": "Submit this application?",
       "confirmBody": "It moves to the completeness check. Details can no longer be edited unless it is returned for correction.",
       "noDocsWarning": "No documents are attached. Submit anyway?",
-      "done": "Application submitted."
+      "done": "Application submitted.",
+      "missingDocuments": "Missing documents: {items}.",
+      "requiredDocumentsOnFile": "All required documents are on file",
+      "certificate": "Name certificate {number}, valid until {date}",
+      "noCertificate": "No valid name certificate for this name.",
+      "reserveName": "Reserve the name"
     },
     "capturedBy": "Captured by",
-    "noActionsOwnWork": "Separation of duties: you reviewed or captured this application, so another authorised officer must record the decision."
+    "noActionsOwnWork": "Separation of duties: you reviewed or captured this application, so another authorised officer must record the decision.",
+    "checklist": {
+      "title": "Required documents",
+      "help": "What SERVE asks for with this type of business. Attach each one in the documents list below.",
+      "complete": "All required documents are on file.",
+      "missing": "{count, plural, one {# required document still missing.} other {# required documents still missing.}}",
+      "required": "Required",
+      "ifApplicable": "If applicable",
+      "onFile": "(on file)",
+      "notOnFile": "(not on file)"
+    },
+    "nameCertificate": "Name certificate",
+    "noNameCertificate": "None",
+    "receipt": "Receipt",
+    "collectionDue": "Decision due"
   },
   "register": {
     "title": "Business register",
@@ -369,7 +417,7 @@
     "searchPlaceholder": "Search by business name",
     "anyStatus": "Any status",
     "col": {
-      "number": "Business number",
+      "number": "NUE",
       "name": "Business name",
       "type": "Type",
       "status": "Status",
@@ -380,7 +428,7 @@
   },
   "record": {
     "back": "Business register",
-    "number": "Business number",
+    "number": "NUE (unique business number)",
     "type": "Business type",
     "registered": "Registered",
     "updated": "Last updated",
@@ -394,8 +442,8 @@
     },
     "activities": {
       "empty": "No business activities recorded.",
-      "code": "Activity code",
-      "description": "Description",
+      "select": "Activity",
+      "placeholder": "Choose an activity",
       "primary": "Primary activity",
       "since": "Since {date}",
       "ended": "Ended {date}",
@@ -429,8 +477,8 @@
       "reason": "Reason: {reason}"
     },
     "actions": {
-      "activate": "Activate",
-      "activateConfirm": "Activate this business? It will show as active on the register.",
+      "activate": "Reactivate",
+      "activateConfirm": "Reactivate this suspended business? It will show as active on the register again.",
       "suspend": "Suspend",
       "suspendTitle": "Suspend business",
       "suspendHelp": "A suspended business stays on the register but is not in good standing.",
@@ -438,9 +486,20 @@
       "revokeTitle": "Revoke registration",
       "revokeHelp": "Revoking removes the business's legal registration. This cannot be reversed here.",
       "reason": "Reason",
-      "done": "Business status updated."
+      "done": "Business status updated.",
+      "commence": "Record certificate collection",
+      "commenceTitle": "Certificate collection and commencement",
+      "commenceHelp": "The applicant collects the registration certificate and signs the declaration of commencement of economic activity. The business may only carry out the activities on the declaration, and becomes active now.",
+      "declaredActivities": "Activities on the declaration",
+      "noActivitiesTitle": "No activities recorded",
+      "noActivities": "Add the business's activities in the Activities tab first. The declaration must list at least one.",
+      "signedBy": "Collected and signed by",
+      "signedByHint": "Full name of the person signing the declaration."
     },
-    "address": "Registered address"
+    "address": "Registered address",
+    "commencement": "Commencement",
+    "commencementBy": "Declared by {name} on {date}",
+    "commencementPending": "Certificate not yet collected"
   },
   "documents": {
     "title": "Documents",
@@ -561,7 +620,7 @@
       "name": "Proposed business name",
       "nameHint": "As it should appear on the business register.",
       "type": "Type of business",
-      "typeNote": "Business types are provisional pending confirmation of Timor-Leste legal forms.",
+      "typeNote": "The legal form decides which documents SERVE requires.",
       "duplicatesTitle": "Similar names already on the register",
       "duplicatesHelp": "Check with the applicant that this is a different business before continuing.",
       "noDuplicates": "No similar names found on the register.",
@@ -571,15 +630,17 @@
       "adminPost": "Administrative post",
       "suco": "Suco",
       "street": "Street address",
-      "streetPlaceholder": "Street, number, building or landmark"
+      "streetPlaceholder": "Street, number, building or landmark",
+      "certificateValid": "Name certificate {number}, valid until {date}.",
+      "certificateMissing": "No valid name certificate for this name yet. One is needed before submitting.",
+      "issueCertificate": "Issue certificate"
     },
     "activities": {
       "title": "What will the business do?",
-      "help": "Add each economic activity. Mark one as the primary activity.",
-      "code": "Activity code",
-      "codePlaceholder": "e.g. 5610",
-      "description": "Description",
-      "descriptionPlaceholder": "e.g. Restaurant and café",
+      "help": "Select each economic activity from the catalog. Mark one as the primary activity.",
+      "select": "Activity",
+      "placeholder": "Choose an activity",
+      "empty": "No activities in the catalog yet. An administrator needs to add some before applications can be captured.",
       "primary": "Primary activity",
       "add": "Add activity",
       "remove": "Remove",
@@ -615,5 +676,110 @@
       "save": "Save changes",
       "saved": "Application details saved."
     }
+  },
+  "activities": {
+    "title": "Activity catalog",
+    "subtitle": "Economic activities that officers and applicants select when registering a business.",
+    "add": "Add activity",
+    "col": {
+      "code": "Code",
+      "name": "Name",
+      "status": "Status"
+    },
+    "statusActive": "Active",
+    "statusRetired": "Retired",
+    "showRetired": "Show retired activities",
+    "empty": "No activities yet. Add the first one.",
+    "retire": "Retire",
+    "reactivate": "Reactivate",
+    "retireConfirmTitle": "Retire this activity?",
+    "retireConfirmBody": "Officers and applicants will no longer be able to select \"{name}\". Applications and businesses that already use it keep their record.",
+    "reactivateConfirmTitle": "Reactivate this activity?",
+    "created": "Activity added.",
+    "updated": "Activity updated.",
+    "retired": "Activity retired.",
+    "reactivated": "Activity reactivated.",
+    "dialog": {
+      "addTitle": "Add activity",
+      "editTitle": "Edit activity",
+      "code": "Code",
+      "codeHint": "A short internal code, e.g. 5610.",
+      "name": "Name",
+      "namePlaceholder": "e.g. Restaurant and café",
+      "save": "Save"
+    }
+  },
+  "names": {
+    "title": "Name requests",
+    "subtitle": "Business names awaiting a decision, and the Certificates of Admissibility (CAF) SERVE has issued. A certificate is valid for 60 days; a new registration must hold one for its exact name.",
+    "searchPlaceholder": "Search by name or certificate number",
+    "empty": "No name requests here.",
+    "col": {
+      "name": "Proposed name",
+      "certificate": "Certificate",
+      "requester": "Requested by",
+      "requested": "Requested",
+      "expires": "Valid until",
+      "state": "Status"
+    },
+    "state": {
+      "Pending": "Awaiting decision",
+      "Valid": "Valid",
+      "InUse": "In use",
+      "Used": "Used",
+      "Expired": "Expired",
+      "Rejected": "Rejected"
+    },
+    "kind": {
+      "Registered": "registered business",
+      "Reserved": "reserved"
+    },
+    "approve": "Approve",
+    "reject": "Reject",
+    "approveTitle": "Approve \"{name}\"?",
+    "rejectTitle": "Reject \"{name}\"?",
+    "approveHelp": "A certificate valid for 60 days is issued to the requester, who is notified.",
+    "rejectHelp": "Explain why the name cannot be used. The requester is notified.",
+    "reason": "Reason",
+    "similar": "Similar names on the business register",
+    "noSimilar": "No similar names on the business register.",
+    "approved": "Name approved. Certificate {number} issued.",
+    "rejected": "Name request rejected.",
+    "check": {
+      "available": "This name is available.",
+      "taken": "This name is not available."
+    },
+    "issue": {
+      "open": "Issue a certificate",
+      "title": "Issue a name certificate",
+      "help": "For an applicant at the counter: check the name and issue the certificate straight away.",
+      "name": "Business name",
+      "holder": "Issued to",
+      "holderHint": "The applicant's full name.",
+      "submit": "Issue certificate",
+      "issued": "Certificate {number} issued."
+    }
+  },
+  "receipt": {
+    "title": "Application receipt",
+    "notIssued": "No receipt has been issued yet. A receipt is issued when the application is submitted.",
+    "print": "Print receipt",
+    "receiptNumber": "Receipt number",
+    "reference": "Application reference",
+    "type": "Type of application",
+    "business": "Business name",
+    "legalForm": "Type of business",
+    "applicant": "Applicant",
+    "nameCertificate": "Name certificate",
+    "submitted": "Received",
+    "collection": "Ready for collection from",
+    "documents": "Documents received",
+    "instructions": "Bring this receipt and your identity document to the SERVE office on or after the collection date. You will collect your certificate and sign the declaration of commencement of economic activity."
+  },
+  "deadline": {
+    "due": "Due {date}",
+    "overdue": "Overdue since {date}",
+    "onTime": "Decided on time",
+    "late": "Decided late"
   }
 }

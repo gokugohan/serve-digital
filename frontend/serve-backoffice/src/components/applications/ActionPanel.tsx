@@ -7,7 +7,8 @@ import Button from "@/components/ui/button/Button";
 import { Link } from "@/i18n/navigation";
 import { num, type Schemas } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
-import { useApplicationActions, useDocuments, useUserDirectory } from "@/lib/queries";
+import { formatDate } from "@/lib/format";
+import { useApplicationActions, useDocumentChecklist, useDocuments, useUserDirectory } from "@/lib/queries";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -79,11 +80,19 @@ function SubmitStep({ application }: { application: Application }) {
   const tDetails = useTranslations("application.details");
   const tCommon = useTranslations("common");
   const toast = useToast();
+  const tType = useTranslations("documentType");
   const { submit } = useApplicationActions(application.id);
   const { data: documents } = useDocuments({ caseId: application.id, pageSize: 1 });
+  const { data: checklist } = useDocumentChecklist(application.id);
   const [confirming, setConfirming] = useState(false);
   const missing = application.application.missing;
   const docCount = num(documents?.totalCount);
+  const missingDocs = checklist?.applies ? checklist.missingRequired : [];
+  // Mirrors SubmitCaseHandler: counter applications need SERVE's required documents on file
+  const docsBlock = application.intakeChannel === "Counter" && missingDocs.length > 0;
+  // Mirrors SubmitCaseHandler: a new registration needs a valid name certificate (CAF)
+  const isNew = application.caseType === "NewRegistration";
+  const certificate = application.nameCertificate;
   const resubmit = application.status === "ReturnedForCorrection";
 
   const run = async () => {
@@ -100,6 +109,26 @@ function SubmitStep({ application }: { application: Application }) {
   return (
     <StepCard title={t("title")} help={resubmit ? t("helpResubmit") : t("help")}>
       <ul className="space-y-2 text-sm">
+        {isNew && (
+          <li className={certificate ? "text-success-700 dark:text-success-500" : "text-error-600 dark:text-error-400"}>
+            {certificate ? (
+              <>
+                <span aria-hidden="true">✓</span>{" "}
+                {t("certificate", {
+                  number: certificate.certificateNumber,
+                  date: certificate.expiresAtUtc ? formatDate(certificate.expiresAtUtc) : "",
+                })}
+              </>
+            ) : (
+              <>
+                <span aria-hidden="true">✕</span> {t("noCertificate")}{" "}
+                <Link href="/names" className="font-medium underline">
+                  {t("reserveName")}
+                </Link>
+              </>
+            )}
+          </li>
+        )}
         <li className={missing.length ? "text-error-600 dark:text-error-400" : "text-success-700 dark:text-success-500"}>
           {missing.length ? (
             <>
@@ -111,12 +140,29 @@ function SubmitStep({ application }: { application: Application }) {
             </>
           )}
         </li>
-        <li className={docCount ? "text-success-700 dark:text-success-500" : "text-warning-700 dark:text-warning-500"}>
-          <span aria-hidden="true">{docCount ? "✓" : "!"}</span> {t("documents", { count: docCount })}
-        </li>
+        {checklist?.applies ? (
+          <li className={missingDocs.length ? "text-error-600 dark:text-error-400" : "text-success-700 dark:text-success-500"}>
+            {missingDocs.length ? (
+              <>
+                <span aria-hidden="true">✕</span>{" "}
+                {t("missingDocuments", {
+                  items: missingDocs.map((d) => (tType.has(d) ? tType(d) : d)).join(", "),
+                })}
+              </>
+            ) : (
+              <>
+                <span aria-hidden="true">✓</span> {t("requiredDocumentsOnFile")}
+              </>
+            )}
+          </li>
+        ) : (
+          <li className={docCount ? "text-success-700 dark:text-success-500" : "text-warning-700 dark:text-warning-500"}>
+            <span aria-hidden="true">{docCount ? "✓" : "!"}</span> {t("documents", { count: docCount })}
+          </li>
+        )}
       </ul>
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => setConfirming(true)} disabled={missing.length > 0}>
+        <Button onClick={() => setConfirming(true)} disabled={missing.length > 0 || docsBlock || (isNew && !certificate)}>
           {resubmit ? t("resubmit") : t("submit")}
         </Button>
         {application.caseType === "NewRegistration" && (

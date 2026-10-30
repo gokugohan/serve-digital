@@ -9,11 +9,13 @@ public sealed class RecordDecisionHandler
 {
     private readonly IApplicationDbContext _db;
     private readonly IAuditService _audit;
+    private readonly IBusinessNumberGenerator _numbers;
 
-    public RecordDecisionHandler(IApplicationDbContext db, IAuditService audit)
+    public RecordDecisionHandler(IApplicationDbContext db, IAuditService audit, IBusinessNumberGenerator numbers)
     {
         _db = db;
         _audit = audit;
+        _numbers = numbers;
     }
 
     public async Task<RecordDecisionResult> HandleAsync(
@@ -38,9 +40,9 @@ public sealed class RecordDecisionHandler
                     registrationCase.BusinessType,
                     command.DecisionMakerUserId);
 
-                // Assign a provisional official business number based on the case reference
-                var businessNumber = "TL-" + registrationCase.CaseReference.Replace("CASE-", string.Empty);
-                businessRecord.AssignBusinessNumber(businessNumber, command.DecisionMakerUserId);
+                businessRecord.AssignBusinessNumber(
+                    await _numbers.NextAsync(cancellationToken),
+                    command.DecisionMakerUserId);
 
                 // Carry the approved application's details onto the new business record
                 var approvedOn = DateTime.UtcNow;
@@ -55,6 +57,7 @@ public sealed class RecordDecisionHandler
                 foreach (var activity in registrationCase.ProposedActivities.OrderByDescending(a => a.IsPrimary))
                 {
                     businessRecord.AddActivity(
+                        activity.EconomicActivityId,
                         activity.ActivityCode,
                         activity.Description,
                         activity.IsPrimary,
@@ -145,6 +148,43 @@ public sealed class RecordDecisionHandler
                     detail: $"BusinessRecord '{businessRecord.LegalName}' renewed for 1 year from approved case '{registrationCase.CaseReference}'. Notes: {registrationCase.ChangeReason}",
                     cancellationToken: cancellationToken);
             }
+            else if (registrationCase.CaseType == CaseType.ActivityAddition)
+            {
+                if (!registrationCase.BusinessRecordId.HasValue)
+                    throw new InvalidOperationException($"Activity case '{registrationCase.Id}' is missing a linked BusinessRecordId.");
+
+                businessRecord = await _db.BusinessRecords
+                    .Include(b => b.Activities)
+                    .Include(b => b.History)
+                    .FirstOrDefaultAsync(b => b.Id == registrationCase.BusinessRecordId.Value, cancellationToken)
+                    ?? throw new KeyNotFoundException($"Business record '{registrationCase.BusinessRecordId.Value}' was not found.");
+
+                var approvedOn = DateTime.UtcNow;
+                foreach (var activity in registrationCase.ProposedActivities.OrderBy(a => a.IsPrimary))
+                {
+                    _db.BusinessActivities.Add(businessRecord.AddActivity(
+                        activity.EconomicActivityId,
+                        activity.ActivityCode,
+                        activity.Description,
+                        activity.IsPrimary,
+                        approvedOn,
+                        command.DecisionMakerUserId));
+                }
+
+                registrationCase.RecordDecision(
+                    command.Outcome,
+                    command.Reasons,
+                    command.DecisionMakerUserId,
+                    businessRecord.Id);
+
+                await _audit.RecordAsync(
+                    actionType: "BusinessRecord.ActivitiesAdded",
+                    targetEntityType: "BusinessRecord",
+                    targetEntityId: businessRecord.Id.ToString(),
+                    actorUserId: command.DecisionMakerUserId,
+                    detail: $"Activities {string.Join(", ", registrationCase.ProposedActivities.Select(a => a.ActivityCode))} added from approved case '{registrationCase.CaseReference}'.",
+                    cancellationToken: cancellationToken);
+            }
             else
             {
                 throw new NotSupportedException($"Unsupported case type '{registrationCase.CaseType}' for approval.");
@@ -156,6 +196,16 @@ public sealed class RecordDecisionHandler
                 command.Outcome,
                 command.Reasons,
                 command.DecisionMakerUserId);
+        }
+
+        if (registrationCase.CaseType == CaseType.NewRegistration)
+        {
+            var certificate = await _db.NameReservations.FirstOrDefaultAsync(
+                r => r.CaseId == registrationCase.Id && r.ConsumedAtUtc == null, cancellationToken);
+            if (command.Outcome == DecisionOutcome.Approved)
+                certificate?.Consume(registrationCase.Id, DateTime.UtcNow);
+            else
+                certificate?.Release();
         }
 
         await _audit.RecordAsync(

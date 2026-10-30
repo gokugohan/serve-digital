@@ -1,10 +1,11 @@
 "use client";
 
 import PortalShell from "@/components/layout/PortalShell";
+import { NameCheck } from "@/components/portal/NameCheck";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useAuth } from "@/lib/auth";
 import { useTranslations } from "next-intl";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 const STEPS = ["one", "two", "three", "four"] as const;
 
@@ -12,6 +13,7 @@ export default function HomePage() {
   const t = useTranslations("home");
   const { user, isStaff } = useAuth();
   const router = useRouter();
+  const [name, setName] = useState("");
 
   // Signed-in applicants go straight to their applications
   useEffect(() => {
@@ -36,6 +38,27 @@ export default function HomePage() {
           >
             {t("signIn")}
           </Link>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="name-check"
+        className="mt-12 rounded-2xl border border-gray-200 bg-white p-6 sm:p-8 dark:border-gray-800 dark:bg-white/3"
+      >
+        <h2 id="name-check" className="text-xl font-semibold text-gray-800 dark:text-white/90">
+          {t("nameCheckTitle")}
+        </h2>
+        <p className="mt-1 mb-5 max-w-2xl text-sm text-gray-500 dark:text-gray-400">{t("nameCheckBody")}</p>
+        <div className="max-w-xl">
+          <NameCheck
+            value={name}
+            onChange={setName}
+            action={() => (
+              <Link href="/register" className="text-sm font-medium text-brand-600 hover:underline dark:text-brand-400">
+                {t("nameCheckAction")} →
+              </Link>
+            )}
+          />
         </div>
       </section>
 

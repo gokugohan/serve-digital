@@ -1,16 +1,20 @@
 using Microsoft.EntityFrameworkCore;
 using ServeDigital.Application.Common.Interfaces;
 using ServeDigital.Application.Cases;
+using ServeDigital.Application.NameReservations;
+using ServeDigital.Domain.CaseManagement;
 
 namespace ServeDigital.Application.Cases.Queries.GetCaseById;
 
 public sealed class GetCaseByIdHandler
 {
     private readonly IApplicationDbContext _db;
+    private readonly NameAvailability _names;
 
-    public GetCaseByIdHandler(IApplicationDbContext db)
+    public GetCaseByIdHandler(IApplicationDbContext db, NameAvailability names)
     {
         _db = db;
+        _names = names;
     }
 
     public async Task<CaseDetailDto?> HandleAsync(
@@ -29,6 +33,8 @@ public sealed class GetCaseByIdHandler
             .FirstOrDefaultAsync(c => c.Id == query.Id, cancellationToken);
 
         if (registrationCase is null) return null;
+
+        var certificate = await NameCertificateAsync(registrationCase, cancellationToken);
 
         return new CaseDetailDto(
             registrationCase.Id,
@@ -104,6 +110,30 @@ public sealed class GetCaseByIdHandler
                     d.Reasons))
                 .ToList(),
             registrationCase.IntakeChannel.ToString(),
-            registrationCase.ToApplicationDto());
+            registrationCase.ToApplicationDto(),
+            certificate,
+            registrationCase.ReceiptNumber,
+            registrationCase.CollectionDueAtUtc,
+            RegistrationCase.DeadlineState(
+                registrationCase.Status,
+                registrationCase.CollectionDueAtUtc,
+                registrationCase.Decisions.Select(d => (DateTime?)d.DecidedAtUtc).Max(),
+                DateTime.UtcNow));
+    }
+
+    private async Task<NameCertificateDto?> NameCertificateAsync(RegistrationCase registrationCase, CancellationToken cancellationToken)
+    {
+        if (registrationCase.CaseType != CaseType.NewRegistration) return null;
+
+        var now = DateTime.UtcNow;
+        var editable = registrationCase.Status is CaseStatus.Draft or CaseStatus.ReturnedForCorrection;
+        var reservation = editable
+            ? await _names.CertificateForAsync(registrationCase, now, cancellationToken)
+            : await _db.NameReservations.AsNoTracking()
+                .FirstOrDefaultAsync(r => r.CaseId == registrationCase.Id, cancellationToken);
+
+        return reservation?.CertificateNumber is null
+            ? null
+            : new NameCertificateDto(reservation.CertificateNumber, reservation.Name, reservation.ExpiresAtUtc, reservation.StateAt(now));
     }
 }

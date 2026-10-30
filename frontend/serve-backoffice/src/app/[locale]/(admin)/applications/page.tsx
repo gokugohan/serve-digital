@@ -16,6 +16,7 @@ import { SelectField } from "@/components/form/Field";
 import { Link, useRouter } from "@/i18n/navigation";
 import { num, type Schemas } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
+import { DeadlineBadge } from "@/components/applications/DeadlineBadge";
 import { APPLICATION_STATUSES, OPEN_FOR_STAFF } from "@/lib/domain";
 import { formatDate } from "@/lib/format";
 import { useApplications, type ApplicationFilters } from "@/lib/queries";
@@ -23,7 +24,7 @@ import { useUrlState } from "@/lib/useUrlState";
 import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useState } from "react";
 
-type Tab = "needsAction" | "drafts" | "mine" | "returned" | "decided" | "all";
+type Tab = "needsAction" | "overdue" | "drafts" | "mine" | "returned" | "decided" | "all";
 const PAGE_SIZE = 20;
 
 export default function ApplicationsPage() {
@@ -61,6 +62,7 @@ function Applications() {
 
   const filters: ApplicationFilters = { page, pageSize: PAGE_SIZE, searchTerm: state.q };
   if (tab === "needsAction") filters.status = OPEN_FOR_STAFF.join(",");
+  if (tab === "overdue") filters.overdue = true;
   if (tab === "drafts") filters.status = "Draft";
   if (tab === "mine") filters.assignedToUserId = user?.userId;
   if (tab === "returned") filters.status = "ReturnedForCorrection";
@@ -113,6 +115,13 @@ function Applications() {
         ),
     },
     {
+      key: "due",
+      header: t("col.due"),
+      cell: (r) => (
+        <DeadlineBadge dueAtUtc={r.dueAtUtc} state={r.deadlineState} />
+      ),
+    },
+    {
       key: "submitted",
       header: t("col.submitted"),
       hideBelow: "sm",
@@ -148,6 +157,7 @@ function Applications() {
             onChange={(v) => setState({ tab: v, status: "" })}
             tabs={[
               { value: "needsAction", label: t("tabs.needsAction") },
+              { value: "overdue", label: t("tabs.overdue") },
               { value: "drafts", label: t("tabs.drafts") },
               { value: "mine", label: t("tabs.mine") },
               { value: "returned", label: t("tabs.returned") },
@@ -192,7 +202,15 @@ function Applications() {
           ) : rows.length === 0 ? (
             <EmptyState
               message={
-                state.q ? t("empty") : tab === "needsAction" ? t("emptyNeedsAction") : tab === "drafts" ? t("emptyDrafts") : t("empty")
+                state.q
+                  ? t("empty")
+                  : tab === "needsAction"
+                    ? t("emptyNeedsAction")
+                    : tab === "overdue"
+                      ? t("emptyOverdue")
+                      : tab === "drafts"
+                        ? t("emptyDrafts")
+                        : t("empty")
               }
             />
           ) : (

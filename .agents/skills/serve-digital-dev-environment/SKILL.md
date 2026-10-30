@@ -448,10 +448,13 @@ SELECT "CaseReference", "Status", "LegalName" FROM cases."RegistrationCases" ORD
 - EF Core: `BusinessActivity` and `BusinessRepresentative` are **mutable** entities — must NOT be in `NormalizeNewEntityStates()`. Handlers must explicitly call `_db.BusinessActivities.Add(activity)` / `_db.BusinessRepresentatives.Add(rep)` before `SaveChangesAsync`.
 - 152/152 tests passing (88 unit + 64 integration)
 
-**Critical finding — BusinessType enum values (M6):**
-The `BusinessType` enum in `src/ServeDigital.Domain/Registry/BusinessType.cs` has exactly:
-`SoleTrader=1, Partnership=2, LimitedLiabilityCompany=3, ForeignCompany=4`
-There is NO `PublicLimitedCompany`. Any test or client code using that string will get `400 BadRequest` from `Enum.TryParse`.
+**Critical finding — BusinessType enum values (updated 2026-10-30):**
+The `BusinessType` enum in `src/ServeDigital.Domain/Registry/BusinessType.cs` holds SERVE, I.P.'s six legal forms:
+`SoleTrader, SingleShareholderCompany, LimitedLiabilityCompany, JointStockCompany, ForeignBranch, StateOwnedEnterprise`
+`Partnership` and `ForeignCompany` no longer exist (migration `AlignServeLegalFormsAndNue` converted stored rows). Any other string gets `400 BadRequest` from `Enum.TryParse`.
+A Draft business cannot be activated with `/activate` (that only reactivates Suspended ones): use `/commencement` with `{ signedBy }` after it has at least one activity — tests use `_factory.CommenceAsync(staffClient, recordId)`.
+Every new registration needs a valid name certificate (CAF) for its exact name before submit — tests call `_factory.ReserveNameAsync(requesterClient, name)` first (online cases: the requester must be the applicant). Use unique names (e.g. with a Guid): a reserved name blocks the same name on the next run.
+Counter (`IntakeChannel.Counter`) new registrations cannot be submitted until every `Required` document in `DocumentRequirements.For(type, capacity)` is attached — tests use `ServeDigitalFactory.AttachRequiredDocumentsAsync`, and pick activities via `EnsureActivityAsync`.
 
 **Critical finding — Mutable vs Immutable child entity EF Core pattern (M6):**
 - **Immutable append-only** (e.g. `CaseStatusHistory`, `BusinessRecordHistory`): Add to `NormalizeNewEntityStates()` list. EF tracks as `Modified` by default; normalization flips to `Added`.

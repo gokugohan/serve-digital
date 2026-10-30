@@ -24,9 +24,17 @@ public sealed class AddBusinessActivityHandler
             .FirstOrDefaultAsync(r => r.Id == command.BusinessRecordId, cancellationToken)
             ?? throw new KeyNotFoundException($"Business record '{command.BusinessRecordId}' was not found.");
 
+        var catalogActivity = await _db.EconomicActivities
+            .FirstOrDefaultAsync(a => a.Id == command.EconomicActivityId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Activity '{command.EconomicActivityId}' was not found.");
+
+        if (!catalogActivity.IsActive)
+            throw new ArgumentException($"Activity '{catalogActivity.Code}' is retired and cannot be selected.", nameof(command.EconomicActivityId));
+
         var activity = record.AddActivity(
-            command.ActivityCode,
-            command.Description,
+            catalogActivity.Id,
+            catalogActivity.Code,
+            catalogActivity.Name,
             command.IsPrimary,
             command.StartDate,
             command.ActorUserId);
@@ -46,6 +54,7 @@ public sealed class AddBusinessActivityHandler
         return new AddBusinessActivityResult(
             activity.Id,
             activity.BusinessRecordId,
+            activity.EconomicActivityId,
             activity.ActivityCode,
             activity.Description,
             activity.IsPrimary,

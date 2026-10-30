@@ -184,8 +184,44 @@ public class BusinessRecord : AuditableEntity
         }
     }
 
+    /// <summary>When the certificate was collected and the commencement declaration signed.</summary>
+    public DateTime? CommencementDeclaredAtUtc { get; private set; }
+
+    /// <summary>The person who collected the certificate and signed the commencement declaration.</summary>
+    public string? CommencementDeclaredBy { get; private set; }
+
     /// <summary>
-    /// Activates the business record (Draft or Suspended -> Active).
+    /// Records collection of the registration certificate and the signed declaration of commencement of
+    /// economic activity, then activates the business. The business may only carry out the activities
+    /// listed on the declaration (DL 34/2017 as amended by DL 83/2022).
+    /// </summary>
+    public void DeclareCommencement(string signedBy, Guid actorUserId)
+    {
+        if (Status != BusinessStatus.Draft)
+            throw new InvalidOperationException($"Commencement can only be declared for a business being set up, not one in '{Status}' status.");
+
+        var declared = _activities.Where(a => a.IsActive).OrderByDescending(a => a.IsPrimary).ToList();
+        if (declared.Count == 0)
+            throw new InvalidOperationException("The commencement declaration must list at least one economic activity.");
+
+        CommencementDeclaredBy = Guard.Required(signedBy, nameof(signedBy), 200);
+        CommencementDeclaredAtUtc = DateTime.UtcNow;
+
+        _history.Add(new BusinessRecordHistory(
+            Id,
+            "CommencementDeclared",
+            null,
+            string.Join("; ", declared.Select(a => $"{a.ActivityCode} - {a.Description}")),
+            actorUserId,
+            $"Certificate collected and commencement declaration signed by {CommencementDeclaredBy}",
+            CommencementDeclaredAtUtc.Value));
+
+        Activate(actorUserId);
+    }
+
+    /// <summary>
+    /// Activates the business record. A new business (Draft) needs its commencement declared first
+    /// (<see cref="DeclareCommencement"/>); a suspended business can be reactivated directly.
     /// </summary>
     public void Activate(Guid actorUserId)
     {
@@ -194,6 +230,10 @@ public class BusinessRecord : AuditableEntity
 
         if (Status != BusinessStatus.Draft && Status != BusinessStatus.Suspended)
             throw new InvalidOperationException($"Cannot activate a business record in '{Status}' status.");
+
+        if (Status == BusinessStatus.Draft && CommencementDeclaredAtUtc is null)
+            throw new InvalidOperationException(
+                "Record the certificate collection and the signed commencement declaration before activating a new business.");
 
         var oldStatus = Status;
         Status = BusinessStatus.Active;
@@ -300,6 +340,7 @@ public class BusinessRecord : AuditableEntity
     /// Adds an economic activity to the business record (Doc 05 FR-027).
     /// </summary>
     public BusinessActivity AddActivity(
+        Guid economicActivityId,
         string activityCode,
         string description,
         bool isPrimary,
@@ -317,7 +358,7 @@ public class BusinessRecord : AuditableEntity
             }
         }
 
-        var activity = new BusinessActivity(Id, activityCode, description, isPrimary, startDate);
+        var activity = new BusinessActivity(Id, economicActivityId, activityCode, description, isPrimary, startDate);
         _activities.Add(activity);
 
         var now = DateTime.UtcNow;

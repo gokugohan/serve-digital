@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ServeDigital.Application.Common.Interfaces;
+using ServeDigital.Domain.CaseManagement;
 using System.Text;
 
 namespace ServeDigital.Application.Reporting.Queries.ExportCaseReport;
@@ -36,20 +37,27 @@ public sealed class ExportCaseReportHandler
         var cases = await dbQuery
             .OrderByDescending(c => c.CreatedAtUtc)
             .Take(1000)
+            .Select(c => new { Case = c, DecidedAtUtc = c.Decisions.Max(d => (DateTime?)d.DecidedAtUtc) })
             .ToListAsync(cancellationToken);
+        var now = DateTime.UtcNow;
 
         var sb = new StringBuilder();
         // Header
-        sb.AppendLine("CaseReference,LegalName,BusinessType,CaseType,Status,ApplicantId,AssignedToUserId,CreatedAtUtc,SubmittedAtUtc,BusinessRecordId");
+        sb.AppendLine("CaseReference,LegalName,BusinessType,CaseType,Status,ApplicantId,AssignedToUserId,CreatedAtUtc,SubmittedAtUtc,BusinessRecordId,DueAtUtc,DecidedAtUtc,DeadlineState");
 
-        foreach (var c in cases)
+        foreach (var row in cases)
         {
+            var c = row.Case;
             var legalNameEscaped = CsvText(c.LegalName);
             var assigned = c.AssignedToUserId?.ToString() ?? "";
             var submitted = c.SubmittedAtUtc?.ToString("yyyy-MM-dd HH:mm:ss") ?? "";
             var businessRecord = c.BusinessRecordId?.ToString() ?? "";
 
-            sb.AppendLine($"{c.CaseReference},{legalNameEscaped},{c.BusinessType},{c.CaseType},{c.Status},{c.ApplicantId},{assigned},{c.CreatedAtUtc:yyyy-MM-dd HH:mm:ss},{submitted},{businessRecord}");
+            var due = c.CollectionDueAtUtc?.ToString("yyyy-MM-dd HH:mm:ss") ?? "";
+            var decided = row.DecidedAtUtc?.ToString("yyyy-MM-dd HH:mm:ss") ?? "";
+            var deadline = RegistrationCase.DeadlineState(c.Status, c.CollectionDueAtUtc, row.DecidedAtUtc, now) ?? "";
+
+            sb.AppendLine($"{c.CaseReference},{legalNameEscaped},{c.BusinessType},{c.CaseType},{c.Status},{c.ApplicantId},{assigned},{c.CreatedAtUtc:yyyy-MM-dd HH:mm:ss},{submitted},{businessRecord},{due},{decided},{deadline}");
         }
 
         // Record AuditEvent for controlled data export (Doc 05 FR-040)

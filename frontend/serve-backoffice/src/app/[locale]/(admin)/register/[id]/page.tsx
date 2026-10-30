@@ -14,13 +14,20 @@ import {
 } from "@/components/common/Page";
 import { useToast } from "@/components/common/Toast";
 import DocumentsPanel from "@/components/documents/DocumentsPanel";
-import { TextAreaField, TextField } from "@/components/form/Field";
+import { SelectField, TextAreaField, TextField } from "@/components/form/Field";
+import Alert from "@/components/ui/alert/Alert";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
 import { ApiError } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { useRecord, useRecordActions, useRecordActivities, useRecordRepresentatives } from "@/lib/queries";
+import {
+  useActivities,
+  useRecord,
+  useRecordActions,
+  useRecordActivities,
+  useRecordRepresentatives,
+} from "@/lib/queries";
 import { useTranslations } from "next-intl";
 import { use, useState } from "react";
 
@@ -82,6 +89,15 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
               { label: t("updated"), value: formatDate(record.updatedAtUtc) },
               { label: t("expires"), value: formatDate(record.expirationDateUtc) },
               { label: t("renewed"), value: formatDate(record.lastRenewedAtUtc) },
+              {
+                label: t("commencement"),
+                value: record.commencementDeclaredAtUtc
+                  ? t("commencementBy", {
+                      name: record.commencementDeclaredBy ?? "",
+                      date: formatDate(record.commencementDeclaredAtUtc),
+                    })
+                  : t("commencementPending"),
+              },
               {
                 wide: true,
                 label: t("address"),
@@ -160,16 +176,21 @@ function StatusActions({ id, status }: { id: string; status: string }) {
   const tCommon = useTranslations("common");
   const toast = useToast();
   const actions = useRecordActions(id);
-  const [dialog, setDialog] = useState<"activate" | "suspend" | "revoke" | null>(null);
+  const [dialog, setDialog] = useState<"commence" | "activate" | "suspend" | "revoke" | null>(null);
   const [reason, setReason] = useState("");
+  const [signedBy, setSignedBy] = useState("");
+  const { data: activities } = useRecordActivities(id);
+  const declared = (activities ?? []).filter((a) => a.isActive);
 
-  // Mirrors BusinessRecord.Activate / Suspend / Revoke guards in the domain
-  const canActivate = status === "Draft" || status === "Suspended";
+  // Mirrors BusinessRecord.DeclareCommencement / Activate / Suspend / Revoke guards in the domain
+  const canCommence = status === "Draft";
+  const canActivate = status === "Suspended";
   const canSuspend = status === "Active";
   const canRevoke = status === "Active" || status === "Suspended";
 
   const run = async () => {
     try {
+      if (dialog === "commence") await actions.commence.mutateAsync(signedBy.trim());
       if (dialog === "activate") await actions.activate.mutateAsync();
       if (dialog === "suspend") await actions.suspend.mutateAsync(reason.trim());
       if (dialog === "revoke") await actions.revoke.mutateAsync(reason.trim());
@@ -181,11 +202,13 @@ function StatusActions({ id, status }: { id: string; status: string }) {
     }
   };
 
-  const pending = actions.activate.isPending || actions.suspend.isPending || actions.revoke.isPending;
+  const pending =
+    actions.commence.isPending || actions.activate.isPending || actions.suspend.isPending || actions.revoke.isPending;
   const needsReason = dialog === "suspend" || dialog === "revoke";
 
   return (
     <>
+      {canCommence && <Button onClick={() => setDialog("commence")}>{t("commence")}</Button>}
       {canActivate && (
         <Button variant="outline" onClick={() => setDialog("activate")}>
           {t("activate")}
@@ -204,9 +227,23 @@ function StatusActions({ id, status }: { id: string; status: string }) {
       <Dialog
         open={!!dialog}
         onClose={() => setDialog(null)}
-        title={dialog === "activate" ? t("activate") : dialog === "suspend" ? t("suspendTitle") : t("revokeTitle")}
+        title={
+          dialog === "commence"
+            ? t("commenceTitle")
+            : dialog === "activate"
+              ? t("activate")
+              : dialog === "suspend"
+                ? t("suspendTitle")
+                : t("revokeTitle")
+        }
         description={
-          dialog === "activate" ? t("activateConfirm") : dialog === "suspend" ? t("suspendHelp") : t("revokeHelp")
+          dialog === "commence"
+            ? t("commenceHelp")
+            : dialog === "activate"
+              ? t("activateConfirm")
+              : dialog === "suspend"
+                ? t("suspendHelp")
+                : t("revokeHelp")
         }
         footer={
           <>
@@ -217,13 +254,32 @@ function StatusActions({ id, status }: { id: string; status: string }) {
               variant={dialog === "revoke" ? "danger" : "primary"}
               onClick={run}
               loading={pending}
-              disabled={needsReason && !reason.trim()}
+              disabled={(needsReason && !reason.trim()) || (dialog === "commence" && (!signedBy.trim() || declared.length === 0))}
             >
               {tCommon("confirm")}
             </Button>
           </>
         }
       >
+        {dialog === "commence" && (
+          <>
+            {declared.length === 0 ? (
+              <Alert variant="warning" title={t("noActivitiesTitle")} message={t("noActivities")} />
+            ) : (
+              <div>
+                <p className="mb-2 text-sm font-medium text-gray-700 dark:text-gray-400">{t("declaredActivities")}</p>
+                <ul className="space-y-1 text-sm text-gray-800 dark:text-white/90">
+                  {declared.map((a) => (
+                    <li key={a.id}>
+                      <span className="font-mono text-theme-xs text-gray-500">{a.activityCode}</span> {a.description}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <TextField label={t("signedBy")} hint={t("signedByHint")} maxLength={200} value={signedBy} onChange={setSignedBy} />
+          </>
+        )}
         {needsReason && <TextAreaField label={t("reason")} rows={3} maxLength={1000} value={reason} onChange={setReason} />}
       </Dialog>
     </>
@@ -236,25 +292,24 @@ function Activities({ id, editable }: { id: string; editable: boolean }) {
   const tCommon = useTranslations("common");
   const toast = useToast();
   const { data, isLoading, error, refetch } = useRecordActivities(id);
+  const { data: catalog } = useActivities();
   const actions = useRecordActions(id);
   const [adding, setAdding] = useState(false);
-  const [code, setCode] = useState("");
-  const [description, setDescription] = useState("");
+  const [economicActivityId, setEconomicActivityId] = useState("");
   const [primary, setPrimary] = useState(false);
   const [ending, setEnding] = useState<string | null>(null);
+  const options = (catalog ?? []).map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` }));
 
   const add = async () => {
     try {
       await actions.addActivity.mutateAsync({
-        activityCode: code.trim(),
-        description: description.trim(),
+        economicActivityId,
         isPrimary: primary,
         startDate: null,
       });
       toast.success(t("added"));
       setAdding(false);
-      setCode("");
-      setDescription("");
+      setEconomicActivityId("");
       setPrimary(false);
       refetch();
     } catch (e) {
@@ -319,14 +374,19 @@ function Activities({ id, editable }: { id: string; editable: boolean }) {
             <Button variant="outline" onClick={() => setAdding(false)}>
               {tCommon("cancel")}
             </Button>
-            <Button onClick={add} loading={actions.addActivity.isPending} disabled={!code.trim() || !description.trim()}>
+            <Button onClick={add} loading={actions.addActivity.isPending} disabled={!economicActivityId}>
               {tCommon("save")}
             </Button>
           </>
         }
       >
-        <TextField label={t("code")} maxLength={20} value={code} onChange={setCode} />
-        <TextField label={t("description")} maxLength={500} value={description} onChange={setDescription} />
+        <SelectField
+          label={t("select")}
+          placeholder={t("placeholder")}
+          value={economicActivityId}
+          onChange={setEconomicActivityId}
+          options={options}
+        />
         <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
           <input type="checkbox" checked={primary} onChange={(e) => setPrimary(e.target.checked)} className="size-4 accent-brand-500" />
           {t("primary")}

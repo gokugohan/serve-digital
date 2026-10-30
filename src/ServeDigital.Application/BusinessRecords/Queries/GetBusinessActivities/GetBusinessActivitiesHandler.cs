@@ -35,6 +35,7 @@ public sealed class GetBusinessActivitiesHandler
         return list.Select(a => new BusinessActivityDto(
             a.Id,
             a.BusinessRecordId,
+            a.EconomicActivityId,
             a.ActivityCode,
             a.Description,
             a.IsPrimary,

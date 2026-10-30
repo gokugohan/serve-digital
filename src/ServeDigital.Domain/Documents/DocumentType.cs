@@ -2,17 +2,39 @@ namespace ServeDigital.Domain.Documents;
 
 /// <summary>
 /// Controlled classification of documents managed within the SERVE platform.
+/// Values are persisted as strings; numeric values are not stored.
 /// </summary>
 public enum DocumentType
 {
-    /// <summary>National ID, passport, or driver licence of applicant or director.</summary>
+    /// <summary>Completed SERVE registration form (SERVE_F_1-3).</summary>
+    RegistrationForm = 7,
+
+    /// <summary>Identity card (BI), electoral card or passport of an owner, administrator or representative.</summary>
     Identification = 1,
 
-    /// <summary>Utility bill, lease agreement, or local authority proof of physical address.</summary>
+    /// <summary>Physical address of the main office, with a location map.</summary>
     ProofOfAddress = 2,
 
-    /// <summary>Articles of incorporation, company statutes, or partnership agreement.</summary>
-    ArticlesOfIncorporation = 3,
+    /// <summary>Proof of residence in Timor-Leste (e.g. residence, work or special stay visa).</summary>
+    ProofOfResidence = 10,
+
+    /// <summary>Marriage certificate, divorce ruling or suco chief declaration.</summary>
+    MaritalStatus = 8,
+
+    /// <summary>Personal tax identification (TIN / FIN).</summary>
+    TaxIdentification = 9,
+
+    /// <summary>Articles of association (company act), in an official language and signed by all shareholders.</summary>
+    ArticlesOfAssociation = 3,
+
+    /// <summary>Share capital statement or bank proof of the share capital deposit.</summary>
+    ShareCapital = 11,
+
+    /// <summary>Board minutes or resolution (capital, address, representative and business activity).</summary>
+    BoardResolution = 12,
+
+    /// <summary>Notarised, legalised and translated proof that the parent company exists abroad.</summary>
+    ForeignIncorporation = 13,
 
     /// <summary>Power of attorney or representative authorisation instrument.</summary>
     PowerOfAttorney = 4,

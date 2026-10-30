@@ -9,8 +9,10 @@ public class BusinessActivityTests
     public void Create_WithValidParameters_SetsPropertiesCorrectly()
     {
         var recordId = Guid.NewGuid();
+        var economicActivityId = Guid.NewGuid();
         var activity = new BusinessActivity(
             recordId,
+            economicActivityId,
             "47111",
             "Retail sale in non-specialized stores",
             isPrimary: true,
@@ -18,6 +20,7 @@ public class BusinessActivityTests
 
         Assert.NotEqual(Guid.Empty, activity.Id);
         Assert.Equal(recordId, activity.BusinessRecordId);
+        Assert.Equal(economicActivityId, activity.EconomicActivityId);
         Assert.Equal("47111", activity.ActivityCode);
         Assert.Equal("Retail sale in non-specialized stores", activity.Description);
         Assert.True(activity.IsPrimary);
@@ -32,6 +35,7 @@ public class BusinessActivityTests
     {
         Assert.Throws<ArgumentException>(() => new BusinessActivity(
             Guid.NewGuid(),
+            Guid.NewGuid(),
             code,
             "Description",
             isPrimary: false,
@@ -43,6 +47,7 @@ public class BusinessActivityTests
     {
         var start = DateTime.UtcNow.AddYears(-1);
         var activity = new BusinessActivity(
+            Guid.NewGuid(),
             Guid.NewGuid(),
             "47111",
             "Retail",
@@ -60,6 +65,7 @@ public class BusinessActivityTests
     {
         var start = DateTime.UtcNow;
         var activity = new BusinessActivity(
+            Guid.NewGuid(),
             Guid.NewGuid(),
             "47111",
             "Retail",

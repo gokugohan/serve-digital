@@ -5,6 +5,7 @@ public sealed record GetBusinessActivitiesQuery(Guid BusinessRecordId, bool? Onl
 public sealed record BusinessActivityDto(
     Guid Id,
     Guid BusinessRecordId,
+    Guid EconomicActivityId,
     string ActivityCode,
     string Description,
     bool IsPrimary,

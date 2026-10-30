@@ -77,20 +77,20 @@ public class ApplicantPortalTests : IClassFixture<ServeDigitalFactory>
         var response = await client.PutAsJsonAsync($"/api/v1/registration-cases/{caseId}", new
         {
             legalName = "Renamed Trading Lda",
-            businessType = "Partnership",
+            businessType = "SingleShareholderCompany",
         });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var detail = await client.GetFromJsonAsync<JsonElement>($"/api/v1/registration-cases/{caseId}");
         Assert.Equal("Renamed Trading Lda", detail.GetProperty("legalName").GetString());
-        Assert.Equal("Partnership", detail.GetProperty("businessType").GetString());
+        Assert.Equal("SingleShareholderCompany", detail.GetProperty("businessType").GetString());
     }
 
     [Fact]
     public async Task UpdateDraft_AfterSubmission_Returns400()
     {
         var (client, _) = await RegisterApplicantAsync();
-        var caseId = await CreateCaseAsync(client);
+        var caseId = await CreateCaseAsync(client, reserveName: true);
         (await client.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null)).EnsureSuccessStatusCode();
 
         var response = await client.PutAsJsonAsync($"/api/v1/registration-cases/{caseId}", new
@@ -167,7 +167,7 @@ public class ApplicantPortalTests : IClassFixture<ServeDigitalFactory>
     public async Task Applicant_CannotUploadAfterSubmissionOrWithoutCase()
     {
         var (client, _) = await RegisterApplicantAsync();
-        var caseId = await CreateCaseAsync(client);
+        var caseId = await CreateCaseAsync(client, reserveName: true);
         (await client.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null)).EnsureSuccessStatusCode();
 
         var afterSubmit = await UploadAsync(client, caseId);
@@ -253,11 +253,14 @@ public class ApplicantPortalTests : IClassFixture<ServeDigitalFactory>
         return (client, email);
     }
 
-    private static async Task<string> CreateCaseAsync(HttpClient client)
+    /// <summary>Starts a draft; <paramref name="reserveName"/> first obtains the CAF needed to submit it.</summary>
+    private async Task<string> CreateCaseAsync(HttpClient client, bool reserveName = false)
     {
+        var legalName = $"Portal Test {Guid.NewGuid():N}";
+        if (reserveName) await _factory.ReserveNameAsync(client, legalName);
         var response = await client.PostAsJsonAsync("/api/v1/registration-cases", new
         {
-            legalName = $"Portal Test {Guid.NewGuid():N}",
+            legalName,
             businessType = "LimitedLiabilityCompany",
         });
         response.EnsureSuccessStatusCode();
@@ -278,7 +281,7 @@ public class ApplicantPortalTests : IClassFixture<ServeDigitalFactory>
 
     private async Task<string> RegisterAndApproveBusinessAsync(HttpClient applicant)
     {
-        var caseId = await CreateCaseAsync(applicant);
+        var caseId = await CreateCaseAsync(applicant, reserveName: true);
         (await applicant.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null)).EnsureSuccessStatusCode();
 
         var officer = await _factory.CreateOfficerClientAsync();
@@ -289,10 +292,10 @@ public class ApplicantPortalTests : IClassFixture<ServeDigitalFactory>
         (await (await _factory.CreateAdminClientAsync()).PostAsJsonAsync($"/api/v1/registration-cases/{caseId}/decisions",
             new { outcome = "Approved", reasons = "Compliant" })).EnsureSuccessStatusCode();
 
-        // Approval creates the business as a draft; SERVE activates it before amendments are possible
+        // Approval creates the business as a draft; it becomes active when the certificate is collected
         var detail = await officer.GetFromJsonAsync<JsonElement>($"/api/v1/registration-cases/{caseId}");
         var businessId = detail.GetProperty("businessRecordId").GetString()!;
-        (await officer.PostAsync($"/api/v1/business-records/{businessId}/activate", null)).EnsureSuccessStatusCode();
+        (await _factory.CommenceAsync(officer, businessId)).EnsureSuccessStatusCode();
         return businessId;
     }
 }

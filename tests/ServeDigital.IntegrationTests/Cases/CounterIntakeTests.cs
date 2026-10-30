@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using ServeDigital.Domain.Registry;
 using Xunit;
 
 namespace ServeDigital.IntegrationTests.Cases;
@@ -15,7 +16,9 @@ public class CounterIntakeTests : IClassFixture<ServeDigitalFactory>
         _factory = factory;
     }
 
-    private static object Application(string legalName, bool withActivities = true, bool withPeople = true) => new
+    private Guid Restaurant => _factory.EnsureActivityAsync("5610", "Restaurant and café").GetAwaiter().GetResult();
+
+    private object Application(string legalName, bool withActivities = true, bool withPeople = true) => new
     {
         legalName,
         businessType = "LimitedLiabilityCompany",
@@ -30,7 +33,7 @@ public class CounterIntakeTests : IClassFixture<ServeDigitalFactory>
         },
         address = new { municipality = "Dili", administrativePost = "Nain Feto", suco = "Bemori", streetAddress = "Rua de Bemori 12" },
         activities = withActivities
-            ? new[] { new { activityCode = "5610", description = "Restaurant and café", isPrimary = true } }
+            ? new[] { new { economicActivityId = Restaurant, isPrimary = true } }
             : [],
         people = withPeople
             ? new[] { new { fullName = "Maria Soares", identificationNumber = "1234567890", role = "Owner", nationality = "Timorese" } }
@@ -77,6 +80,7 @@ public class CounterIntakeTests : IClassFixture<ServeDigitalFactory>
     {
         var officer = await _factory.CreateOfficerClientAsync();
         var name = $"Kafe Timor {Guid.NewGuid():N}";
+        await _factory.ReserveNameAsync(officer, name);
 
         // 1. Capture without activities/people: saved as a draft, but cannot be submitted yet
         var create = await officer.PostAsJsonAsync("/api/v1/registration-cases/intake",
@@ -92,9 +96,21 @@ public class CounterIntakeTests : IClassFixture<ServeDigitalFactory>
         var earlySubmit = await officer.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null);
         Assert.Equal(HttpStatusCode.BadRequest, earlySubmit.StatusCode);
 
-        // 2. Complete the application, then submit
+        // 2. Complete the application; it still needs SERVE's required documents
         var update = await officer.PutAsJsonAsync($"/api/v1/registration-cases/{caseId}/application", Application(name));
         Assert.Equal(HttpStatusCode.OK, update.StatusCode);
+
+        var noDocuments = await officer.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null);
+        Assert.Equal(HttpStatusCode.BadRequest, noDocuments.StatusCode);
+        Assert.Contains("articles of association", await noDocuments.Content.ReadAsStringAsync());
+
+        var checklist = await officer.GetFromJsonAsync<JsonElement>($"/api/v1/registration-cases/{caseId}/document-checklist");
+        Assert.True(checklist.GetProperty("applies").GetBoolean());
+        Assert.Contains(checklist.GetProperty("missingRequired").EnumerateArray(), m => m.GetString() == "ShareCapital");
+
+        await ServeDigitalFactory.AttachRequiredDocumentsAsync(officer, caseId!, BusinessType.LimitedLiabilityCompany);
+        checklist = await officer.GetFromJsonAsync<JsonElement>($"/api/v1/registration-cases/{caseId}/document-checklist");
+        Assert.Equal(0, checklist.GetProperty("missingRequired").GetArrayLength());
         (await officer.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null)).EnsureSuccessStatusCode();
 
         // 3. Process and approve
@@ -126,8 +142,10 @@ public class CounterIntakeTests : IClassFixture<ServeDigitalFactory>
     {
         var officer = await _factory.CreateOfficerClientAsync();
         var name = $"Locked {Guid.NewGuid():N}";
+        await _factory.ReserveNameAsync(officer, name);
         var create = await officer.PostAsJsonAsync("/api/v1/registration-cases/intake", Application(name));
         var caseId = (await create.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetString();
+        await ServeDigitalFactory.AttachRequiredDocumentsAsync(officer, caseId!, BusinessType.LimitedLiabilityCompany);
         (await officer.PostAsync($"/api/v1/registration-cases/{caseId}/submit", null)).EnsureSuccessStatusCode();
 
         var update = await officer.PutAsJsonAsync($"/api/v1/registration-cases/{caseId}/application", Application(name + " B"));

@@ -144,7 +144,12 @@ export default function NewRegistrationPage() {
           {step === "business" && <BusinessSection {...sectionProps} />}
           {step === "activities" && <ActivitiesSection {...sectionProps} />}
           {step === "people" && <PeopleSection {...sectionProps} />}
-          {step === "review" && <ApplicationSummary value={toRequest(form)} onEdit={(s) => go(s)} />}
+          {step === "review" && (
+            <ApplicationSummary
+              value={{ ...toRequest(form), activities: form.activities.filter((a) => a.economicActivityId) }}
+              onEdit={(s) => go(s)}
+            />
+          )}
 
           <div className="mt-8 flex flex-wrap justify-between gap-3 border-t border-gray-100 pt-5 dark:border-gray-800">
             <Button variant="outline" onClick={() => go(STEPS[index - 1]!)} disabled={index === 0}>

@@ -9,7 +9,8 @@ public sealed record GetCasesQuery(
     Guid? AssignedToUserId = null,
     int Page = 1,
     int PageSize = 25,
-    string? SearchTerm = null);
+    string? SearchTerm = null,
+    bool OverdueOnly = false);
 
 public sealed record CaseSummaryDto(
     Guid Id,
@@ -22,7 +23,9 @@ public sealed record CaseSummaryDto(
     Guid? AssignedToUserId,
     Guid? BusinessRecordId,
     DateTime CreatedAtUtc,
-    DateTime? SubmittedAtUtc);
+    DateTime? SubmittedAtUtc,
+    DateTime? DueAtUtc,
+    string? DeadlineState);
 
 public sealed record GetCasesResult(
     IReadOnlyList<CaseSummaryDto> Items,

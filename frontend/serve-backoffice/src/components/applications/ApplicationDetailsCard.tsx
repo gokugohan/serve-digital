@@ -1,13 +1,12 @@
 "use client";
 
 import { Card, EmptyState } from "@/components/common/Page";
-import { ApplicationSummary } from "@/components/intake/ApplicationForm";
+import { ApplicationSummary, type ApplicationSummaryValue } from "@/components/intake/ApplicationForm";
 import Alert from "@/components/ui/alert/Alert";
 import Badge from "@/components/ui/badge/Badge";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Schemas } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
-import type { ApplicationInput } from "@/lib/queries";
 import { useTranslations } from "next-intl";
 
 /** The captured application: applicant, business, address, activities and people. */
@@ -22,8 +21,23 @@ export default function ApplicationDetailsCard({ application: app }: { applicati
     (app.status === "Draft" || app.status === "ReturnedForCorrection");
   const captured = !!d.applicant || d.activities.length > 0 || d.people.length > 0 || !!d.address;
 
+  if (app.caseType === "ActivityAddition") {
+    return (
+      <Card title={t("requestedActivities")}>
+        <ul className="space-y-1 text-sm text-gray-800 dark:text-white/90">
+          {d.activities.map((a) => (
+            <li key={a.id}>
+              <span className="font-mono text-theme-xs text-gray-500">{a.activityCode}</span> {a.description}
+              {a.isPrimary && <span className="ms-2 text-theme-xs font-medium text-brand-600 dark:text-brand-400">{t("primary")}</span>}
+            </li>
+          ))}
+        </ul>
+      </Card>
+    );
+  }
+
   // Shape the stored application like a request so the wizard's summary can render it
-  const value: ApplicationInput = {
+  const value: ApplicationSummaryValue = {
     legalName: app.legalName,
     businessType: app.businessType,
     applicant: d.applicant ?? {

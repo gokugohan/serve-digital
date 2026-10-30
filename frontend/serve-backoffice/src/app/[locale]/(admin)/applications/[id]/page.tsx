@@ -14,6 +14,8 @@ import {
   UserName,
 } from "@/components/common/Page";
 import ApplicationDetailsCard from "@/components/applications/ApplicationDetailsCard";
+import { DeadlineBadge } from "@/components/applications/DeadlineBadge";
+import DocumentChecklist from "@/components/applications/DocumentChecklist";
 import DocumentsPanel from "@/components/documents/DocumentsPanel";
 import Alert from "@/components/ui/alert/Alert";
 import { Link } from "@/i18n/navigation";
@@ -34,6 +36,7 @@ export default function ApplicationPage({ params }: { params: Promise<{ id: stri
   const tCommon = useTranslations("common");
   const [tab, setTab] = useState<Tab>("work");
   const tDetails = useTranslations("application.details");
+  const tChecklist = useTranslations("application.checklist");
   const { data: app, isLoading, error, refetch } = useApplication(id);
 
   const back = { href: "/applications", label: t("back") };
@@ -125,9 +128,16 @@ export default function ApplicationPage({ params }: { params: Promise<{ id: stri
                 </Card>
               )}
               {tab === "documents" && (
-                <Card bodyClassName="p-0">
-                  <DocumentsPanel caseId={app.id} />
-                </Card>
+                <div className="space-y-6">
+                  {app.caseType === "NewRegistration" && (
+                    <Card title={tChecklist("title")} description={tChecklist("help")}>
+                      <DocumentChecklist caseId={app.id} />
+                    </Card>
+                  )}
+                  <Card bodyClassName="p-0">
+                    <DocumentsPanel caseId={app.id} />
+                  </Card>
+                </div>
               )}
             </div>
           </div>
@@ -152,8 +162,41 @@ export default function ApplicationPage({ params }: { params: Promise<{ id: stri
                   label: t("applicationType"),
                   value: tType.has(app.caseType) ? tType(app.caseType) : app.caseType,
                 },
+                ...(app.caseType === "NewRegistration"
+                  ? [
+                      {
+                        label: t("nameCertificate"),
+                        value: app.nameCertificate ? (
+                          <span className="font-mono text-theme-xs">{app.nameCertificate.certificateNumber}</span>
+                        ) : (
+                          <span className="text-error-600 dark:text-error-400">{t("noNameCertificate")}</span>
+                        ),
+                      },
+                    ]
+                  : []),
                 { label: t("created"), value: formatDate(app.createdAtUtc) },
                 { label: t("submitted"), value: formatDate(app.submittedAtUtc) },
+                ...(app.receiptNumber
+                  ? [
+                      {
+                        label: t("receipt"),
+                        value: (
+                          <a
+                            href={`/receipt/${app.id}`}
+                            target="_blank"
+                            rel="noopener"
+                            className="font-mono text-theme-xs text-brand-600 hover:underline dark:text-brand-400"
+                          >
+                            {app.receiptNumber}
+                          </a>
+                        ),
+                      },
+                      {
+                        label: t("collectionDue"),
+                        value: <DeadlineBadge state={app.deadlineState} dueAtUtc={app.collectionDueAtUtc} />,
+                      },
+                    ]
+                  : []),
                 {
                   label: t("assignedTo"),
                   value: app.assignedToUserId ? <UserName id={app.assignedToUserId} /> : t("unassigned"),

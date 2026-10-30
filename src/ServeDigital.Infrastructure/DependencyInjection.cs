@@ -62,6 +62,7 @@ public static class DependencyInjection
         // ── Application services ───────────────────────────────────────────────
         services.AddScoped<IAuditService, AuditService>();
         services.AddSingleton<ICaseReferenceGenerator, CaseReferenceGenerator>();
+        services.AddScoped<IBusinessNumberGenerator, BusinessNumberGenerator>();
 
         // ── CQRS handlers ──────────────────────────────────────────────────────
         // Business Records
@@ -71,6 +72,8 @@ public static class DependencyInjection
             ServeDigital.Application.BusinessRecords.Commands.UpdateBusinessRecord.UpdateBusinessRecordHandler>();
         services.AddScoped<
             ServeDigital.Application.BusinessRecords.Commands.ActivateBusinessRecord.ActivateBusinessRecordHandler>();
+        services.AddScoped<
+            ServeDigital.Application.BusinessRecords.Commands.DeclareCommencement.DeclareCommencementHandler>();
         services.AddScoped<
             ServeDigital.Application.BusinessRecords.Commands.SuspendBusinessRecord.SuspendBusinessRecordHandler>();
         services.AddScoped<
@@ -97,6 +100,24 @@ public static class DependencyInjection
         // Applicant ownership rules
         services.AddScoped<ServeDigital.Application.Authorization.ApplicantAccess>();
 
+        // Name reservations (Certificates of Admissibility)
+        services.AddScoped<ServeDigital.Application.NameReservations.NameAvailability>();
+        services.AddScoped<ServeDigital.Application.NameReservations.Commands.RequestNameReservationHandler>();
+        services.AddScoped<ServeDigital.Application.NameReservations.Commands.DecideNameReservationHandler>();
+        services.AddScoped<ServeDigital.Application.NameReservations.Queries.GetNameReservationsHandler>();
+        services.AddScoped<ServeDigital.Application.NameReservations.Queries.SearchPublicNamesHandler>();
+
+        // Activity catalog
+        services.AddScoped<ServeDigital.Application.Activities.ActivityCatalog>();
+        services.AddScoped<
+            ServeDigital.Application.Activities.Commands.CreateActivity.CreateActivityHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Activities.Commands.UpdateActivity.UpdateActivityHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Activities.Commands.SetActivityStatus.SetActivityStatusHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Activities.Queries.GetActivities.GetActivitiesHandler>();
+
         // Case Management
         services.AddScoped<
             ServeDigital.Application.Cases.Commands.CreateCase.CreateCaseHandler>();
@@ -108,6 +129,8 @@ public static class DependencyInjection
             ServeDigital.Application.Cases.Commands.CreateAmendmentCase.CreateAmendmentCaseHandler>();
         services.AddScoped<
             ServeDigital.Application.Cases.Commands.CreateRenewalCase.CreateRenewalCaseHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Cases.Commands.CreateActivityAdditionCase.CreateActivityAdditionCaseHandler>();
         services.AddScoped<
             ServeDigital.Application.Cases.Commands.SubmitCase.SubmitCaseHandler>();
         services.AddScoped<
@@ -124,12 +147,15 @@ public static class DependencyInjection
             ServeDigital.Application.Cases.Queries.GetCases.GetCasesHandler>();
         services.AddScoped<
             ServeDigital.Application.Cases.Queries.GetCaseById.GetCaseByIdHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Cases.Queries.GetDocumentChecklist.GetDocumentChecklistHandler>();
 
         // Document Storage, Generation, Notifications, Jobs
         services.AddScoped<IDocumentStorageService, LocalFileSystemDocumentStorageService>();
         services.AddScoped<IDocumentGeneratorService, ProvisionalDocumentGeneratorService>();
         services.AddScoped<INotificationService, NotificationService>();
         services.AddScoped<IBackgroundJobService, HangfireBackgroundJobService>();
+        services.AddScoped<OverdueApplicationsJob>();
 
         // Documents
         services.AddScoped<

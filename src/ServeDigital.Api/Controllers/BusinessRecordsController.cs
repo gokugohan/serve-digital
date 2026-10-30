@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ServeDigital.Application.Authorization;
+using ServeDigital.Application.BusinessRecords.Commands.DeclareCommencement;
 using ServeDigital.Application.BusinessRecords.Commands.ActivateBusinessRecord;
 using ServeDigital.Application.BusinessRecords.Commands.CreateBusinessRecord;
 using ServeDigital.Application.BusinessRecords.Commands.RevokeBusinessRecord;
@@ -30,6 +31,7 @@ public class BusinessRecordsController : ControllerBase
     private readonly CreateBusinessRecordHandler _createHandler;
     private readonly UpdateBusinessRecordHandler _updateHandler;
     private readonly ActivateBusinessRecordHandler _activateHandler;
+    private readonly DeclareCommencementHandler _commencementHandler;
     private readonly SuspendBusinessRecordHandler _suspendHandler;
     private readonly RevokeBusinessRecordHandler _revokeHandler;
     private readonly AddBusinessActivityHandler _addActivityHandler;
@@ -47,6 +49,7 @@ public class BusinessRecordsController : ControllerBase
         CreateBusinessRecordHandler createHandler,
         UpdateBusinessRecordHandler updateHandler,
         ActivateBusinessRecordHandler activateHandler,
+        DeclareCommencementHandler commencementHandler,
         SuspendBusinessRecordHandler suspendHandler,
         RevokeBusinessRecordHandler revokeHandler,
         AddBusinessActivityHandler addActivityHandler,
@@ -63,6 +66,7 @@ public class BusinessRecordsController : ControllerBase
         _createHandler = createHandler;
         _updateHandler = updateHandler;
         _activateHandler = activateHandler;
+        _commencementHandler = commencementHandler;
         _suspendHandler = suspendHandler;
         _revokeHandler = revokeHandler;
         _addActivityHandler = addActivityHandler;
@@ -228,9 +232,50 @@ public class BusinessRecordsController : ControllerBase
         }
     }
 
+    // ── POST /api/v1/business-records/{id}/commencement ───────────────────────
+
+    /// <summary>
+    /// Records that the certificate was collected and the commencement declaration signed, listing the
+    /// business's current activities, and activates the new business.
+    /// </summary>
+    [HttpPost("{id:guid}/commencement")]
+    [Authorize(Policy = Policies.CanManageBusinessRecords)]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> DeclareCommencement(
+        Guid id,
+        [FromBody] DeclareCommencementRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var userId = GetCurrentUserId();
+        if (userId == Guid.Empty) return Unauthorized();
+
+        try
+        {
+            await _commencementHandler.HandleAsync(new DeclareCommencementCommand(id, request.SignedBy, userId), cancellationToken);
+            return Ok(new { message = "Commencement declared; the business is active." });
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { error = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
     // ── POST /api/v1/business-records/{id}/activate ───────────────────────────
 
-    /// <summary>Activates a business record.</summary>
+    /// <summary>Reactivates a suspended business. New businesses are activated by declaring commencement.</summary>
     [HttpPost("{id:guid}/activate")]
     [Authorize(Policy = Policies.CanManageBusinessRecords)]
     [ProducesResponseType(StatusCodes.Status200OK)]
@@ -381,8 +426,7 @@ public class BusinessRecordsController : ControllerBase
         {
             var command = new AddBusinessActivityCommand(
                 id,
-                request.ActivityCode,
-                request.Description,
+                request.EconomicActivityId,
                 request.IsPrimary,
                 request.StartDate ?? DateTime.UtcNow.Date,
                 userId);
@@ -390,9 +434,9 @@ public class BusinessRecordsController : ControllerBase
             var result = await _addActivityHandler.HandleAsync(command, cancellationToken);
             return StatusCode(StatusCodes.Status201Created, result);
         }
-        catch (KeyNotFoundException)
+        catch (KeyNotFoundException ex)
         {
-            return NotFound(new { error = $"Business record '{id}' was not found." });
+            return NotFound(new { error = ex.Message });
         }
         catch (ArgumentException ex)
         {
@@ -582,9 +626,10 @@ public sealed record SuspendBusinessRecordRequest(
 public sealed record RevokeBusinessRecordRequest(
     [Required][MaxLength(1000)] string Reason);
 
+public sealed record DeclareCommencementRequest([Required][MaxLength(200)] string SignedBy);
+
 public sealed record AddBusinessActivityRequest(
-    [Required][MaxLength(50)] string ActivityCode,
-    [Required][MaxLength(500)] string Description,
+    [Required] Guid EconomicActivityId,
     bool IsPrimary = false,
     DateTime? StartDate = null);
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { RecordStatusBadge } from "@/components/common/Page";
+import { EmptyState, RecordStatusBadge } from "@/components/common/Page";
 import { ChoiceGroup, SelectField, TextField } from "@/components/form/Field";
 import Button from "@/components/ui/button/Button";
 import { Link } from "@/i18n/navigation";
@@ -12,12 +12,16 @@ import {
   MUNICIPALITIES,
   PERSON_ROLES,
 } from "@/lib/domain";
-import { useDuplicateNames, type ApplicationInput } from "@/lib/queries";
+import { IssueNameDialog } from "@/components/names/NameParts";
+import { formatDate } from "@/lib/format";
+import { useActivities, useDuplicateNames, useNameReservations, type ApplicationInput } from "@/lib/queries";
 import { useTranslations } from "next-intl";
+import { useState } from "react";
 
 // ── Form state ───────────────────────────────────────────────────────────────
 
-export type Activity = { activityCode: string; description: string; isPrimary: boolean };
+/** `activityCode`/`description` are copied from the selected catalog entry, for display only. */
+export type Activity = { economicActivityId: string; activityCode: string; description: string; isPrimary: boolean };
 export type Person = { fullName: string; identificationNumber: string; role: string; nationality: string };
 
 export type ApplicationFormState = {
@@ -36,7 +40,12 @@ export type ApplicationFormState = {
   people: Person[];
 };
 
-export const emptyActivity = (isPrimary = false): Activity => ({ activityCode: "", description: "", isPrimary });
+export const emptyActivity = (isPrimary = false): Activity => ({
+  economicActivityId: "",
+  activityCode: "",
+  description: "",
+  isPrimary,
+});
 export const emptyPerson = (): Person => ({ fullName: "", identificationNumber: "", role: "Owner", nationality: "" });
 
 export const emptyForm = (): ApplicationFormState => ({
@@ -81,7 +90,12 @@ export function fromApplication(app: Schemas["CaseDetailDto"]): ApplicationFormS
         }
       : base.address,
     activities: d.activities.length
-      ? d.activities.map((a) => ({ activityCode: a.activityCode, description: a.description, isPrimary: a.isPrimary }))
+      ? d.activities.map((a) => ({
+          economicActivityId: a.economicActivityId,
+          activityCode: a.activityCode,
+          description: a.description,
+          isPrimary: a.isPrimary,
+        }))
       : base.activities,
     people: d.people.map((p) => ({
       fullName: p.fullName,
@@ -114,8 +128,8 @@ export function toRequest(s: ApplicationFormState): ApplicationInput {
       streetAddress: s.address.streetAddress.trim(),
     },
     activities: s.activities
-      .filter((a) => a.activityCode.trim() || a.description.trim())
-      .map((a) => ({ activityCode: a.activityCode.trim(), description: a.description.trim(), isPrimary: a.isPrimary })),
+      .filter((a) => a.economicActivityId)
+      .map((a) => ({ economicActivityId: a.economicActivityId, isPrimary: a.isPrimary })),
     people: s.people
       .filter((p) => p.fullName.trim() || p.identificationNumber.trim())
       .map((p) => ({
@@ -153,13 +167,10 @@ export function validate(section: Section, s: ApplicationFormState, msg: (key: s
     req("address.streetAddress", s.address.streetAddress);
   }
   if (section === "activities") {
-    const rows = s.activities.filter((a) => a.activityCode.trim() || a.description.trim());
+    const rows = s.activities.filter((a) => a.economicActivityId);
     if (rows.length === 0) e["activities"] = msg("activities");
     s.activities.forEach((a, i) => {
-      if (a.activityCode.trim() || a.description.trim()) {
-        req(`activities.${i}.activityCode`, a.activityCode);
-        req(`activities.${i}.description`, a.description);
-      }
+      if (!a.economicActivityId) e[`activities.${i}.economicActivityId`] = msg("required");
     });
     if (rows.length > 0 && !rows.some((a) => a.isPrimary)) e["activities"] = msg("primary");
   }
@@ -266,6 +277,7 @@ export function BusinessSection({ value, onChange, errors }: SectionProps) {
           error={errors["legalName"]}
         />
         <DuplicateCheck name={value.legalName} />
+        <NameCertificateStatus name={value.legalName} holder={value.applicant.fullName} />
       </div>
 
       <div>
@@ -339,8 +351,46 @@ function DuplicateCheck({ name }: { name: string }) {
   );
 }
 
+const sameName = (a: string, b: string) => a.trim().replace(/\s+/g, " ").toLowerCase() === b.trim().replace(/\s+/g, " ").toLowerCase();
+
+/** SERVE needs a valid name certificate (CAF) before the application can be submitted. */
+function NameCertificateStatus({ name, holder }: { name: string; holder: string }) {
+  const t = useTranslations("intake.business");
+  const [issuing, setIssuing] = useState(false);
+  const enabled = name.trim().length >= 3;
+  const { data, isFetching } = useNameReservations({ state: "Valid", searchTerm: name.trim(), pageSize: 10 }, enabled);
+  if (!enabled || (!data && isFetching)) return null;
+
+  const certificate = data?.items.find((r) => sameName(r.name, name));
+  return (
+    <div className="mt-3">
+      {certificate ? (
+        <p className="text-theme-xs text-success-600 dark:text-success-500">
+          {t("certificateValid", {
+            number: certificate.certificateNumber ?? "",
+            date: certificate.expiresAtUtc ? formatDate(certificate.expiresAtUtc) : "",
+          })}
+        </p>
+      ) : (
+        <div className="flex flex-wrap items-center gap-3">
+          <p className="text-theme-xs text-warning-700 dark:text-warning-500">{t("certificateMissing")}</p>
+          <Button size="sm" variant="outline" onClick={() => setIssuing(true)}>
+            {t("issueCertificate")}
+          </Button>
+        </div>
+      )}
+      {issuing && (
+        <IssueNameDialog open onClose={() => setIssuing(false)} initialName={name.trim()} initialHolder={holder.trim()} />
+      )}
+    </div>
+  );
+}
+
 export function ActivitiesSection({ value, onChange, errors }: SectionProps) {
   const t = useTranslations("intake.activities");
+  const { data: catalog, isLoading } = useActivities();
+  const options = (catalog ?? []).map((c) => ({ value: c.id, label: `${c.code} — ${c.name}` }));
+
   const update = (i: number, patch: Partial<Activity>) =>
     onChange({
       ...value,
@@ -349,6 +399,19 @@ export function ActivitiesSection({ value, onChange, errors }: SectionProps) {
         j === i ? { ...a, ...patch } : patch.isPrimary ? { ...a, isPrimary: false } : a,
       ),
     });
+
+  const selectActivity = (i: number, economicActivityId: string) => {
+    const chosen = (catalog ?? []).find((c) => c.id === economicActivityId);
+    update(i, {
+      economicActivityId,
+      activityCode: chosen?.code ?? "",
+      description: chosen?.name ?? "",
+    });
+  };
+
+  if (!isLoading && options.length === 0) {
+    return <EmptyState message={t("empty")} />;
+  }
 
   return (
     <div className="space-y-4">
@@ -360,24 +423,14 @@ export function ActivitiesSection({ value, onChange, errors }: SectionProps) {
       {value.activities.map((a, i) => (
         <fieldset key={i} className="rounded-xl border border-gray-200 p-4 dark:border-gray-800">
           <legend className="px-1 text-theme-xs font-medium text-gray-500">{t("item", { n: i + 1 })}</legend>
-          <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
-            <TextField
-              label={t("code")}
-              placeholder={t("codePlaceholder")}
-              maxLength={20}
-              value={a.activityCode}
-              onChange={(v) => update(i, { activityCode: v })}
-              error={errors[`activities.${i}.activityCode`]}
-            />
-            <TextField
-              label={t("description")}
-              placeholder={t("descriptionPlaceholder")}
-              maxLength={500}
-              value={a.description}
-              onChange={(v) => update(i, { description: v })}
-              error={errors[`activities.${i}.description`]}
-            />
-          </div>
+          <SelectField
+            label={t("select")}
+            placeholder={t("placeholder")}
+            value={a.economicActivityId}
+            onChange={(v) => selectActivity(i, v)}
+            options={options}
+            error={errors[`activities.${i}.economicActivityId`]}
+          />
           <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
             <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
               <input
@@ -502,11 +555,13 @@ export function PeopleSection({ value, onChange, errors }: SectionProps) {
 
 // ── Read-only summary (wizard review step and application page) ─────────────
 
+export type ApplicationSummaryValue = Omit<ApplicationInput, "activities"> & { activities: Activity[] };
+
 export function ApplicationSummary({
   value,
   onEdit,
 }: {
-  value: ApplicationInput;
+  value: ApplicationSummaryValue;
   onEdit?: (section: Section) => void;
 }) {
   const t = useTranslations("application.details");

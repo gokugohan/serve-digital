@@ -26,4 +26,6 @@ public sealed record BusinessRecordDetailDto(
     IReadOnlyList<BusinessRecordHistoryDto> History,
     DateTime? ExpirationDateUtc = null,
     DateTime? LastRenewedAtUtc = null,
-    AddressDto? RegisteredAddress = null);
+    AddressDto? RegisteredAddress = null,
+    DateTime? CommencementDeclaredAtUtc = null,
+    string? CommencementDeclaredBy = null);

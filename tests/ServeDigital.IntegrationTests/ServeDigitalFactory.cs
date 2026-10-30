@@ -3,7 +3,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using ServeDigital.Domain.CaseManagement;
+using ServeDigital.Domain.Documents;
+using ServeDigital.Domain.Registry;
 using ServeDigital.Infrastructure.Identity;
 using ServeDigital.Infrastructure.Persistence;
 
@@ -146,6 +150,76 @@ public class ServeDigitalFactory : WebApplicationFactory<Program>
     {
         await EnsureSeededAsync();
         return await LoginAsync(ApplicantEmail, ApplicantPassword);
+    }
+
+    /// <summary>Returns the ID of an active catalog activity with this code, creating it if needed.</summary>
+    public async Task<Guid> EnsureActivityAsync(string code, string name)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var activity = await db.EconomicActivities.FirstOrDefaultAsync(a => a.Code == code);
+        if (activity is null)
+        {
+            activity = new EconomicActivity(code, name);
+            db.EconomicActivities.Add(activity);
+        }
+        else if (!activity.IsActive)
+        {
+            activity.Reactivate();
+        }
+        await db.SaveChangesAsync();
+        return activity.Id;
+    }
+
+    /// <summary>
+    /// Gets a name certificate (CAF) for <paramref name="name"/>, as SERVE requires before a new registration:
+    /// <paramref name="requester"/> asks for the name and an officer approves it.
+    /// </summary>
+    public async Task ReserveNameAsync(HttpClient requester, string name)
+    {
+        var request = await requester.PostAsJsonAsync("/api/v1/name-reservations", new { name });
+        request.EnsureSuccessStatusCode();
+        var id = (await request.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>()).GetProperty("id").GetString();
+        var officer = await CreateOfficerClientAsync();
+        (await officer.PostAsync($"/api/v1/name-reservations/{id}/approve", null)).EnsureSuccessStatusCode();
+    }
+
+    /// <summary>
+    /// Activates a new business the way SERVE does: it must carry at least one activity, then the certificate
+    /// is collected and the commencement declaration signed. Adds an activity first when it has none.
+    /// </summary>
+    public async Task<HttpResponseMessage> CommenceAsync(HttpClient staff, string recordId)
+    {
+        var activities = await staff.GetFromJsonAsync<System.Text.Json.JsonElement>($"/api/v1/business-records/{recordId}/activities");
+        if (activities.GetArrayLength() == 0)
+        {
+            var activityId = await EnsureActivityAsync("5610", "Restaurant and café");
+            (await staff.PostAsJsonAsync($"/api/v1/business-records/{recordId}/activities",
+                new { economicActivityId = activityId, isPrimary = true })).EnsureSuccessStatusCode();
+        }
+        return await staff.PostAsJsonAsync($"/api/v1/business-records/{recordId}/commencement", new { signedBy = "Maria Soares" });
+    }
+
+    /// <summary>Uploads a placeholder file for every document SERVE requires for this legal form.</summary>
+    public static async Task AttachRequiredDocumentsAsync(
+        HttpClient client,
+        string caseId,
+        BusinessType businessType,
+        ApplicantCapacity capacity = ApplicantCapacity.Owner)
+    {
+        var required = DocumentRequirements.For(businessType, capacity)
+            .Where(r => r.Level == RequirementLevel.Required);
+        foreach (var requirement in required)
+        {
+            using var content = new MultipartFormDataContent();
+            var file = new ByteArrayContent("%PDF-1.4 test"u8.ToArray());
+            file.Headers.ContentType = new MediaTypeHeaderValue("application/pdf");
+            content.Add(file, "File", $"{requirement.DocumentType}.pdf");
+            content.Add(new StringContent(requirement.DocumentType.ToString()), "Title");
+            content.Add(new StringContent(requirement.DocumentType.ToString()), "DocumentType");
+            content.Add(new StringContent(caseId), "CaseId");
+            (await client.PostAsync("/api/v1/documents", content)).EnsureSuccessStatusCode();
+        }
     }
 
     private async Task<HttpClient> LoginAsync(string email, string password)

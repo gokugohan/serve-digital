@@ -19,6 +19,7 @@ export const keys = {
   report: (filters?: object) => ["report", filters ?? {}] as const,
   notifications: ["notifications"] as const,
   users: ["users"] as const,
+  activities: (includeInactive?: boolean) => ["activities", { includeInactive: !!includeInactive }] as const,
 };
 
 // ── Dashboard ────────────────────────────────────────────────────────────────
@@ -36,6 +37,8 @@ export type ApplicationFilters = {
   status?: string; // one status or comma-separated list
   searchTerm?: string;
   assignedToUserId?: string;
+  /** Only applications SERVE holds past their processing deadline. */
+  overdue?: boolean;
   page?: number;
   pageSize?: number;
 };
@@ -56,6 +59,14 @@ export const useApplication = (id: string) =>
   useQuery({
     queryKey: keys.application(id),
     queryFn: () => unwrap(api.GET("/api/v1/registration-cases/{id}", { params: { path: { id } } })),
+  });
+
+/** Documents SERVE requires for the application's legal form; refreshed with the application. */
+export const useDocumentChecklist = (id: string) =>
+  useQuery({
+    queryKey: [...keys.application(id), "checklist"],
+    queryFn: () =>
+      unwrap(api.GET("/api/v1/registration-cases/{id}/document-checklist", { params: { path: { id } } })),
   });
 
 /** Invalidates everything an application workflow action can change. */
@@ -200,6 +211,11 @@ export function useRecordActions(id: string) {
   return {
     activate: useMutation({
       mutationFn: () => unwrap(api.POST("/api/v1/business-records/{id}/activate", path)),
+      onSuccess,
+    }),
+    commence: useMutation({
+      mutationFn: (signedBy: string) =>
+        unwrap(api.POST("/api/v1/business-records/{id}/commencement", { ...path, body: { signedBy } })),
       onSuccess,
     }),
     suspend: useMutation({
@@ -376,4 +392,94 @@ export function useUserDirectory() {
   });
   const byId = useMemo(() => new Map((query.data ?? []).map((u) => [u.id, u])), [query.data]);
   return { ...query, byId };
+}
+
+// ── Name reservations (Certificates of Admissibility) ───────────────────────
+
+export type NameReservation = Schemas["NameReservationDto"];
+export type NameFilters = { state?: string; searchTerm?: string; page?: number; pageSize?: number };
+
+export const useNameReservations = (filters: NameFilters, enabled = true) =>
+  useQuery({
+    queryKey: ["names", filters],
+    queryFn: () =>
+      unwrap(
+        api.GET("/api/v1/name-reservations", {
+          params: { query: { pageSize: 20, ...filters, searchTerm: filters.searchTerm || undefined } },
+        }),
+      ),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+
+/** SERVE's public name check: is the name free, and which registered or reserved names resemble it. */
+export function useNameCheck(name: string) {
+  const search = name.trim();
+  return useQuery({
+    queryKey: ["names", "check", search.toLowerCase()],
+    queryFn: () => unwrap(api.GET("/api/v1/public/names", { params: { query: { search } } })),
+    enabled: search.length >= 3,
+    staleTime: 30_000,
+  });
+}
+
+export function useNameActions() {
+  const qc = useQueryClient();
+  const onSuccess = () =>
+    Promise.all([
+      qc.invalidateQueries({ queryKey: ["names"] }),
+      qc.invalidateQueries({ queryKey: ["applications"] }),
+    ]);
+  return {
+    request: useMutation({
+      mutationFn: (body: Schemas["RequestNameReservationRequest"]) =>
+        unwrap(api.POST("/api/v1/name-reservations", { body })),
+      onSuccess,
+    }),
+    approve: useMutation({
+      mutationFn: (id: string) =>
+        unwrap(api.POST("/api/v1/name-reservations/{id}/approve", { params: { path: { id } } })),
+      onSuccess,
+    }),
+    reject: useMutation({
+      mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+        unwrap(api.POST("/api/v1/name-reservations/{id}/reject", { params: { path: { id } }, body: { reason } })),
+      onSuccess,
+    }),
+  };
+}
+
+// ── Activity catalog ─────────────────────────────────────────────────────────
+
+export type Activity = Schemas["ActivityDto"];
+
+export const useActivities = (includeInactive = false) =>
+  useQuery({
+    queryKey: keys.activities(includeInactive),
+    queryFn: () => unwrap(api.GET("/api/v1/activities", { params: { query: { includeInactive } } })),
+    staleTime: 60_000,
+  });
+
+export function useActivityActions() {
+  const qc = useQueryClient();
+  const onSuccess = () => qc.invalidateQueries({ queryKey: ["activities"] });
+  return {
+    create: useMutation({
+      mutationFn: (body: Schemas["CreateActivityRequest"]) => unwrap(api.POST("/api/v1/activities", { body })),
+      onSuccess,
+    }),
+    update: useMutation({
+      mutationFn: ({ id, body }: { id: string; body: Schemas["UpdateActivityRequest"] }) =>
+        unwrap(api.PUT("/api/v1/activities/{id}", { params: { path: { id } }, body })),
+      onSuccess,
+    }),
+    retire: useMutation({
+      mutationFn: (id: string) => unwrap(api.POST("/api/v1/activities/{id}/retire", { params: { path: { id } } })),
+      onSuccess,
+    }),
+    reactivate: useMutation({
+      mutationFn: (id: string) => unwrap(api.POST("/api/v1/activities/{id}/reactivate", { params: { path: { id } } })),
+      onSuccess,
+    }),
+  };
 }

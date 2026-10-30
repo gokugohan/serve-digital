@@ -2,11 +2,12 @@
 
 import { Card, ErrorState, LoadingBlock, PageHeader, Skeleton, UserName } from "@/components/common/Page";
 import { Link, useRouter } from "@/i18n/navigation";
-import { num } from "@/lib/api/client";
+import { num, type Schemas } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
 import { APPLICATION_STATUSES, OPEN_FOR_STAFF, RECORD_STATUSES } from "@/lib/domain";
 import { formatRelative } from "@/lib/format";
 import { useDashboard } from "@/lib/queries";
+import { cn } from "@/utils";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 
@@ -97,6 +98,8 @@ function Overview() {
               </Link>
             ))}
           </div>
+
+          <ProcessingTime processing={data?.processing} loading={isLoading} />
 
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
             {/* Applications by status — single-series bar list, every bar labelled with its value */}
@@ -236,5 +239,54 @@ function ActivityFeed({ events }: { events: AuditEvent[] }) {
         );
       })}
     </ol>
+  );
+}
+
+/** Standing against the legal processing limit of 5 working days (DL 16/2017, art. 25). */
+function ProcessingTime({ processing, loading }: { processing?: Schemas["ProcessingSummaryDto"]; loading: boolean }) {
+  const t = useTranslations("overview.processing");
+  const overdue = num(processing?.overdue);
+  const decided = num(processing?.decidedLast30Days);
+  const onTime = num(processing?.decidedOnTimeLast30Days);
+  const rate = decided > 0 ? Math.round((onTime / decided) * 100) : null;
+
+  return (
+    <Card title={t("title")} description={t("help")}>
+      <dl className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+        <div>
+          <dt className="text-theme-sm text-gray-500 dark:text-gray-400">{t("overdue")}</dt>
+          <dd className="mt-1">
+            {loading ? (
+              <Skeleton className="h-9 w-16" />
+            ) : (
+              <Link
+                href="/applications?tab=overdue"
+                className={cn(
+                  "text-title-sm font-bold tabular-nums hover:underline",
+                  overdue > 0 ? "text-error-600 dark:text-error-400" : "text-gray-800 dark:text-white/90",
+                )}
+              >
+                {overdue}
+              </Link>
+            )}
+          </dd>
+          <p className="mt-1 text-theme-xs text-gray-400">{t("overdueHint")}</p>
+        </div>
+        <div>
+          <dt className="text-theme-sm text-gray-500 dark:text-gray-400">{t("dueSoon")}</dt>
+          <dd className="mt-1 text-title-sm font-bold text-gray-800 tabular-nums dark:text-white/90">
+            {loading ? <Skeleton className="h-9 w-16" /> : num(processing?.dueWithinOneDay)}
+          </dd>
+          <p className="mt-1 text-theme-xs text-gray-400">{t("dueSoonHint")}</p>
+        </div>
+        <div>
+          <dt className="text-theme-sm text-gray-500 dark:text-gray-400">{t("onTime")}</dt>
+          <dd className="mt-1 text-title-sm font-bold text-gray-800 tabular-nums dark:text-white/90">
+            {loading ? <Skeleton className="h-9 w-16" /> : rate === null ? "—" : `${rate}%`}
+          </dd>
+          <p className="mt-1 text-theme-xs text-gray-400">{t("onTimeHint", { onTime, decided })}</p>
+        </div>
+      </dl>
+    </Card>
   );
 }

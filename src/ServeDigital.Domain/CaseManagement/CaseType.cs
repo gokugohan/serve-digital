@@ -12,5 +12,8 @@ public enum CaseType
     Amendment = 2,
 
     /// <summary>Periodic renewal of a registered business.</summary>
-    Renewal = 3
+    Renewal = 3,
+
+    /// <summary>Adding economic activities to a registered business (SERVE form SERVE_F_1-14).</summary>
+    ActivityAddition = 4
 }

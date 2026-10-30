@@ -31,6 +31,8 @@ public class ApplicationDbContext
     public DbSet<BusinessRecord> BusinessRecords => Set<BusinessRecord>();
     public DbSet<BusinessRecordHistory> BusinessRecordHistories => Set<BusinessRecordHistory>();
     public DbSet<BusinessActivity> BusinessActivities => Set<BusinessActivity>();
+    public DbSet<EconomicActivity> EconomicActivities => Set<EconomicActivity>();
+    public DbSet<NameReservation> NameReservations => Set<NameReservation>();
     public DbSet<BusinessRepresentative> BusinessRepresentatives => Set<BusinessRepresentative>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<RegistrationCase> RegistrationCases => Set<RegistrationCase>();
@@ -93,6 +95,10 @@ public class ApplicationDbContext
 
         // Apply all IEntityTypeConfiguration<T> classes in this assembly
         builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+
+        builder.HasSequence<long>(Services.BusinessNumberGenerator.SequenceName, Services.BusinessNumberGenerator.SequenceSchema);
+        builder.HasSequence<long>(Services.BusinessNumberGenerator.CafSequenceName, Services.BusinessNumberGenerator.SequenceSchema);
+        builder.HasSequence<long>(Services.BusinessNumberGenerator.ReceiptSequenceName, Services.BusinessNumberGenerator.SequenceSchema);
 
         // Move Identity tables to the "identity" schema
         builder.Entity<ApplicationUser>().ToTable("Users", "identity");

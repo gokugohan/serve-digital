@@ -2,14 +2,14 @@
 
 import { Card, DetailList, Dialog, EmptyState, ErrorState, LoadingBlock, PageHeader, RecordStatusBadge } from "@/components/common/Page";
 import { useToast } from "@/components/common/Toast";
-import { TextAreaField, TextField } from "@/components/form/Field";
+import { SelectField, TextAreaField, TextField } from "@/components/form/Field";
 import { BusinessTypeChoice } from "@/components/portal/BusinessTypeChoice";
 import Button from "@/components/ui/button/Button";
 import { useRouter } from "@/i18n/navigation";
 import type { Schemas } from "@/lib/api/client";
 import { CHANGEABLE_RECORD_STATUSES } from "@/lib/domain";
 import { formatDate } from "@/lib/format";
-import { useBusinessChanges, useMyBusinesses } from "@/lib/queries";
+import { useActivityCatalog, useBusinessChanges, useMyBusinesses } from "@/lib/queries";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -20,6 +20,7 @@ export default function MyBusinessesPage() {
   const { data, isLoading, error, refetch } = useMyBusinesses();
   const [renewing, setRenewing] = useState<Business | null>(null);
   const [amending, setAmending] = useState<Business | null>(null);
+  const [adding, setAdding] = useState<Business | null>(null);
 
   return (
     <>
@@ -38,18 +39,34 @@ export default function MyBusinessesPage() {
         <ul className="grid gap-4">
           {data.map((b) => (
             <li key={b.id}>
-              <BusinessCard business={b} onRenew={() => setRenewing(b)} onAmend={() => setAmending(b)} />
+              <BusinessCard
+                business={b}
+                onRenew={() => setRenewing(b)}
+                onAmend={() => setAmending(b)}
+                onAddActivity={() => setAdding(b)}
+              />
             </li>
           ))}
         </ul>
       )}
       {renewing && <RenewDialog business={renewing} onClose={() => setRenewing(null)} />}
       {amending && <AmendDialog business={amending} onClose={() => setAmending(null)} />}
+      {adding && <AddActivityDialog business={adding} onClose={() => setAdding(null)} />}
     </>
   );
 }
 
-function BusinessCard({ business: b, onRenew, onAmend }: { business: Business; onRenew: () => void; onAmend: () => void }) {
+function BusinessCard({
+  business: b,
+  onRenew,
+  onAmend,
+  onAddActivity,
+}: {
+  business: Business;
+  onRenew: () => void;
+  onAmend: () => void;
+  onAddActivity: () => void;
+}) {
   const t = useTranslations("businesses");
   const tBiz = useTranslations("businessType");
   const changeable = CHANGEABLE_RECORD_STATUSES.includes(b.status);
@@ -82,7 +99,12 @@ function BusinessCard({ business: b, onRenew, onAmend }: { business: Business; o
             <Button variant="outline" onClick={onAmend}>
               {t("amend")}
             </Button>
+            <Button variant="outline" onClick={onAddActivity}>
+              {t("addActivity")}
+            </Button>
           </div>
+        ) : b.status === "Draft" ? (
+          <p className="text-sm text-gray-700 dark:text-gray-300">{t("collectCertificate")}</p>
         ) : (
           <p className="text-sm text-gray-500 dark:text-gray-400">{t("notChangeable")}</p>
         )}
@@ -176,6 +198,69 @@ function AmendDialog({ business, onClose }: { business: Business; onClose: () =>
       <TextField label={t("newName")} maxLength={200} value={legalName} onChange={setLegalName} />
       <BusinessTypeChoice value={businessType} onChange={setBusinessType} legend={t("newType")} />
       <TextAreaField label={t("reason")} rows={3} maxLength={2000} value={changeReason} onChange={setChangeReason} />
+    </Dialog>
+  );
+}
+
+function AddActivityDialog({ business, onClose }: { business: Business; onClose: () => void }) {
+  const t = useTranslations("businesses");
+  const tCommon = useTranslations("common");
+  const toast = useToast();
+  const router = useRouter();
+  const { addActivities } = useBusinessChanges();
+  const { data: catalog } = useActivityCatalog();
+  const [selected, setSelected] = useState<string[]>([""]);
+  const [notes, setNotes] = useState("");
+  const chosen = selected.filter(Boolean);
+  const options = (catalog ?? []).map((a) => ({ value: a.id, label: `${a.code} — ${a.name}` }));
+
+  const submit = async () => {
+    try {
+      const created = await addActivities.mutateAsync({
+        businessRecordId: business.id,
+        activities: [...new Set(chosen)].map((economicActivityId) => ({ economicActivityId, isPrimary: false })),
+        notes: notes.trim() || null,
+      });
+      toast.success(t("created"));
+      router.push(`/applications/${created.id}`);
+    } catch (e) {
+      toast.error(e);
+    }
+  };
+
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={t("addActivityTitle")}
+      description={t("addActivityBody", { name: business.legalName })}
+      footer={
+        <>
+          <Button variant="outline" onClick={onClose}>
+            {tCommon("cancel")}
+          </Button>
+          <Button onClick={submit} loading={addActivities.isPending} disabled={chosen.length === 0}>
+            {tCommon("continue")}
+          </Button>
+        </>
+      }
+    >
+      {selected.map((value, i) => (
+        <SelectField
+          key={i}
+          label={t("activity", { n: i + 1 })}
+          placeholder={t("chooseActivity")}
+          value={value}
+          onChange={(v) => setSelected(selected.map((s, j) => (j === i ? v : s)))}
+          options={options}
+        />
+      ))}
+      {selected.length < 5 && (
+        <Button size="sm" variant="outline" onClick={() => setSelected([...selected, ""])}>
+          {t("anotherActivity")}
+        </Button>
+      )}
+      <TextAreaField label={t("activityNotes")} optional rows={2} maxLength={2000} value={notes} onChange={setNotes} />
     </Dialog>
   );
 }

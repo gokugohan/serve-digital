@@ -109,7 +109,9 @@ try
         .AddPolicy(Policies.CanManageCases, policy =>
             policy.RequireRole("Administrator", "RegistrationOfficer", "Supervisor"))
         .AddPolicy(Policies.CanAssignCases, policy =>
-            policy.RequireRole("Administrator", "Supervisor"));
+            policy.RequireRole("Administrator", "Supervisor"))
+        .AddPolicy(Policies.CanManageActivities, policy =>
+            policy.RequireRole("Administrator"));
 
     // ------------------------------------------------------------------
     // MVC controllers
@@ -179,6 +181,11 @@ try
     });
 
     var app = builder.Build();
+
+    app.Services.GetRequiredService<IRecurringJobManager>().AddOrUpdate<OverdueApplicationsJob>(
+        OverdueApplicationsJob.JobId,
+        job => job.RunAsync(CancellationToken.None),
+        Cron.Hourly());
 
     // ------------------------------------------------------------------
     // Middleware pipeline
@@ -254,6 +261,11 @@ try
     app.MapControllers();
 
     app.Run();
+}
+catch (HostAbortedException)
+{
+    // Thrown by EF Core design-time tooling (dotnet ef ...) after it has
+    // extracted the services it needs from builder.Build() — not a real failure.
 }
 catch (Exception ex)
 {
