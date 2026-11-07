@@ -48,7 +48,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <div className="relative z-1 flex items-center justify-center">
             <GridShape />
             <div className="flex max-w-sm flex-col items-center text-center">
-              <Image src="/images/logo/auth-logo.svg" alt="" width={231} height={48} className="mb-4" />
+              <Image src="/images/logo/auth-logo.svg" alt="" width={231} height={48} className="mb-4 h-auto" />
               <p className="text-gray-300 dark:text-white/70">{t("tagline")}</p>
               <ul className="mt-10 space-y-4 text-start">
                 {HIGHLIGHTS.map((step) => (

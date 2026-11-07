@@ -90,7 +90,7 @@ export default function SignInScreen({ applicantSignedIn = false }: { applicantS
           <div className="relative z-1 flex items-center justify-center">
             <GridShape />
             <div className="flex max-w-xs flex-col items-center text-center">
-              <Image src="/images/logo/auth-logo.svg" alt="" width={231} height={48} className="mb-4" />
+              <Image src="/images/logo/auth-logo.svg" alt="" width={231} height={48} className="mb-4 h-auto" />
               <p className="text-gray-400 dark:text-white/60">{tApp("tagline")}</p>
             </div>
           </div>
