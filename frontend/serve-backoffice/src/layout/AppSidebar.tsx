@@ -4,33 +4,45 @@ import { useSidebar } from "@/context/SidebarContext";
 import { Link, usePathname } from "@/i18n/navigation";
 import { BellIcon, CheckCircleIcon, DocsIcon, ListIcon, PlusIcon, FolderIcon, GridIcon, HorizontaLDots, PieChartIcon, TaskIcon } from "@/icons";
 import { useAuth } from "@/lib/auth";
-import type { Permission } from "@/lib/domain";
+import { STAGE_QUEUES, type Permission, type StageQueue } from "@/lib/domain";
+import { useStageCount } from "@/lib/queries";
 import { cn } from "@/utils";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 
 type NavItem = {
   key: string;
   path: string;
   icon: React.ReactNode;
   permission?: Permission;
+  /** Position in the registration workflow; unnumbered items are tools, not steps. */
+  step?: number;
+  /** Queue pages show how many cases are waiting at this stage. */
+  queue?: StageQueue;
 };
 
 const groups: { key: string; items: NavItem[] }[] = [
   {
-    key: "work",
+    key: "overview",
+    items: [{ key: "overview", path: "/", icon: <GridIcon />, permission: "viewReports" }],
+  },
+  {
+    key: "workflow",
     items: [
-      { key: "overview", path: "/", icon: <GridIcon />, permission: "viewReports" },
-      { key: "names", path: "/names", icon: <CheckCircleIcon />, permission: "manageApplications" },
-      { key: "newRegistration", path: "/applications/new", icon: <PlusIcon />, permission: "manageApplications" },
-      { key: "applications", path: "/applications", icon: <TaskIcon />, permission: "manageApplications" },
-      { key: "register", path: "/register", icon: <FolderIcon />, permission: "viewRegister" },
-      { key: "documents", path: "/documents", icon: <DocsIcon />, permission: "viewRegister" },
+      { key: "names", path: "/names", icon: <CheckCircleIcon />, permission: "manageApplications", step: 1 },
+      { key: "newRegistration", path: "/applications/new", icon: <PlusIcon />, permission: "manageApplications", step: 2 },
+      { key: "intake", path: "/applications?tab=intake", icon: <TaskIcon />, permission: "manageApplications", step: 3, queue: "intake" },
+      { key: "review", path: "/applications?tab=review", icon: <TaskIcon />, permission: "manageApplications", step: 4, queue: "review" },
+      { key: "decision", path: "/applications?tab=decision", icon: <TaskIcon />, permission: "manageApplications", step: 5, queue: "decision" },
+      { key: "register", path: "/register", icon: <FolderIcon />, permission: "viewRegister", step: 6 },
     ],
   },
   {
-    key: "oversight",
+    key: "tools",
     items: [
+      { key: "applications", path: "/applications", icon: <TaskIcon />, permission: "manageApplications" },
+      { key: "documents", path: "/documents", icon: <DocsIcon />, permission: "viewRegister" },
       { key: "reports", path: "/reports", icon: <PieChartIcon />, permission: "viewReports" },
       { key: "notifications", path: "/notifications", icon: <BellIcon /> },
     ],
@@ -41,6 +53,17 @@ const groups: { key: string; items: NavItem[] }[] = [
   },
 ];
 
+/** Waiting-case count for a workflow stage; renders nothing until it loads or while the stage is empty. */
+function StageCount({ queue }: { queue: StageQueue }) {
+  const { data } = useStageCount(STAGE_QUEUES[queue]);
+  if (!data) return null;
+  return (
+    <span className="ms-auto rounded-full bg-brand-50 px-2 py-0.5 text-theme-xs font-medium text-brand-600 dark:bg-brand-500/15 dark:text-brand-400">
+      {data}
+    </span>
+  );
+}
+
 const AppSidebar: React.FC = () => {
   const { isExpanded, isMobileOpen, isHovered, setIsHovered } = useSidebar();
   const pathname = usePathname();
@@ -49,12 +72,16 @@ const AppSidebar: React.FC = () => {
   const { can } = useAuth();
   const showText = isExpanded || isHovered || isMobileOpen;
 
-  const isActive = (path: string) =>
-    path === "/"
-      ? pathname === "/"
-      : path === "/applications"
-        ? pathname.startsWith(path) && !pathname.startsWith("/applications/new")
-        : pathname.startsWith(path);
+  const searchParams = useSearchParams();
+  const tab = searchParams.get("tab");
+
+  const isActive = (item: NavItem) => {
+    if (item.queue) return pathname.startsWith("/applications") && tab === item.queue;
+    if (item.path === "/") return pathname === "/";
+    if (item.path === "/applications")
+      return pathname.startsWith("/applications") && !pathname.startsWith("/applications/new") && !(tab && tab in STAGE_QUEUES);
+    return pathname.startsWith(item.path);
+  };
 
   return (
     <aside
@@ -104,23 +131,38 @@ const AppSidebar: React.FC = () => {
               </h2>
               <ul className="flex flex-col gap-1">
                 {items.map((item) => {
-                  const active = isActive(item.path);
+                  const active = isActive(item);
                   return (
                     <li key={item.key}>
                       <Link
                         href={item.path}
                         aria-current={active ? "page" : undefined}
-                        title={!showText ? t(item.key) : undefined}
+                        title={!showText ? (item.step ? `${item.step}. ${t(item.key)}` : t(item.key)) : undefined}
                         className={cn(
                           "group menu-item",
                           active ? "menu-item-active" : "menu-item-inactive",
                           !showText && "xl:justify-center",
                         )}
                       >
-                        <span className={active ? "menu-item-icon-active" : "menu-item-icon-inactive"}>
-                          {item.icon}
-                        </span>
+                        {item.step ? (
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "flex size-6 shrink-0 items-center justify-center rounded-full border text-theme-xs font-semibold",
+                              active
+                                ? "border-brand-500 bg-brand-500 text-white"
+                                : "border-gray-300 text-gray-500 dark:border-gray-700 dark:text-gray-400",
+                            )}
+                          >
+                            {item.step}
+                          </span>
+                        ) : (
+                          <span className={active ? "menu-item-icon-active" : "menu-item-icon-inactive"}>
+                            {item.icon}
+                          </span>
+                        )}
                         {showText && <span className="menu-item-text">{t(item.key)}</span>}
+                        {showText && item.queue && <StageCount queue={item.queue} />}
                       </Link>
                     </li>
                   );

@@ -9,6 +9,7 @@ import {
   LoadingBlock,
   PageHeader,
 } from "@/components/common/Page";
+import { StepTitle } from "@/components/common/StepTitle";
 import { useToast } from "@/components/common/Toast";
 import { BusinessTypeChoice } from "@/components/portal/BusinessTypeChoice";
 import { ApplicationDocuments } from "@/components/portal/ApplicationDocuments";
@@ -74,14 +75,21 @@ export default function ApplicationPage({ params }: { params: Promise<{ id: stri
         <StatusPanel application={app} />
         <DetailsCard application={app} />
         {app.caseType === "NewRegistration" && (
-          <Card title={t("checklist.title")} description={t("checklist.help")}>
+          <Card
+            title={<StepTitle step={2}>{t("checklist.title")}</StepTitle>}
+            description={t("checklist.help")}
+          >
             <DocumentChecklist caseId={app.id} businessType={app.businessType} />
           </Card>
         )}
-        <Card title={t("documents")} description={editable ? t("documentsLead") : t("documentsLocked")} bodyClassName="p-0">
+        <Card
+          title={<StepTitle step={app.caseType === "NewRegistration" ? 3 : 2}>{t("documents")}</StepTitle>}
+          description={editable ? t("documentsLead") : t("documentsLocked")}
+          bodyClassName="p-0"
+        >
           <ApplicationDocuments caseId={app.id} editable={editable} />
         </Card>
-        {editable && <SubmitBar application={app} />}
+        {editable && <SubmitBar application={app} step={app.caseType === "NewRegistration" ? 4 : 3} />}
         <ProgressCard application={app} />
       </div>
     </>
@@ -168,7 +176,7 @@ function DetailsCard({ application: app }: { application: Application }) {
 
   return (
     <Card
-      title={t("details")}
+      title={<StepTitle step={1}>{t("details")}</StepTitle>}
       actions={
         canEdit && (
           <Button
@@ -239,7 +247,7 @@ function DetailsCard({ application: app }: { application: Application }) {
   );
 }
 
-function SubmitBar({ application: app }: { application: Application }) {
+function SubmitBar({ application: app, step }: { application: Application; step: number }) {
   const t = useTranslations("application");
   const tCommon = useTranslations("common");
   const toast = useToast();
@@ -270,6 +278,10 @@ function SubmitBar({ application: app }: { application: Application }) {
   return (
     <div className="flex flex-col gap-3 rounded-2xl border border-brand-200 bg-brand-25 p-5 sm:flex-row sm:items-center sm:justify-between dark:border-brand-500/30 dark:bg-brand-500/5">
       <p className="text-sm text-gray-700 dark:text-gray-300">
+        <StepTitle step={step}>
+          <strong className="font-semibold text-gray-800 dark:text-white/90">{t("submitStep")}</strong>
+        </StepTitle>
+        <span className="mt-2 block">
         {needsCertificate ? (
           <>
             {t("needCertificate")}{" "}
@@ -286,6 +298,7 @@ function SubmitBar({ application: app }: { application: Application }) {
         ) : (
           t("submitBody")
         )}
+        </span>
       </p>
       <Button onClick={() => setConfirming(true)} className="shrink-0" disabled={needsCertificate || needsDocuments}>
         {label}

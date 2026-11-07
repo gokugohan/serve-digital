@@ -17,14 +17,14 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { num, type Schemas } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
 import { DeadlineBadge } from "@/components/applications/DeadlineBadge";
-import { APPLICATION_STATUSES, OPEN_FOR_STAFF } from "@/lib/domain";
+import { APPLICATION_STATUSES, OPEN_FOR_STAFF, STAGE_QUEUES } from "@/lib/domain";
 import { formatDate } from "@/lib/format";
 import { useApplications, type ApplicationFilters } from "@/lib/queries";
 import { useUrlState } from "@/lib/useUrlState";
 import { useTranslations } from "next-intl";
 import { Suspense, useEffect, useState } from "react";
 
-type Tab = "needsAction" | "overdue" | "drafts" | "mine" | "returned" | "decided" | "all";
+type Tab = "needsAction" | "intake" | "review" | "decision" | "overdue" | "drafts" | "mine" | "returned" | "decided" | "all";
 const PAGE_SIZE = 20;
 
 export default function ApplicationsPage() {
@@ -62,6 +62,7 @@ function Applications() {
 
   const filters: ApplicationFilters = { page, pageSize: PAGE_SIZE, searchTerm: state.q };
   if (tab === "needsAction") filters.status = OPEN_FOR_STAFF.join(",");
+  if (tab === "intake" || tab === "review" || tab === "decision") filters.status = STAGE_QUEUES[tab];
   if (tab === "overdue") filters.overdue = true;
   if (tab === "drafts") filters.status = "Draft";
   if (tab === "mine") filters.assignedToUserId = user?.userId;
@@ -157,6 +158,9 @@ function Applications() {
             onChange={(v) => setState({ tab: v, status: "" })}
             tabs={[
               { value: "needsAction", label: t("tabs.needsAction") },
+              { value: "intake", label: t("tabs.intake") },
+              { value: "review", label: t("tabs.review") },
+              { value: "decision", label: t("tabs.decision") },
               { value: "overdue", label: t("tabs.overdue") },
               { value: "drafts", label: t("tabs.drafts") },
               { value: "mine", label: t("tabs.mine") },
@@ -210,6 +214,8 @@ function Applications() {
                       ? t("emptyOverdue")
                       : tab === "drafts"
                         ? t("emptyDrafts")
+                        : tab === "intake" || tab === "review" || tab === "decision"
+                          ? t("emptyStage")
                         : t("empty")
               }
             />

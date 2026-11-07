@@ -14,10 +14,25 @@ import Image from "next/image";
 import { useState } from "react";
 
 const NAV = [
-  { key: "names", href: "/names" },
-  { key: "applications", href: "/applications" },
-  { key: "businesses", href: "/businesses" },
+  { key: "names", href: "/names", step: 1 },
+  { key: "applications", href: "/applications", step: 2 },
+  { key: "businesses", href: "/businesses", step: 3 },
 ] as const;
+
+/** Small numbered marker showing the item's place in the applicant journey. */
+function StepNumber({ n, active }: { n: number; active: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "me-2 inline-flex size-5 items-center justify-center rounded-full border text-theme-xs font-semibold",
+        active ? "border-brand-500 bg-brand-500 text-white" : "border-gray-300 text-gray-500 dark:border-gray-600 dark:text-gray-400",
+      )}
+    >
+      {n}
+    </span>
+  );
+}
 
 /** Public-facing layout: top navigation, content column, footer. */
 export default function PortalShell({ children }: { children: React.ReactNode }) {
@@ -84,6 +99,7 @@ function PortalHeader() {
                       : "text-gray-600 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5",
                   )}
                 >
+                  <StepNumber n={item.step} active={active} />
                   {t(item.key)}
                 </Link>
               );
@@ -139,8 +155,9 @@ function PortalHeader() {
                 <Link
                   href={item.href}
                   aria-current={pathname.startsWith(item.href) ? "page" : undefined}
-                  className="block rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"
+                  className="flex items-center rounded-lg px-3 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-100 dark:text-gray-300 dark:hover:bg-white/5"
                 >
+                  {"step" in item && <StepNumber n={item.step} active={pathname.startsWith(item.href)} />}
                   {t(item.key)}
                 </Link>
               </li>

@@ -55,6 +55,19 @@ export const useApplications = (filters: ApplicationFilters) =>
     placeholderData: keepPreviousData,
   });
 
+/** Number of cases in a set of statuses, for the sidebar's per-stage badges. */
+export const useStageCount = (status: string, enabled = true) =>
+  useQuery({
+    queryKey: keys.applications({ stageCount: status }),
+    queryFn: async () =>
+      Number(
+        (await unwrap(api.GET("/api/v1/registration-cases", { params: { query: { page: 1, pageSize: 1, status } } })))
+          .totalCount ?? 0,
+      ),
+    enabled,
+    refetchInterval: 60_000,
+  });
+
 export const useApplication = (id: string) =>
   useQuery({
     queryKey: keys.application(id),

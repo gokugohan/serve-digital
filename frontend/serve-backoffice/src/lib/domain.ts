@@ -62,6 +62,14 @@ export const OPEN_FOR_STAFF: ApplicationStatus[] = [
   "AwaitingDecision",
 ];
 
+/** Workflow queues shown as numbered stages in the sidebar, each a set of case statuses. */
+export const STAGE_QUEUES = {
+  intake: "Submitted,CompletenessCheck",
+  review: "InReview",
+  decision: "AwaitingDecision",
+} as const;
+export type StageQueue = keyof typeof STAGE_QUEUES;
+
 export const APPLICATION_TYPES = ["NewRegistration", "Amendment", "Renewal", "ActivityAddition"] as const;
 
 // ── Business register (backend: BusinessRecord / BusinessStatus) ─────────────

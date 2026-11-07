@@ -33,13 +33,16 @@
   },
   "nav": {
     "groups": {
-      "work": "Work",
+      "overview": "Overview",
+      "workflow": "Workflow",
+      "tools": "Tools",
       "oversight": "Oversight",
-      "system": "System"
+      "system": "System",
+      "work": "Work"
     },
     "overview": "Overview",
-    "applications": "Applications",
-    "register": "Business register",
+    "applications": "All applications",
+    "register": "Register and certificates",
     "activities": "Activities",
     "documents": "Documents",
     "reports": "Reports",
@@ -48,8 +51,11 @@
     "toggleSidebar": "Toggle sidebar",
     "skipToContent": "Skip to content",
     "toggleTheme": "Switch light / dark mode",
-    "newRegistration": "New registration",
-    "names": "Name requests"
+    "newRegistration": "New application",
+    "names": "Name check",
+    "intake": "Intake and completeness",
+    "review": "Review",
+    "decision": "Decision"
   },
   "auth": {
     "title": "Sign in",
@@ -219,6 +225,9 @@
     "subtitle": "Every application to SERVE: new registrations, amendments and renewals.",
     "tabs": {
       "needsAction": "Needs action",
+      "intake": "Intake",
+      "review": "In review",
+      "decision": "Awaiting decision",
       "mine": "Assigned to me",
       "returned": "With applicant",
       "decided": "Decided",
@@ -245,7 +254,8 @@
     "emptyNeedsAction": "Nothing is waiting for action. New submissions will appear here.",
     "newRegistration": "New registration",
     "emptyDrafts": "No draft applications. Start a new registration for an applicant at the counter.",
-    "emptyOverdue": "Nothing is overdue. Every application SERVE holds is within the 5-working-day limit."
+    "emptyOverdue": "Nothing is overdue. Every application SERVE holds is within the 5-working-day limit.",
+    "emptyStage": "Nothing is waiting at this stage."
   },
   "application": {
     "back": "All applications",

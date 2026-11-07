@@ -24,7 +24,7 @@
     "notFound": "We could not find this page or item."
   },
   "nav": {
-    "applications": "My applications",
+    "applications": "Application",
     "businesses": "My businesses",
     "notifications": "Notifications",
     "menu": "Menu",
@@ -34,7 +34,7 @@
     "signIn": "Sign in",
     "createAccount": "Create account",
     "signOut": "Sign out",
-    "names": "Business names"
+    "names": "Name check"
   },
   "home": {
     "title": "Register your business with SERVE",
@@ -278,7 +278,8 @@
     "collectionDue": "Ready for collection from",
     "requestedActivities": "Activities to add",
     "needDocuments": "Upload the required documents before you submit: {items}.",
-    "needAnyDocument": "Upload at least one supporting document before you submit."
+    "needAnyDocument": "Upload at least one supporting document before you submit.",
+    "submitStep": "Review and submit"
   },
   "businesses": {
     "title": "My businesses",
