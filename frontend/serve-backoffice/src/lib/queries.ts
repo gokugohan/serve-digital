@@ -372,6 +372,24 @@ export function useIssueCertificate() {
   };
 }
 
+// ── Fee receipt ──────────────────────────────────────────────────────────────
+
+export const useFeeSchedule = () =>
+  useQuery({
+    queryKey: ["fee-schedule"],
+    queryFn: () => unwrap(api.GET("/api/v1/fee-schedule")),
+    staleTime: Infinity,
+  });
+
+export function useIssueFeeReceipt() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ caseId, body }: { caseId: string; body: Schemas["IssueFeeReceiptRequest"] }) =>
+      unwrap(api.POST("/api/v1/registration-cases/{caseId}/fee-receipt", { params: { path: { caseId } }, body })),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["documents"] }),
+  });
+}
+
 // ── Reports ──────────────────────────────────────────────────────────────────
 
 export type ReportFilters = {

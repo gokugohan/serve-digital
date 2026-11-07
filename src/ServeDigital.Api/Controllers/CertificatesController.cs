@@ -20,11 +20,16 @@ public class CertificatesController : ControllerBase
 {
     private readonly IssueCertificateHandler _handler;
     private readonly GetApplicationFormHandler _formHandler;
+    private readonly IssueFeeReceiptHandler _receiptHandler;
 
-    public CertificatesController(IssueCertificateHandler handler, GetApplicationFormHandler formHandler)
+    public CertificatesController(
+        IssueCertificateHandler handler,
+        GetApplicationFormHandler formHandler,
+        IssueFeeReceiptHandler receiptHandler)
     {
         _handler = handler;
         _formHandler = formHandler;
+        _receiptHandler = receiptHandler;
     }
 
     /// <summary>The application form SERVE_F_1-3, filled in from the captured application, as a PDF to print and sign.</summary>
@@ -75,6 +80,38 @@ public class CertificatesController : ControllerBase
     public Task<IActionResult> IssueEndorsement(Guid caseId, CancellationToken cancellationToken = default) =>
         Issue(() => _handler.HandleAsync(new IssueEndorsementCommand(caseId, GetCurrentUserId()), cancellationToken));
 
+    /// <summary>The standard fee schedule, so the front end can pre-fill lines.</summary>
+    [HttpGet("fee-schedule")]
+    [Authorize(Policy = Policies.CanManageCases)]
+    [ProducesResponseType(typeof(IEnumerable<FeeScheduleItemDto>), StatusCodes.Status200OK)]
+    public IActionResult FeeSchedule() =>
+        Ok(ServeDigital.Infrastructure.Certificates.QuestPdfCertificateRenderer.FeeSchedule
+            .Select(f => new FeeScheduleItemDto(f.DescriptionPt, f.DescriptionTt, f.DescriptionEn, f.Amount)));
+
+    /// <summary>Issues a fee receipt for an application. The caller supplies the line items and amounts.</summary>
+    [HttpPost("registration-cases/{caseId:guid}/fee-receipt")]
+    [Authorize(Policy = Policies.CanManageCases)]
+    [ProducesResponseType(typeof(IssuedFeeReceiptResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> IssueFeeReceipt(Guid caseId, [FromBody] IssueFeeReceiptRequest request, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var lines = request.Lines.Select(l => new FeeLineItem(l.Description, l.Amount)).ToList();
+            var command = new IssueFeeReceiptCommand(caseId, request.PayerName, lines, request.PaymentMethod, GetCurrentUserId());
+            return Ok(await _receiptHandler.HandleAsync(command, cancellationToken));
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { error = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
     private async Task<IActionResult> Issue(Func<Task<IssuedCertificateResult>> issue)
     {
         try
@@ -97,3 +134,9 @@ public class CertificatesController : ControllerBase
         return Guid.TryParse(idStr, out var id) ? id : Guid.Empty;
     }
 }
+
+public sealed record FeeScheduleItemDto(string DescriptionPt, string DescriptionTt, string DescriptionEn, decimal Amount);
+
+public sealed record IssueFeeReceiptLineDto(string Description, decimal Amount);
+
+public sealed record IssueFeeReceiptRequest(string PayerName, IReadOnlyList<IssueFeeReceiptLineDto> Lines, string PaymentMethod);

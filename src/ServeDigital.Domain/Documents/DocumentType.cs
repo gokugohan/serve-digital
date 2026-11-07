@@ -51,6 +51,9 @@ public enum DocumentType
     /// <summary>Autorização para Exercício de Atividade Económica (Decree-Law 34/2017).</summary>
     ActivityAuthorization = 16,
 
+    /// <summary>Recibo de Emolumentos: the fee receipt SERVE issues when collecting payment for a service.</summary>
+    FeeReceipt = 17,
+
     /// <summary>General supporting documentation or evidentiary attachment.</summary>
     SupportingDocument = 6,
 
@@ -65,5 +68,6 @@ public static class DocumentTypes
         DocumentType.ProvisionalRegistrationCertificate or
         DocumentType.RegistrationCertificate or
         DocumentType.Endorsement or
-        DocumentType.ActivityAuthorization;
+        DocumentType.ActivityAuthorization or
+        DocumentType.FeeReceipt;
 }

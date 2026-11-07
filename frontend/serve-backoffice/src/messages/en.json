@@ -442,6 +442,30 @@
       "title": "Registration certificate",
       "help": "Issue the Certidão do Registo Comercial from the business record when the owner collects it.",
       "action": "Open the business record"
+    },
+    "feeReceipt": {
+      "title": "Fee receipt",
+      "help": "Issue a Recibo de Emolumentos for the fees collected with this application.",
+      "open": "Issue fee receipt",
+      "payerName": "Payer name",
+      "payerNameHelp": "The name of the person paying the fee.",
+      "paymentMethod": "Payment method",
+      "addLine": "Add line",
+      "removeLine": "Remove",
+      "description": "Description",
+      "amount": "Amount (USD)",
+      "total": "Total",
+      "submit": "Issue receipt",
+      "cancel": "Cancel",
+      "confirmTitle": "Issue fee receipt?",
+      "confirmBody": "This issues an official SERVE, I.P. fee receipt for {total} USD. The receipt is numbered and archived under Documents.",
+      "done": "Fee receipt {number} issued. Download it from Documents.",
+      "paymentMethods": {
+        "Cash": "Cash",
+        "BankTransfer": "Bank transfer (BNCTL)",
+        "BankDeposit": "Bank deposit",
+        "Check": "Cheque"
+      }
     }
   },
   "register": {

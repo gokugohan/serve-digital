@@ -12,7 +12,9 @@ import {
   useApplicationActions,
   useDocumentChecklist,
   useDocuments,
+  useFeeSchedule,
   useIssueCertificate,
+  useIssueFeeReceipt,
   useUserDirectory,
 } from "@/lib/queries";
 import { useTranslations } from "next-intl";
@@ -53,10 +55,11 @@ export default function ActionPanel({ application }: { application: Application 
     can("manageApplications") && approved && ENDORSED_CASE_TYPES.includes(application.caseType) && !!application.businessRecordId;
   const registrationIssued = approved && application.caseType === "NewRegistration" && !!application.businessRecordId;
 
+  const canReceipt = can("manageApplications") && s !== "Draft";
   const roleBlocked = s === "AwaitingDecision" && !can("recordDecisions");
   const dutyBlocked = s === "AwaitingDecision" && can("recordDecisions") && ownWork;
   const nothing =
-    !canSubmit && !canAssign && !canCompleteness && !canReview && !canCorrect && !canDecide && !canEndorse && !registrationIssued;
+    !canSubmit && !canAssign && !canCompleteness && !canReview && !canCorrect && !canDecide && !canEndorse && !registrationIssued && !canReceipt;
 
   return (
     <div className="space-y-6">
@@ -78,6 +81,7 @@ export default function ActionPanel({ application }: { application: Application 
       {canAssign && <AssignStep application={application} />}
       {canEndorse && <EndorsementStep application={application} />}
       {registrationIssued && <RegistrationCertificateStep businessRecordId={application.businessRecordId!} />}
+      {canReceipt && <FeeReceiptStep application={application} />}
       {canCertificate && <CertificateStep application={application} />}
     </div>
   );
@@ -574,6 +578,167 @@ function RegistrationCertificateStep({ businessRecordId }: { businessRecordId: s
         {t("action")}
       </Link>
     </div>
+  );
+}
+
+const PAYMENT_METHODS = ["Cash", "BankTransfer", "BankDeposit", "Check"] as const;
+
+type FeeLine = { description: string; amount: string };
+
+function FeeReceiptStep({ application }: { application: Application }) {
+  const t = useTranslations("application.feeReceipt");
+  const tCommon = useTranslations("common");
+  const toast = useToast();
+  const { data: schedule } = useFeeSchedule();
+  const issue = useIssueFeeReceipt();
+  const [open, setOpen] = useState(false);
+  const [payerName, setPayerName] = useState("");
+  const [method, setMethod] = useState<string>("Cash");
+  const [lines, setLines] = useState<FeeLine[]>([{ description: "", amount: "" }]);
+  const [confirming, setConfirming] = useState(false);
+
+  const parsedTotal = lines.reduce((sum, l) => sum + (parseFloat(l.amount) || 0), 0);
+  const valid =
+    payerName.trim() &&
+    lines.length > 0 &&
+    lines.every((l) => l.description.trim() && parseFloat(l.amount) > 0) &&
+    parsedTotal > 0;
+
+  const updateLine = (i: number, patch: Partial<FeeLine>) =>
+    setLines((list) => list.map((l, j) => (j === i ? { ...l, ...patch } : l)));
+
+  const addFromSchedule = (idx: number) => {
+    if (!schedule) return;
+    const item = schedule[idx];
+    if (!item) return;
+    setLines((list) => [...list, { description: item.descriptionEn, amount: item.amount.toString() }]);
+  };
+
+  const run = async () => {
+    try {
+      const result = await issue.mutateAsync({
+        caseId: application.id,
+        body: {
+          payerName: payerName.trim(),
+          paymentMethod: method,
+          lines: lines.map((l) => ({ description: l.description.trim(), amount: parseFloat(l.amount) })),
+        },
+      });
+      toast.success(t("done", { number: result.receiptNumber }));
+      setConfirming(false);
+      setOpen(false);
+      setPayerName("");
+      setLines([{ description: "", amount: "" }]);
+    } catch (e) {
+      setConfirming(false);
+      toast.error(e);
+    }
+  };
+
+  if (!open) {
+    return (
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-gray-200 bg-white px-5 py-4 dark:border-gray-800 dark:bg-white/3">
+        <div>
+          <p className="text-sm font-semibold text-gray-800 dark:text-white/90">{t("title")}</p>
+          <p className="text-theme-sm text-gray-500 dark:text-gray-400">{t("help")}</p>
+        </div>
+        <Button variant="outline" onClick={() => setOpen(true)}>
+          {t("open")}
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <StepCard title={t("title")} help={t("help")}>
+      <TextField label={t("payerName")} maxLength={200} value={payerName} onChange={setPayerName} />
+
+      {lines.map((line, i) => (
+        <div key={i} className="flex gap-3 items-end">
+          <div className="flex-1">
+            <TextField
+              label={i === 0 ? t("description") : undefined}
+              maxLength={300}
+              value={line.description}
+              onChange={(v) => updateLine(i, { description: v })}
+            />
+          </div>
+          <div className="w-32">
+            <TextField
+              label={i === 0 ? t("amount") : undefined}
+              maxLength={12}
+              value={line.amount}
+              onChange={(v) => updateLine(i, { amount: v })}
+            />
+          </div>
+          {lines.length > 1 && (
+            <Button
+              size="sm"
+              variant="ghost"
+              className="mb-1"
+              onClick={() => setLines((list) => list.filter((_, j) => j !== i))}
+            >
+              {t("removeLine")}
+            </Button>
+          )}
+        </div>
+      ))}
+
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" variant="outline" onClick={() => setLines((list) => [...list, { description: "", amount: "" }])}>
+          {t("addLine")}
+        </Button>
+        {schedule && (
+          <SelectField
+            label=""
+            className="min-w-[200px]"
+            placeholder="Add from fee schedule…"
+            value=""
+            onChange={(v) => {
+              if (v) addFromSchedule(Number(v));
+            }}
+            options={schedule.map((s, i) => ({ value: String(i), label: `${s.descriptionEn} — $${s.amount}` }))}
+          />
+        )}
+      </div>
+
+      <div className="flex items-center gap-4 border-t border-gray-200 pt-4 dark:border-gray-700">
+        <span className="text-sm font-semibold">{t("total")}: ${parsedTotal.toFixed(2)}</span>
+      </div>
+
+      <SelectField
+        label={t("paymentMethod")}
+        value={method}
+        onChange={setMethod}
+        options={PAYMENT_METHODS.map((m) => ({ value: m, label: t(`paymentMethods.${m}`) }))}
+      />
+
+      <div className="flex flex-wrap gap-2">
+        <Button onClick={() => setConfirming(true)} disabled={!valid}>
+          {t("submit")}
+        </Button>
+        <Button variant="ghost" onClick={() => setOpen(false)}>
+          {tCommon("cancel")}
+        </Button>
+      </div>
+
+      <Dialog
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        title={t("confirmTitle")}
+        description={t("confirmBody", { total: parsedTotal.toFixed(2) })}
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setConfirming(false)}>
+              {tCommon("cancel")}
+            </Button>
+            <Button onClick={run} loading={issue.isPending}>
+              {t("submit")}
+            </Button>
+          </>
+        }
+      />
+    </StepCard>
   );
 }
 

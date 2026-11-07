@@ -13,4 +13,6 @@ public interface ICertificateRenderer
     byte[] RenderEndorsement(EndorsementData data);
 
     byte[] RenderActivityAuthorization(ActivityAuthorizationData data);
+
+    byte[] RenderFeeReceipt(FeeReceiptData data);
 }

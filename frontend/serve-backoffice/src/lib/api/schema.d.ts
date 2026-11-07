@@ -1651,6 +1651,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/fee-schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["FeeScheduleItemDto"][];
+                        "application/json": components["schemas"]["FeeScheduleItemDto"][];
+                        "text/json": components["schemas"]["FeeScheduleItemDto"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/registration-cases/{caseId}/fee-receipt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    caseId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["IssueFeeReceiptRequest"];
+                    "text/json": components["schemas"]["IssueFeeReceiptRequest"];
+                    "application/*+json": components["schemas"]["IssueFeeReceiptRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["IssuedFeeReceiptResult"];
+                        "application/json": components["schemas"]["IssuedFeeReceiptResult"];
+                        "text/json": components["schemas"]["IssuedFeeReceiptResult"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dashboard/summary": {
         parameters: {
             query?: never;
@@ -4201,6 +4305,13 @@ export interface components {
             tag?: components["schemas"]["StringSegment"];
             isWeak?: boolean;
         };
+        FeeScheduleItemDto: {
+            descriptionPt: string;
+            descriptionTt: string;
+            descriptionEn: string;
+            /** Format: double */
+            amount: number | string;
+        };
         FileContentResult: {
             /** Format: byte */
             fileContents?: string;
@@ -4273,6 +4384,22 @@ export interface components {
             /** Format: uuid */
             documentId: string;
             fileName: string;
+        };
+        IssuedFeeReceiptResult: {
+            /** Format: uuid */
+            documentId: string;
+            fileName: string;
+            receiptNumber: string;
+        };
+        IssueFeeReceiptLineDto: {
+            description: string;
+            /** Format: double */
+            amount: number | string;
+        };
+        IssueFeeReceiptRequest: {
+            payerName: string;
+            lines: components["schemas"]["IssueFeeReceiptLineDto"][];
+            paymentMethod: string;
         };
         LegacyListInfo: {
             key: string;
