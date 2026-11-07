@@ -934,7 +934,7 @@
       "choose": "Choose a list",
       "button": "Load data",
       "confirmTitle": "Load {label}?",
-      "confirmBody": "This adds up to {count} businesses, with their partners or owners, to the register as active. Businesses already loaded are skipped.",
+      "confirmBody": "This adds up to {count} businesses, with their partners or owners, to the register as active, each with a new business number (NUE). Businesses already loaded are skipped.",
       "confirm": "Load",
       "done": "{inserted} added, {skipped} already in the register ({seconds}s).",
       "status": "Lists on this server",

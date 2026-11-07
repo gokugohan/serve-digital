@@ -147,6 +147,15 @@ INSERT INTO registry."BusinessRepresentatives" ("Id","BusinessRecordId","FullNam
 INSERT INTO registry."BusinessRecordHistories" ("Id","BusinessRecordId","FieldName","OldValue","NewValue","ChangedByUserId","ChangedAtUtc","ChangeReason")
   SELECT gen_random_uuid(), l.id, 'LegacyImport', NULL, l.key, a.id, now(), l.note
   FROM _li l CROSS JOIN LATERAL {ACTOR} a;
+-- Every loaded business gets an NUE from the same sequence new approvals use (oldest registration first).
+-- This also backfills businesses loaded earlier without one.
+UPDATE registry."BusinessRecords" b
+  SET "BusinessNumber" = 'TL-' || lpad(nextval('registry."NueSequence"')::text, 8, '0')
+  FROM (SELECT b2."Id" FROM registry."BusinessRecords" b2
+        WHERE b2."BusinessNumber" IS NULL
+          AND EXISTS (SELECT 1 FROM registry."BusinessRecordHistories" h WHERE h."BusinessRecordId" = b2."Id" AND h."FieldName" = 'LegacyImport')
+        ORDER BY b2."CreatedAtUtc", b2."Id") n
+  WHERE b."Id" = n."Id";
 DROP TABLE _li;"""
 
 for stem, (key, btype, label) in LISTS.items():
