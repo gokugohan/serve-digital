@@ -111,6 +111,8 @@ try
         .AddPolicy(Policies.CanAssignCases, policy =>
             policy.RequireRole("Administrator", "Supervisor"))
         .AddPolicy(Policies.CanManageActivities, policy =>
+            policy.RequireRole("Administrator"))
+        .AddPolicy(Policies.CanManageConfiguration, policy =>
             policy.RequireRole("Administrator"));
 
     // ------------------------------------------------------------------

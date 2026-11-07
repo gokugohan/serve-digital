@@ -535,3 +535,26 @@ export function useActivityActions() {
     }),
   };
 }
+
+// -- Configuration: load the existing register ---------------------------------
+
+export const useLegacyLists = (enabled = true) =>
+  useQuery({
+    queryKey: ["legacy-import"],
+    queryFn: () => unwrap(api.GET("/api/v1/admin/legacy-import")),
+    enabled,
+  });
+
+export function useLoadLegacyList() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (key: string) =>
+      unwrap(api.POST("/api/v1/admin/legacy-import/{key}/load", { params: { path: { key } } })),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ["legacy-import"] }),
+        qc.invalidateQueries({ queryKey: ["records"] }),
+        qc.invalidateQueries({ queryKey: keys.dashboard }),
+      ]),
+  });
+}

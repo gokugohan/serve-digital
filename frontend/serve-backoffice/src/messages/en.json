@@ -55,7 +55,8 @@
     "names": "Name check",
     "intake": "Intake and completeness",
     "review": "Review",
-    "decision": "Decision"
+    "decision": "Decision",
+    "configuration": "Configuration"
   },
   "auth": {
     "title": "Sign in",
@@ -922,5 +923,30 @@
     "collapseAll": "Collapse all",
     "noMatch": "No class matches your search. Try fewer or different words.",
     "selected": "Selected"
+  },
+  "configuration": {
+    "title": "Configuration",
+    "subtitle": "System setup for administrators.",
+    "load": {
+      "title": "Load existing register",
+      "lead": "Bring the businesses SERVE, I.P. registered before this platform into the register, one business type at a time. Loading is safe to repeat: businesses already loaded are skipped.",
+      "type": "Business type",
+      "choose": "Choose a list",
+      "button": "Load data",
+      "confirmTitle": "Load {label}?",
+      "confirmBody": "This adds up to {count} businesses, with their partners or owners, to the register as active. Businesses already loaded are skipped.",
+      "confirm": "Load",
+      "done": "{inserted} added, {skipped} already in the register ({seconds}s).",
+      "status": "Lists on this server",
+      "col": {
+        "list": "List",
+        "type": "Business type",
+        "rows": "In list",
+        "loaded": "In register"
+      },
+      "notConfigured": "No data folder is set up on this server, so there is nothing to load. Set LegacyImport__DataPath and place the list files there.",
+      "noLists": "The data folder has no list files.",
+      "note": "These lists name individuals. They stay on the server and are never part of the application image."
+    }
   }
 }

@@ -225,6 +225,7 @@ const POLICIES = {
   viewReports: ["Administrator", "Supervisor"],
   manageUsers: ["Administrator"],
   manageActivities: ["Administrator"],
+  manageConfiguration: ["Administrator"],
 } satisfies Record<string, Role[]>;
 
 export type Permission = keyof typeof POLICIES;

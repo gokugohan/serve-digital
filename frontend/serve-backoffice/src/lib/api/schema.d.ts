@@ -1957,6 +1957,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/legacy-import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LegacyListsResponse"];
+                        "application/json": components["schemas"]["LegacyListsResponse"];
+                        "text/json": components["schemas"]["LegacyListsResponse"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/legacy-import/{key}/load": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    key: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["LegacyLoadResult"];
+                        "application/json": components["schemas"]["LegacyLoadResult"];
+                        "text/json": components["schemas"]["LegacyLoadResult"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/my/businesses": {
         parameters: {
             query?: never;
@@ -4186,6 +4273,30 @@ export interface components {
             /** Format: uuid */
             documentId: string;
             fileName: string;
+        };
+        LegacyListInfo: {
+            key: string;
+            label: string;
+            businessType: string;
+            /** Format: int32 */
+            rows: number | string;
+            /** Format: int32 */
+            loaded: number | string;
+        };
+        LegacyListsResponse: {
+            configured: boolean;
+            lists: components["schemas"]["LegacyListInfo"][];
+        };
+        LegacyLoadResult: {
+            key: string;
+            /** Format: int32 */
+            total: number | string;
+            /** Format: int32 */
+            inserted: number | string;
+            /** Format: int32 */
+            skipped: number | string;
+            /** Format: int64 */
+            elapsedMs: number | string;
         };
         LoginRequest: {
             email: string;

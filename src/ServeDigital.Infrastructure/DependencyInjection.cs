@@ -63,6 +63,7 @@ public static class DependencyInjection
         services.AddScoped<IAuditService, AuditService>();
         services.AddSingleton<ICaseReferenceGenerator, CaseReferenceGenerator>();
         services.AddScoped<IBusinessNumberGenerator, BusinessNumberGenerator>();
+        services.AddScoped<ServeDigital.Infrastructure.Registry.LegacyRegisterImportService>();
 
         // ── CQRS handlers ──────────────────────────────────────────────────────
         // Business Records

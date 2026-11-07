@@ -34,6 +34,9 @@ public static class Policies
     /// <summary>Administrator can create, edit and retire entries in the economic activity catalog.</summary>
     public const string CanManageActivities = "CanManageActivities";
 
+    /// <summary>Administrator can change system configuration, such as loading the existing register.</summary>
+    public const string CanManageConfiguration = "CanManageConfiguration";
+
     /// <summary>Roles that work inside SERVE. Anyone else is treated as an applicant.</summary>
     public static readonly string[] StaffRoles = ["Administrator", "RegistrationOfficer", "Supervisor"];
 }

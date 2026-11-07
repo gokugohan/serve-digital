@@ -49,7 +49,10 @@ const groups: { key: string; items: NavItem[] }[] = [
   },
   {
     key: "system",
-    items: [{ key: "activities", path: "/activities", icon: <ListIcon />, permission: "manageActivities" }],
+    items: [
+      { key: "activities", path: "/activities", icon: <ListIcon />, permission: "manageActivities" },
+      { key: "configuration", path: "/configuration", icon: <DocsIcon />, permission: "manageConfiguration" },
+    ],
   },
 ];
 

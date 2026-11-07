@@ -17,7 +17,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app .
-RUN mkdir -p /app/App_Data/Documents && chown -R $APP_UID /app/App_Data
+RUN mkdir -p /app/App_Data/Documents /app/App_Data/Import && chown -R $APP_UID /app/App_Data
 USER $APP_UID
 ENV ASPNETCORE_URLS=http://+:8080 \
     ASPNETCORE_ENVIRONMENT=Production \
@@ -25,4 +25,7 @@ ENV ASPNETCORE_URLS=http://+:8080 \
     Database__AutoMigrate=true
 EXPOSE 8080
 VOLUME /app/App_Data/Documents
+# Legacy register lists (personal data) are mounted here, never baked into the image:
+ENV LegacyImport__DataPath=/app/App_Data/Import
+VOLUME /app/App_Data/Import
 ENTRYPOINT ["dotnet", "ServeDigital.Api.dll"]
