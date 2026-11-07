@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/node_modules/
+**/.next/
+**/.git
+backups/
+docs/
+tests/
+deployment/
+**/App_Data/Documents/*
+**/*.tsbuildinfo
+**/.env*

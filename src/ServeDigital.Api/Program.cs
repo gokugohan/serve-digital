@@ -182,6 +182,9 @@ try
 
     var app = builder.Build();
 
+    await StartupInitializer.InitializeAsync(
+        app.Services, app.Configuration, app.Services.GetRequiredService<ILogger<Program>>());
+
     app.Services.GetRequiredService<IRecurringJobManager>().AddOrUpdate<OverdueApplicationsJob>(
         OverdueApplicationsJob.JobId,
         job => job.RunAsync(CancellationToken.None),
