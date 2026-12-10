@@ -84,3 +84,7 @@ backups/
 
 # --- Document storage (uploaded files; never commit) ---
 src/ServeDigital.Api/App_Data/
+
+# SERVE register lists and the SQL generated from them name real people: never commit or publish
+data/legacy-import/legacy-*.sql
+docs/SERVE Registered Companies/
