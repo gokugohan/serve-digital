@@ -331,8 +331,9 @@
     }
   },
   "footer": {
-    "rights": "Serviço de Registo e Verificação Empresarial, I.P. — Timor-Leste",
-    "help": "Need help? Visit a SERVE office."
+    "rights": "© {year} Serviço de Registo e Verificação Empresarial, I.P. — Timor-Leste. All rights reserved.",
+    "help": "Need help? Visit a SERVE office.",
+    "terms": "This site, its design and the register data it shows may not be copied, scraped or collected by automated means, including to train or feed AI systems, without SERVE's written permission."
   },
   "notFound": {
     "title": "Page not found",

@@ -146,7 +146,7 @@ public class NameReservationsController : ControllerBase
 [ApiController]
 [Route("api/v1/public/names")]
 [AllowAnonymous]
-[EnableRateLimiting("auth-policy")]
+[EnableRateLimiting("public-lookup")]
 public class PublicNamesController : ControllerBase
 {
     private readonly SearchPublicNamesHandler _handler;
@@ -173,7 +173,7 @@ public class PublicNamesController : ControllerBase
 [ApiController]
 [Route("api/v1/public/businesses")]
 [AllowAnonymous]
-[EnableRateLimiting("auth-policy")]
+[EnableRateLimiting("public-lookup")]
 public class PublicBusinessesController : ControllerBase
 {
     private readonly VerifyBusinessHandler _handler;

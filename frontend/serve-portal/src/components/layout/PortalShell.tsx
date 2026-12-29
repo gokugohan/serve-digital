@@ -52,9 +52,10 @@ export default function PortalShell({ children }: { children: React.ReactNode })
       </main>
       <footer className="border-t border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
         <div className="mx-auto flex max-w-5xl flex-col gap-1 px-4 py-6 text-theme-sm text-gray-500 sm:flex-row sm:justify-between sm:px-6 dark:text-gray-400">
-          <span>{tFooter("rights")}</span>
+          <span>{tFooter("rights", { year: new Date().getFullYear() })}</span>
           <span>{tFooter("help")}</span>
         </div>
+        <p className="mx-auto max-w-5xl px-4 pb-6 text-theme-xs text-gray-500 sm:px-6 dark:text-gray-400">{tFooter("terms")}</p>
       </footer>
     </div>
   );

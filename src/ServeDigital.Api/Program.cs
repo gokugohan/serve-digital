@@ -166,6 +166,16 @@ try
                     QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
                     QueueLimit = 0,
                 }));
+
+        // Anonymous register lookups (name check, NUE verification): a person checks a handful of
+        // businesses, so a per-minute burst limit plus an hourly cap keeps them usable while making
+        // a bulk copy of the register slow (a full scrape from one address takes days, not hours).
+        // Separate from auth-policy so lookups never use up a visitor's login attempts.
+        // Behind CapRover the client address comes from X-Forwarded-For (ASPNETCORE_FORWARDEDHEADERS_ENABLED).
+        var isDev = builder.Environment.IsDevelopment();
+        options.AddPolicy("public-lookup", new PublicLookupRateLimitPolicy(
+            perMinute: isDev ? 1000 : 20,
+            perHour: isDev ? 100_000 : 300));
     });
 
     // ------------------------------------------------------------------
