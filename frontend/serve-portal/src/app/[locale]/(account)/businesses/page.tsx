@@ -6,11 +6,11 @@ import { ActivityPicker } from "@/components/form/ActivityPicker";
 import { TextAreaField, TextField } from "@/components/form/Field";
 import { BusinessTypeChoice } from "@/components/portal/BusinessTypeChoice";
 import Button from "@/components/ui/button/Button";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import type { Schemas } from "@/lib/api/client";
 import { CHANGEABLE_RECORD_STATUSES } from "@/lib/domain";
 import { formatDate } from "@/lib/format";
-import { useActivityCatalog, useBusinessChanges, useMyBusinesses } from "@/lib/queries";
+import { useActivityCatalog, useBusinessChanges, useMyBusinesses, useMyNames, useProcessSettings } from "@/lib/queries";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 
@@ -163,6 +163,9 @@ function AmendDialog({ business, onClose }: { business: Business; onClose: () =>
   const [legalName, setLegalName] = useState(business.legalName);
   const [businessType, setBusinessType] = useState(business.businessType);
   const [changeReason, setChangeReason] = useState("");
+  const { data: rules } = useProcessSettings();
+  const { data: names } = useMyNames();
+  const certificates = (names?.items ?? []).filter((r) => r.state === "Valid");
 
   const submit = async () => {
     try {
@@ -197,6 +200,25 @@ function AmendDialog({ business, onClose }: { business: Business; onClose: () =>
       }
     >
       <TextField label={t("newName")} maxLength={200} value={legalName} onChange={setLegalName} />
+      {rules?.requireNameCertificateForNameChange && (
+        <div className="space-y-2 text-sm text-gray-600 dark:text-gray-300">
+          <p>
+            {t("nameNeedsCertificate")}{" "}
+            <Link href="/names" className="font-medium text-brand-600 hover:underline dark:text-brand-400">
+              {t("reserveName")}
+            </Link>
+          </p>
+          {certificates.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {certificates.map((c) => (
+                <Button key={c.id} size="sm" variant="outline" onClick={() => setLegalName(c.name)}>
+                  {t("useName", { name: c.name })}
+                </Button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       <BusinessTypeChoice value={businessType} onChange={setBusinessType} legend={t("newType")} />
       <TextAreaField label={t("reason")} rows={3} maxLength={2000} value={changeReason} onChange={setChangeReason} />
     </Dialog>

@@ -95,3 +95,62 @@ export const APPLICANT_DOCUMENT_TYPES = [
 ] as const;
 
 export const STAFF_ROLES = ["Administrator", "RegistrationOfficer", "Supervisor"];
+
+// ── Application form (same rules as the back office's counter intake) ──────────
+
+/**
+ * Share capital rules by legal form (mirrors RegistrationCase.MissingCapitalDetails). Legal forms not
+ * listed (sole trader, foreign branch) have no share capital.
+ */
+export const CAPITAL_RULES: Partial<Record<string, { minOwners: number; exactlyOne?: boolean }>> = {
+  SingleShareholderCompany: { minOwners: 1, exactlyOne: true },
+  LimitedLiabilityCompany: { minOwners: 2 },
+  JointStockCompany: { minOwners: 1 },
+  StateOwnedEnterprise: { minOwners: 1 },
+};
+
+/** Parses an amount ("10,000.50"); null when blank, NaN when not a number. */
+export function parseAmount(value: string): number | null {
+  const v = value.trim().replace(/,/g, "");
+  return v ? Number(v) : null;
+}
+
+/** Timor-Leste municipalities and the Special Administrative Region of Oe-Cusse Ambeno. */
+export const MUNICIPALITIES = [
+  "Aileu",
+  "Ainaro",
+  "Atauro",
+  "Baucau",
+  "Bobonaro",
+  "Covalima",
+  "Dili",
+  "Ermera",
+  "Lautém",
+  "Liquiçá",
+  "Manatuto",
+  "Manufahi",
+  "Oe-Cusse Ambeno",
+  "Viqueque",
+] as const;
+
+export const ID_DOCUMENT_TYPES = ["NationalId", "ElectoralCard", "Passport", "ResidencePermit"] as const;
+
+/** Mirror ServeDigital.Domain.Registry's SERVE_F_1-3 reference values (FormReferenceValues.cs). */
+export const CIVIL_STATUSES = ["Single", "Married", "Divorced", "Widowed", "Separated"] as const;
+export const COMMUNICATION_LANGUAGES = ["Portuguese", "Tetum", "English", "Indonesian"] as const;
+export const BUSINESS_ORIGINS = ["National", "Foreign"] as const;
+
+/** Mirrors ServeDigital.Domain.CaseManagement.ApplicantCapacity. */
+export const APPLICANT_CAPACITIES = ["Owner", "Director", "LegalRepresentative", "AuthorisedAgent"] as const;
+
+/** Roles of the people named in a registration (SERVE_F_1-3); fiscal council and secretary appear on company certificates. */
+export const PERSON_ROLES = [
+  "Owner",
+  "Partner",
+  "Shareholder",
+  "Director",
+  "Manager",
+  "LegalRepresentative",
+  "FiscalCouncilMember",
+  "Secretary",
+] as const;

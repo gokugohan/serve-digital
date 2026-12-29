@@ -70,7 +70,7 @@ export const STAGE_QUEUES = {
 } as const;
 export type StageQueue = keyof typeof STAGE_QUEUES;
 
-export const APPLICATION_TYPES = ["NewRegistration", "Amendment", "Renewal", "ActivityAddition"] as const;
+export const APPLICATION_TYPES = ["NewRegistration", "Amendment", "Renewal", "ActivityAddition", "RegisterChange"] as const;
 
 // ── Business register (backend: BusinessRecord / BusinessStatus) ─────────────
 

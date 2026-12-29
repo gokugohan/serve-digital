@@ -38,6 +38,8 @@ export function useStartApplication() {
   });
 }
 
+export type ApplicationInput = Schemas["ApplicationRequest"];
+
 export function useApplicationActions(id: string) {
   const qc = useQueryClient();
   const onSuccess = () =>
@@ -47,9 +49,9 @@ export function useApplicationActions(id: string) {
     ]);
 
   return {
-    updateDraft: useMutation({
-      mutationFn: (body: Schemas["UpdateDraftRequest"]) =>
-        unwrap(api.PUT("/api/v1/registration-cases/{id}", { params: { path: { id } }, body })),
+    updateApplication: useMutation({
+      mutationFn: (body: ApplicationInput) =>
+        unwrap(api.PUT("/api/v1/registration-cases/{id}/application", { params: { path: { id } }, body })),
       onSuccess,
     }),
     submit: useMutation({
@@ -67,6 +69,13 @@ export const useMyNames = () =>
   useQuery({
     queryKey: ["names"],
     queryFn: () => unwrap(api.GET("/api/v1/name-reservations", { params: { query: { pageSize: 100 } } })),
+  });
+
+/** Process rules SERVE has switched on, to explain what a request needs. */
+export const useProcessSettings = () =>
+  useQuery({
+    queryKey: ["process-settings"],
+    queryFn: () => unwrap(api.GET("/api/v1/process-settings")),
   });
 
 /** SERVE's public name check; works without signing in. */

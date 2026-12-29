@@ -21,7 +21,8 @@ public sealed record IssueActivityAuthorizationCommand(Guid BusinessRecordId, Gu
 public sealed class IssueCertificateHandler
 {
     /// <summary>Changes that SERVE records as an averbamento against the registration.</summary>
-    private static readonly CaseType[] EndorsedCaseTypes = [CaseType.Amendment, CaseType.ActivityAddition, CaseType.Renewal];
+    private static readonly CaseType[] EndorsedCaseTypes =
+        [CaseType.Amendment, CaseType.ActivityAddition, CaseType.Renewal, CaseType.RegisterChange];
 
     private static readonly CultureInfo Pt = CultureInfo.GetCultureInfo("pt-PT");
 
@@ -109,7 +110,7 @@ public sealed class IssueCertificateHandler
             ?? throw new KeyNotFoundException($"Application '{command.CaseId}' was not found.");
 
         if (!EndorsedCaseTypes.Contains(registrationCase.CaseType))
-            throw new InvalidOperationException("Only approved amendments, activity additions and renewals are endorsed on the registration.");
+            throw new InvalidOperationException("Only approved amendments, register changes, activity additions and renewals are endorsed on the registration.");
         if (registrationCase.BusinessRecordId is not { } recordId)
             throw new InvalidOperationException("The application is not linked to a registered business.");
 
@@ -278,6 +279,7 @@ public sealed class IssueCertificateHandler
                 string.Join("; ", registrationCase.ProposedActivities
                     .OrderBy(a => a.ActivityCode, StringComparer.Ordinal)
                     .Select(a => $"{a.ActivityCode} — {a.Description}")) + ".",
+            CaseType.RegisterChange => RegisterChangeText(registrationCase),
             CaseType.Renewal =>
                 record.ExpirationDateUtc is { } until
                     ? $"Renovação do registo, válido até {until.ToString("d 'de' MMMM 'de' yyyy", Pt)}."
@@ -285,8 +287,28 @@ public sealed class IssueCertificateHandler
             _ =>
                 $"Alteração do registo: firma «{registrationCase.LegalName}», " +
                 $"{CertificateText.LegalForm(registrationCase.BusinessType)}." +
+                (registrationCase.Address is { } address ? $" Nova sede: {address}." : "") +
+                (registrationCase.ShareCapital is { } capital
+                    ? $" Capital social: USD {capital.ToString("N2", Pt)}, distribuído por " +
+                      string.Join("; ", registrationCase.ProposedContributions
+                          .OrderByDescending(c => c.Amount)
+                          .Select(c => $"{c.FullName} ({c.Amount.ToString("N2", Pt)})")) + "."
+                    : "") +
                 (string.IsNullOrWhiteSpace(registrationCase.ChangeReason) ? "" : $" Motivo: {registrationCase.ChangeReason.Trim()}"),
         };
+
+    private static string RegisterChangeText(RegistrationCase c)
+    {
+        string Removed(RemovalKind kind) => string.Join("; ", c.ProposedRemovals.Where(r => r.Kind == kind).Select(r => r.Description));
+        var parts = new[]
+        {
+            ("Cessação das atividades económicas", Removed(RemovalKind.Activity)),
+            ("Inscrição das atividades económicas", string.Join("; ", c.ProposedActivities.Select(a => $"{a.ActivityCode} — {a.Description}"))),
+            ("Cessação de funções", Removed(RemovalKind.Representative)),
+            ("Inscrição de titulares e representantes", string.Join("; ", c.ProposedPeople.Select(p => p.FullName))),
+        };
+        return string.Join(" ", parts.Where(p => p.Item2.Length > 0).Select(p => $"{p.Item1}: {p.Item2}."));
+    }
 }
 
 public static class CertificateText

@@ -79,18 +79,18 @@ function Overview() {
       ) : (
         <div className="space-y-6">
           {/* Headline numbers */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-px border border-gray-200 bg-gray-200 sm:grid-cols-2 xl:grid-cols-4 dark:border-gray-800 dark:bg-gray-800">
             {kpis.map((k) => (
               <Link
                 key={k.label}
                 href={k.href}
-                className="rounded-2xl border border-gray-200 bg-white p-5 transition hover:border-brand-300 focus-visible:ring-3 focus-visible:ring-brand-500/20 focus-visible:outline-hidden dark:border-gray-800 dark:bg-white/3 dark:hover:border-brand-800"
+                className="bg-white p-5 transition-colors hover:bg-gray-50 focus-visible:z-1 focus-visible:ring-3 focus-visible:ring-brand-500/30 focus-visible:outline-hidden dark:bg-gray-900 dark:hover:bg-gray-dark"
               >
-                <p className="text-theme-sm text-gray-500 dark:text-gray-400">{k.label}</p>
+                <p className="label-mono text-gray-500 dark:text-gray-400">{k.label}</p>
                 {isLoading ? (
                   <Skeleton className="mt-3 h-9 w-16" />
                 ) : (
-                  <p className="mt-2 text-title-sm font-bold text-gray-800 tabular-nums dark:text-white/90">
+                  <p className="mt-3 font-mono text-title-md font-medium tracking-tight text-gray-800 tabular-nums dark:text-white/90">
                     {k.value}
                   </p>
                 )}
@@ -175,9 +175,9 @@ function BarList({ rows }: { rows: { key: string; label: string; value: number; 
             className="group grid grid-cols-[minmax(8rem,11rem)_1fr_2.5rem] items-center gap-3 rounded-lg px-2 py-1.5 hover:bg-gray-50 focus-visible:ring-3 focus-visible:ring-brand-500/20 focus-visible:outline-hidden dark:hover:bg-white/3"
           >
             <span className="truncate text-theme-sm text-gray-700 dark:text-gray-300">{r.label}</span>
-            <span className="h-2 rounded-full bg-gray-100 dark:bg-white/5" aria-hidden="true">
+            <span className="h-2 bg-gray-100 dark:bg-white/5" aria-hidden="true">
               <span
-                className="block h-2 rounded-full bg-brand-500 transition-[width] group-hover:bg-brand-600"
+                className="block h-2 bg-brand-500 transition-[width] group-hover:bg-brand-600"
                 style={{ width: r.value ? `max(4px, ${(r.value / max) * 100}%)` : 0 }}
               />
             </span>
@@ -254,7 +254,7 @@ function ProcessingTime({ processing, loading }: { processing?: Schemas["Process
     <Card title={t("title")} description={t("help")}>
       <dl className="grid grid-cols-1 gap-6 sm:grid-cols-3">
         <div>
-          <dt className="text-theme-sm text-gray-500 dark:text-gray-400">{t("overdue")}</dt>
+          <dt className="label-mono text-gray-500 dark:text-gray-400">{t("overdue")}</dt>
           <dd className="mt-1">
             {loading ? (
               <Skeleton className="h-9 w-16" />
@@ -262,7 +262,7 @@ function ProcessingTime({ processing, loading }: { processing?: Schemas["Process
               <Link
                 href="/applications?tab=overdue"
                 className={cn(
-                  "text-title-sm font-bold tabular-nums hover:underline",
+                  "font-mono text-title-sm font-medium tracking-tight tabular-nums hover:underline",
                   overdue > 0 ? "text-error-600 dark:text-error-400" : "text-gray-800 dark:text-white/90",
                 )}
               >
@@ -273,15 +273,15 @@ function ProcessingTime({ processing, loading }: { processing?: Schemas["Process
           <p className="mt-1 text-theme-xs text-gray-400">{t("overdueHint")}</p>
         </div>
         <div>
-          <dt className="text-theme-sm text-gray-500 dark:text-gray-400">{t("dueSoon")}</dt>
-          <dd className="mt-1 text-title-sm font-bold text-gray-800 tabular-nums dark:text-white/90">
+          <dt className="label-mono text-gray-500 dark:text-gray-400">{t("dueSoon")}</dt>
+          <dd className="mt-2 font-mono text-title-sm font-medium tracking-tight text-gray-800 tabular-nums dark:text-white/90">
             {loading ? <Skeleton className="h-9 w-16" /> : num(processing?.dueWithinOneDay)}
           </dd>
           <p className="mt-1 text-theme-xs text-gray-400">{t("dueSoonHint")}</p>
         </div>
         <div>
-          <dt className="text-theme-sm text-gray-500 dark:text-gray-400">{t("onTime")}</dt>
-          <dd className="mt-1 text-title-sm font-bold text-gray-800 tabular-nums dark:text-white/90">
+          <dt className="label-mono text-gray-500 dark:text-gray-400">{t("onTime")}</dt>
+          <dd className="mt-2 font-mono text-title-sm font-medium tracking-tight text-gray-800 tabular-nums dark:text-white/90">
             {loading ? <Skeleton className="h-9 w-16" /> : rate === null ? "—" : `${rate}%`}
           </dd>
           <p className="mt-1 text-theme-xs text-gray-400">{t("onTimeHint", { onTime, decided })}</p>

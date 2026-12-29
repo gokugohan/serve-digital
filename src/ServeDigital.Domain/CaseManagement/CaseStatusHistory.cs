@@ -15,6 +15,8 @@ public sealed class CaseStatusHistory : Entity
     public DateTime ChangedAtUtc { get; private set; }
     public string? Reason { get; private set; }
 
+    private const int MaxReasonLength = 1000;
+
     private CaseStatusHistory() { } // EF Core
 
     public CaseStatusHistory(
@@ -30,6 +32,7 @@ public sealed class CaseStatusHistory : Entity
         ToStatus = toStatus;
         ChangedByUserId = changedByUserId;
         ChangedAtUtc = DateTime.UtcNow;
-        Reason = reason?.Trim();
+        // A summary: long instructions and decision reasons are kept in full on their own records
+        Reason = reason?.Trim() is { Length: > MaxReasonLength } text ? $"{text[..(MaxReasonLength - 1)]}…" : reason?.Trim();
     }
 }

@@ -7,11 +7,13 @@ public sealed class RequestCorrectionHandler
 {
     private readonly IApplicationDbContext _db;
     private readonly IAuditService _audit;
+    private readonly ApplicantNotifier _notifier;
 
-    public RequestCorrectionHandler(IApplicationDbContext db, IAuditService audit)
+    public RequestCorrectionHandler(IApplicationDbContext db, IAuditService audit, ApplicantNotifier notifier)
     {
         _db = db;
         _audit = audit;
+        _notifier = notifier;
     }
 
     public async Task HandleAsync(
@@ -33,6 +35,7 @@ public sealed class RequestCorrectionHandler
             detail: $"Correction requested for case '{registrationCase.CaseReference}' ({command.Items.Count} items). Instructions: {command.Instructions}",
             cancellationToken: cancellationToken);
 
+        await _notifier.ReturnedAsync(registrationCase, command.Instructions, command.OfficerUserId, cancellationToken);
         await _db.SaveChangesAsync(cancellationToken);
     }
 }

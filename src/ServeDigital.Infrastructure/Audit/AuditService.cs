@@ -22,6 +22,9 @@ public class AuditService : IAuditService
         _db = db;
     }
 
+    /// <summary>The audited record keeps the full text; an over-long summary must not make the action fail.</summary>
+    private static string? Clip(string? detail) => detail is { Length: > 2000 } ? $"{detail[..1999]}…" : detail;
+
     /// <summary>Records a successful action against a domain entity.</summary>
     public async Task RecordAsync(
         string actionType,
@@ -39,7 +42,7 @@ public class AuditService : IAuditService
             outcome: "Success",
             actorUserId: actorUserId,
             correlationId: correlationId,
-            detail: detail);
+            detail: Clip(detail));
 
         await _db.AuditEvents.AddAsync(auditEvent, cancellationToken);
     }
@@ -61,7 +64,7 @@ public class AuditService : IAuditService
             outcome: "Failure",
             actorUserId: actorUserId,
             correlationId: correlationId,
-            detail: reason);
+            detail: Clip(reason));
 
         await _db.AuditEvents.AddAsync(auditEvent, cancellationToken);
     }

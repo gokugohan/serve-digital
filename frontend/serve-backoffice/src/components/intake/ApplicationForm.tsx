@@ -22,7 +22,7 @@ import { IssueNameDialog } from "@/components/names/NameParts";
 import { formatAmount, formatDate } from "@/lib/format";
 import { useActivities, useDuplicateNames, useNameReservations, type ApplicationInput } from "@/lib/queries";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 // ── Form state ───────────────────────────────────────────────────────────────
 
@@ -570,7 +570,7 @@ function DuplicateCheck({ name }: { name: string }) {
 const sameName = (a: string, b: string) => a.trim().replace(/\s+/g, " ").toLowerCase() === b.trim().replace(/\s+/g, " ").toLowerCase();
 
 /** SERVE needs a valid name certificate (CAF) before the application can be submitted. */
-function NameCertificateStatus({ name, holder }: { name: string; holder: string }) {
+export function NameCertificateStatus({ name, holder }: { name: string; holder: string }) {
   const t = useTranslations("intake.business");
   const [issuing, setIssuing] = useState(false);
   const enabled = name.trim().length >= 3;
@@ -615,6 +615,7 @@ export function LicenceNote({ activity }: { activity?: { requiresSectorLicence: 
 
 export function ActivitiesSection({ value, onChange, errors }: SectionProps) {
   const t = useTranslations("intake.activities");
+  const primaryName = useId(); // unique per form: several can be open in tabs
   const { data: catalog, isLoading } = useActivities();
   const byId = new Map((catalog ?? []).map((c) => [c.id, c]));
 
@@ -662,7 +663,7 @@ export function ActivitiesSection({ value, onChange, errors }: SectionProps) {
             <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
               <input
                 type="radio"
-                name="primaryActivity"
+                name={primaryName}
                 checked={a.isPrimary}
                 onChange={() => update(i, { isPrimary: true })}
                 className="size-4 accent-brand-500"

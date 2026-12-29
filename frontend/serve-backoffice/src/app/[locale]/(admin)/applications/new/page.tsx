@@ -16,7 +16,7 @@ import {
   type Section,
 } from "@/components/intake/ApplicationForm";
 import Button from "@/components/ui/button/Button";
-import { useRouter } from "@/i18n/navigation";
+import { useWorkspace } from "@/context/WorkspaceContext";
 import { useAuth } from "@/lib/auth";
 import { useCaptureApplication } from "@/lib/queries";
 import { cn } from "@/utils";
@@ -30,7 +30,7 @@ export default function NewRegistrationPage() {
   const t = useTranslations("intake");
   const tCommon = useTranslations("common");
   const { can } = useAuth();
-  const router = useRouter();
+  const { leaveTab } = useWorkspace();
   const toast = useToast();
   const capture = useCaptureApplication();
   const [form, setForm] = useState<ApplicationFormState>(emptyForm);
@@ -74,7 +74,8 @@ export default function NewRegistrationPage() {
     try {
       const created = await capture.mutateAsync(toRequest(form));
       toast.success(t("created"));
-      router.push(`/applications/${created.id}`);
+      // The form is finished with: closing its tab stops the same application being created twice
+      leaveTab(`/applications/${created.id}`);
     } catch (err) {
       toast.error(err);
     }
@@ -111,7 +112,7 @@ export default function NewRegistrationPage() {
                     <span
                       aria-hidden="true"
                       className={cn(
-                        "flex size-6 shrink-0 items-center justify-center rounded-full text-theme-xs font-semibold",
+                        "flex size-6 shrink-0 items-center justify-center rounded-md font-mono text-theme-xs font-semibold",
                         done ? "bg-brand-500 text-white" : current ? "border-2 border-brand-500" : "border border-gray-300 dark:border-gray-700",
                       )}
                     >

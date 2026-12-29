@@ -32,7 +32,7 @@ export default function StageTracker({ status }: { status: string }) {
             <span
               aria-current={current ? "step" : undefined}
               className={cn(
-                "relative z-1 flex size-7 items-center justify-center rounded-full border-2 text-theme-xs font-semibold",
+                "relative z-1 flex size-7 items-center justify-center rounded-md border-2 font-mono text-theme-xs font-semibold",
                 done && !(s === "Decided" && rejected) && "border-brand-500 bg-brand-500 text-white",
                 done && s === "Decided" && rejected && "border-error-500 bg-error-500 text-white",
                 current && !paused && "border-brand-500 bg-white text-brand-600 dark:bg-gray-900",

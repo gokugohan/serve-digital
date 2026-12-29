@@ -247,10 +247,12 @@ public class ApplicantPortalTests : IClassFixture<ServeDigitalFactory>
         Assert.Contains(mine.EnumerateArray(), b => b.GetProperty("id").GetString() == businessId);
         Assert.Empty(theirs.EnumerateArray());
 
+        var newName = $"Amended {Guid.NewGuid():N} Lda";
+        await _factory.ReserveNameAsync(owner, newName);
         var amendment = new
         {
             businessRecordId = businessId,
-            legalName = "Amended Name Lda",
+            legalName = newName,
             businessType = "LimitedLiabilityCompany",
             changeReason = "Change of trading name",
         };

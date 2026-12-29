@@ -56,6 +56,7 @@ export function TextField({
   type = "text",
   maxLength,
   autoComplete,
+  inputMode,
   required,
   disabled,
   placeholder,
@@ -66,6 +67,7 @@ export function TextField({
   type?: "text" | "email" | "password" | "date" | "search";
   maxLength?: number;
   autoComplete?: string;
+  inputMode?: "text" | "decimal" | "numeric";
 }) {
   return (
     <FieldShell {...shell}>
@@ -77,6 +79,7 @@ export function TextField({
           onChange={(e) => onChange(e.target.value)}
           maxLength={maxLength}
           autoComplete={autoComplete}
+          inputMode={inputMode}
           required={required}
           disabled={disabled}
           placeholder={placeholder}
@@ -196,9 +199,11 @@ export function ChoiceGroup<T extends string>({
   legend: ReactNode;
   value: T;
   onChange: (value: T) => void;
-  options: { value: T; label: ReactNode; tone?: "default" | "danger" }[];
+  options: { value: T; label: ReactNode; tone?: "default" | "danger"; disabled?: boolean }[];
   name: string;
 }) {
+  // Several applications can be open in tabs; a shared name would make their radio buttons one group
+  const groupName = `${name}-${useId()}`;
   return (
     <fieldset>
       <legend className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">{legend}</legend>
@@ -210,6 +215,7 @@ export function ChoiceGroup<T extends string>({
               key={o.value}
               className={cn(
                 "flex cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-sm transition",
+                o.disabled && "cursor-not-allowed opacity-50",
                 checked
                   ? o.tone === "danger"
                     ? "border-error-500 bg-error-50 text-error-700 dark:bg-error-500/10 dark:text-error-400"
@@ -219,9 +225,10 @@ export function ChoiceGroup<T extends string>({
             >
               <input
                 type="radio"
-                name={name}
+                name={groupName}
                 value={o.value}
                 checked={checked}
+                disabled={o.disabled}
                 onChange={() => onChange(o.value)}
                 className="size-4 accent-brand-500"
               />

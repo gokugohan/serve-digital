@@ -24,6 +24,7 @@ public sealed class RevokeBusinessRepresentativeHandler
             .FirstOrDefaultAsync(r => r.Id == command.BusinessRecordId, cancellationToken)
             ?? throw new KeyNotFoundException($"Business record '{command.BusinessRecordId}' was not found.");
 
+        await DirectEditRules.EnsurePeopleAsync(_db, record, cancellationToken);
         record.RevokeRepresentative(command.RepresentativeId, command.RevokedDate, command.Reason, command.ActorUserId);
 
         await _audit.RecordAsync(

@@ -24,7 +24,7 @@ type Application = Schemas["CaseDetailDto"];
 
 const FINAL = ["Approved", "Rejected", "Closed"];
 /** Changes SERVE records as an averbamento (mirrors IssueCertificateHandler). */
-const ENDORSED_CASE_TYPES = ["Amendment", "ActivityAddition", "Renewal"];
+const ENDORSED_CASE_TYPES = ["Amendment", "ActivityAddition", "Renewal", "RegisterChange"];
 
 /**
  * The workflow steps available for an application. Each step appears only in the
@@ -36,11 +36,11 @@ export default function ActionPanel({ application }: { application: Application 
   const s = application.status;
 
   // Separation of duties (mirrors RegistrationCase.RecordDecision): whoever reviewed the
-  // application, or captured it at the counter, cannot also decide it
+  // application, or started it, cannot also decide it
   const ownWork =
     !!user &&
     (application.reviews.some((r) => r.reviewerUserId === user.userId) ||
-      (application.intakeChannel === "Counter" && application.applicantId === user.userId));
+      application.applicantId === user.userId);
 
   const canSubmit = can("manageApplications") && (s === "Draft" || s === "ReturnedForCorrection");
   const canAssign = can("assignApplications") && !FINAL.includes(s);
@@ -110,9 +110,9 @@ function SubmitStep({ application }: { application: Application }) {
   const missingDocs = checklist?.applies ? checklist.missingRequired : [];
   // Mirrors SubmitCaseHandler: a new registration needs SERVE's required documents on file, anything else at least one
   const docsBlock = !checklist || (checklist.applies ? missingDocs.length > 0 : docCount === 0);
-  // Mirrors SubmitCaseHandler: a new registration needs a valid name certificate (CAF)
-  const isNew = application.caseType === "NewRegistration";
+  // Mirrors SubmitCaseHandler: a new registration, or a change of name, needs a valid name certificate (CAF)
   const certificate = application.nameCertificate;
+  const needsCertificate = application.nameCertificateRequired && !certificate;
   const resubmit = application.status === "ReturnedForCorrection";
 
   const run = async () => {
@@ -129,7 +129,7 @@ function SubmitStep({ application }: { application: Application }) {
   return (
     <StepCard title={t("title")} help={resubmit ? t("helpResubmit") : t("help")}>
       <ul className="space-y-2 text-sm">
-        {isNew && (
+        {(application.nameCertificateRequired || certificate) && (
           <li className={certificate ? "text-success-700 dark:text-success-500" : "text-error-600 dark:text-error-400"}>
             {certificate ? (
               <>
@@ -182,7 +182,7 @@ function SubmitStep({ application }: { application: Application }) {
         )}
       </ul>
       <div className="flex flex-wrap gap-2">
-        <Button onClick={() => setConfirming(true)} disabled={missing.length > 0 || docsBlock || (isNew && !certificate)}>
+        <Button onClick={() => setConfirming(true)} disabled={missing.length > 0 || docsBlock || needsCertificate}>
           {resubmit ? t("resubmit") : t("submit")}
         </Button>
         {application.caseType === "NewRegistration" && (
@@ -219,6 +219,7 @@ function CompletenessStep({ application }: { application: Application }) {
   const toast = useToast();
   const tSubmit = useTranslations("application.submit");
   const tType = useTranslations("documentType");
+  const tDetails = useTranslations("application.details");
   const { completeness } = useApplicationActions(application.id);
   const { data: documents } = useDocuments({ caseId: application.id, pageSize: 1 });
   const { data: checklist } = useDocumentChecklist(application.id);
@@ -226,7 +227,9 @@ function CompletenessStep({ application }: { application: Application }) {
   // Mirrors ReviewCompletenessHandler: no "complete" while documents are missing
   const docsMissing = !checklist || (checklist.applies ? missingDocs.length > 0 : num(documents?.totalCount) === 0);
   const [choice, setOutcome] = useState<"Complete" | "Incomplete">("Complete");
-  const outcome = docsMissing ? "Incomplete" : choice;
+  const missingDetails = application.application.missing;
+  const cannotComplete = docsMissing || missingDetails.length > 0;
+  const outcome = cannotComplete ? "Incomplete" : choice;
   const [notes, setNotes] = useState("");
 
   const submit = async () => {
@@ -249,18 +252,35 @@ function CompletenessStep({ application }: { application: Application }) {
             : t("noDocuments")}
         </p>
       )}
+      {missingDetails.length > 0 && (
+        <p className="text-sm text-error-600 dark:text-error-400">
+          <span aria-hidden="true">✕</span> {tDetails("incompleteHelp", { items: missingDetails.join(", ") })}
+        </p>
+      )}
       <ChoiceGroup
         name="completeness"
         legend={<span className="sr-only">{t("title")}</span>}
         value={outcome}
         onChange={setOutcome}
         options={[
-          { value: "Complete", label: t("complete"), disabled: docsMissing },
+          { value: "Complete", label: t("complete"), disabled: cannotComplete },
           { value: "Incomplete", label: t("incomplete"), tone: "danger" },
         ]}
       />
-      <TextAreaField label={t("notes")} optional rows={2} maxLength={1000} value={notes} onChange={setNotes} />
-      <Button onClick={submit} loading={completeness.isPending} variant={outcome === "Incomplete" ? "danger" : "primary"}>
+      <TextAreaField
+        label={outcome === "Incomplete" ? t("whatIsMissing") : t("notes")}
+        hint={outcome === "Incomplete" ? t("whatIsMissingHint") : undefined}
+        optional={outcome === "Complete"}
+        rows={outcome === "Incomplete" ? 3 : 2}
+        maxLength={1000}
+        value={notes}
+        onChange={setNotes}
+      />
+      <Button
+        onClick={submit}
+        loading={completeness.isPending}
+        disabled={outcome === "Incomplete" && !notes.trim()}
+        variant={outcome === "Incomplete" ? "danger" : "primary"}>
         {t("submit")}
       </Button>
     </StepCard>
@@ -312,6 +332,9 @@ function DecisionStep({ application }: { application: Application }) {
   const [reasons, setReasons] = useState("");
   const [confirming, setConfirming] = useState(false);
   const latestReview = application.reviews.at(-1);
+  // Mirrors RecordDecisionHandler: a new name cannot be approved without its certificate
+  const noCertificate =
+    application.caseType === "Amendment" && application.nameCertificateRequired && !application.nameCertificate;
 
   const submit = async () => {
     try {
@@ -338,6 +361,11 @@ function DecisionStep({ application }: { application: Application }) {
           )}
         </div>
       )}
+      {noCertificate && (
+        <p className="text-sm text-error-600 dark:text-error-400">
+          <span aria-hidden="true">✕</span> {t("noCertificate")}
+        </p>
+      )}
       <ChoiceGroup
         name="decision"
         legend={<span className="sr-only">{t("title")}</span>}
@@ -359,7 +387,7 @@ function DecisionStep({ application }: { application: Application }) {
       />
       <Button
         onClick={() => setConfirming(true)}
-        disabled={!reasons.trim()}
+        disabled={!reasons.trim() || (noCertificate && outcome === "Approved")}
         variant={outcome === "Rejected" ? "danger" : "primary"}
       >
         {t("submit")}

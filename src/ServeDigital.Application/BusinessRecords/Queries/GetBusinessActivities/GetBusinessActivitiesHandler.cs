@@ -24,8 +24,8 @@ public sealed class GetBusinessActivitiesHandler
 
         if (query.OnlyActive.HasValue && query.OnlyActive.Value)
         {
-            var today = DateTime.UtcNow.Date;
-            q = q.Where(a => a.EndDate == null || a.EndDate > today);
+            var now = DateTime.UtcNow; // as BusinessActivity.IsActive
+            q = q.Where(a => a.EndDate == null || a.EndDate > now);
         }
 
         var list = await q.OrderByDescending(a => a.IsPrimary)

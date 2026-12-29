@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ServeDigital.Application.Common.Interfaces;
+using ServeDigital.Application.Settings;
+using ServeDigital.Domain.Documents;
 
 namespace ServeDigital.Application.BusinessRecords.Commands.DeclareCommencement;
 
@@ -13,11 +15,13 @@ public sealed class DeclareCommencementHandler
 {
     private readonly IApplicationDbContext _db;
     private readonly IAuditService _audit;
+    private readonly ProcessSettingsService _settings;
 
-    public DeclareCommencementHandler(IApplicationDbContext db, IAuditService audit)
+    public DeclareCommencementHandler(IApplicationDbContext db, IAuditService audit, ProcessSettingsService settings)
     {
         _db = db;
         _audit = audit;
+        _settings = settings;
     }
 
     public async Task HandleAsync(DeclareCommencementCommand command, CancellationToken cancellationToken = default)
@@ -27,6 +31,12 @@ public sealed class DeclareCommencementHandler
             .Include(r => r.History)
             .FirstOrDefaultAsync(r => r.Id == command.BusinessRecordId, cancellationToken)
             ?? throw new KeyNotFoundException($"Business record '{command.BusinessRecordId}' was not found.");
+
+        if ((await _settings.GetAsync(cancellationToken)).RequireCertificateBeforeActivation &&
+            !await _db.Documents.AnyAsync(
+                d => d.BusinessRecordId == record.Id && d.DocumentType == DocumentType.RegistrationCertificate, cancellationToken))
+            throw new InvalidOperationException(
+                "Issue the registration certificate first: the applicant collects it when signing the declaration.");
 
         record.DeclareCommencement(command.SignedBy, command.ActorUserId);
 

@@ -58,6 +58,8 @@ public sealed class GetBusinessRecordByIdHandler
             record.TaxIdentificationNumber,
             record.Origin?.ToString(),
             record.ContactPhone,
-            record.ContactEmail);
+            record.ContactEmail,
+            await DirectEditRules.ActivitiesAllowedAsync(_db, record, cancellationToken),
+            await DirectEditRules.PeopleAllowedAsync(_db, record, cancellationToken));
     }
 }

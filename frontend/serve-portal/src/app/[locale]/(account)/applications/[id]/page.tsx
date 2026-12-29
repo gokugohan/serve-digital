@@ -11,7 +11,7 @@ import {
 } from "@/components/common/Page";
 import { StepTitle } from "@/components/common/StepTitle";
 import { useToast } from "@/components/common/Toast";
-import { BusinessTypeChoice } from "@/components/portal/BusinessTypeChoice";
+import { ApplicationSummary, type ApplicationSummaryValue } from "@/components/portal/ApplicationForm";
 import { ApplicationDocuments } from "@/components/portal/ApplicationDocuments";
 import { DocumentChecklist } from "@/components/portal/DocumentChecklist";
 import { JourneyTracker } from "@/components/portal/JourneyTracker";
@@ -21,6 +21,7 @@ import { ApiError, num, type Schemas } from "@/lib/api/client";
 import { APPLICANT_EDITABLE } from "@/lib/domain";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { useApplication, useApplicationActions, useApplicationDocuments, useDocumentChecklist } from "@/lib/queries";
+import { cn } from "@/utils";
 import { useTranslations } from "next-intl";
 import { use, useState } from "react";
 
@@ -150,45 +151,45 @@ function StatusPanel({ application: app }: { application: Application }) {
   );
 }
 
+/** The saved details in the shape the form's summary shows; null until the applicant has filled them in. */
+function summaryOf(app: Application): ApplicationSummaryValue | null {
+  const d = app.application;
+  if (!d.applicant || !d.address) return null;
+  return {
+    legalName: app.legalName,
+    businessType: app.businessType,
+    applicant: d.applicant,
+    address: d.address,
+    shareCapital: d.shareCapital,
+    business: d.business,
+    activities: d.activities,
+    people: d.people,
+  };
+}
+
 function DetailsCard({ application: app }: { application: Application }) {
   const t = useTranslations("application");
-  const tCommon = useTranslations("common");
   const tBiz = useTranslations("businessType");
-  const tStart = useTranslations("start");
-  const toast = useToast();
-  const { updateDraft } = useApplicationActions(app.id);
-  const [editing, setEditing] = useState(false);
-  const [businessType, setBusinessType] = useState(app.businessType);
-
-  // Only drafts can change name and type (RegistrationCase.UpdateDraft)
-  const canEdit = app.status === "Draft" && app.caseType === "NewRegistration";
-
-  const save = async () => {
-    try {
-      // The name is fixed by its name certificate; only the business type can change here
-      await updateDraft.mutateAsync({ legalName: app.legalName, businessType });
-      toast.success(t("saved"));
-      setEditing(false);
-    } catch (e) {
-      toast.error(e);
-    }
-  };
+  const canEdit = APPLICANT_EDITABLE.includes(app.status) && app.caseType === "NewRegistration";
+  const missing = app.application.missing;
+  const summary = summaryOf(app);
 
   return (
     <Card
       title={<StepTitle step={1}>{t("details")}</StepTitle>}
       actions={
         canEdit && (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              setBusinessType(app.businessType);
-              setEditing(true);
-            }}
+          <Link
+            href={`/applications/${app.id}/edit`}
+            className={cn(
+              "inline-flex h-9 items-center rounded-lg px-3.5 text-theme-sm font-medium",
+              missing.length > 0
+                ? "bg-brand-500 text-white hover:bg-brand-600"
+                : "text-gray-700 ring-1 ring-gray-300 ring-inset hover:bg-gray-50 dark:text-gray-300 dark:ring-gray-700 dark:hover:bg-white/3",
+            )}
           >
-            {t("edit")}
-          </Button>
+            {missing.length > 0 ? t("fillIn") : t("edit")}
+          </Link>
         )
       }
     >
@@ -196,7 +197,7 @@ function DetailsCard({ application: app }: { application: Application }) {
         items={[
           { label: t("businessType"), value: tBiz.has(app.businessType) ? tBiz(app.businessType) : app.businessType },
           { label: t("reference"), value: app.caseReference },
-          ...(app.caseType === "NewRegistration"
+          ...(app.nameCertificateRequired || app.nameCertificate
             ? [
                 {
                   label: t("nameCertificate"),
@@ -226,23 +227,16 @@ function DetailsCard({ application: app }: { application: Application }) {
           </ul>
         </div>
       )}
-      <Dialog
-        open={editing}
-        onClose={() => setEditing(false)}
-        title={t("editTitle")}
-        footer={
-          <>
-            <Button variant="outline" onClick={() => setEditing(false)}>
-              {tCommon("cancel")}
-            </Button>
-            <Button onClick={save} loading={updateDraft.isPending}>
-              {tCommon("save")}
-            </Button>
-          </>
-        }
-      >
-        <BusinessTypeChoice value={businessType} onChange={setBusinessType} legend={tStart("type")} />
-      </Dialog>
+      {canEdit && missing.length > 0 && (
+        <p className="mt-5 border-s-4 border-accent bg-warning-50 px-4 py-3 text-sm text-gray-800 dark:bg-warning-500/10 dark:text-white/90">
+          {t("stillNeeded", { items: missing.join(", ") })}
+        </p>
+      )}
+      {summary && (
+        <div className="mt-6 border-t border-gray-100 pt-5 dark:border-gray-800">
+          <ApplicationSummary value={summary} />
+        </div>
+      )}
     </Card>
   );
 }
@@ -260,7 +254,8 @@ function SubmitBar({ application: app, step }: { application: Application; step:
   const missingDocs = checklist?.applies ? checklist.missingRequired : [];
   // Mirrors SubmitCaseHandler: a new registration needs SERVE's required documents, anything else at least one
   const needsDocuments = !checklist || missingDocs.length > 0 || (!checklist.applies && noDocuments);
-  const needsCertificate = app.caseType === "NewRegistration" && !app.nameCertificate;
+  const missingDetails = app.application.missing;
+  const needsCertificate = app.nameCertificateRequired && !app.nameCertificate;
   const label = app.status === "ReturnedForCorrection" ? t("resubmit") : t("submit");
 
   const run = async () => {
@@ -289,6 +284,13 @@ function SubmitBar({ application: app, step }: { application: Application; step:
               {t("reserveName")}
             </Link>
           </>
+        ) : missingDetails.length > 0 ? (
+          <>
+            {t("needDetails")}{" "}
+            <Link href={`/applications/${app.id}/edit`} className="font-medium text-brand-600 hover:underline dark:text-brand-400">
+              {t("fillIn")}
+            </Link>
+          </>
         ) : needsDocuments && checklist ? (
           missingDocs.length > 0 ? (
             t("needDocuments", { items: missingDocs.map((d) => (tType.has(d) ? tType(d) : d)).join(", ") })
@@ -300,7 +302,7 @@ function SubmitBar({ application: app, step }: { application: Application; step:
         )}
         </span>
       </p>
-      <Button onClick={() => setConfirming(true)} className="shrink-0" disabled={needsCertificate || needsDocuments}>
+      <Button onClick={() => setConfirming(true)} className="shrink-0" disabled={needsCertificate || missingDetails.length > 0 || needsDocuments}>
         {label}
       </Button>
       <Dialog

@@ -23,6 +23,7 @@ using System.Security.Claims;
 using ServeDigital.Application.Cases.Commands.CreateAmendmentCase;
 using ServeDigital.Application.Cases.Commands.CreateRenewalCase;
 using ServeDigital.Application.Cases.Commands.CreateActivityAdditionCase;
+using ServeDigital.Application.Cases.Commands.CreateRegisterChangeCase;
 
 namespace ServeDigital.Api.Controllers;
 
@@ -40,6 +41,7 @@ public class RegistrationCasesController : ControllerBase
     private readonly RequestCorrectionHandler _correctionHandler;
     private readonly RecordReviewHandler _reviewHandler;
     private readonly RecordDecisionHandler _decisionHandler;
+    private readonly CreateRegisterChangeCaseHandler _registerChangeHandler;
     private readonly GetCasesHandler _getCasesHandler;
     private readonly GetCaseByIdHandler _getCaseByIdHandler;
     private readonly UpdateDraftHandler _updateDraftHandler;
@@ -64,6 +66,7 @@ public class RegistrationCasesController : ControllerBase
         UpdateDraftHandler updateDraftHandler,
         CaptureApplicationHandler captureHandler,
         CreateActivityAdditionCaseHandler activityAdditionHandler,
+        CreateRegisterChangeCaseHandler registerChangeHandler,
         GetDocumentChecklistHandler checklistHandler,
         ApplicantAccess applicantAccess,
         ILogger<RegistrationCasesController> logger)
@@ -82,6 +85,7 @@ public class RegistrationCasesController : ControllerBase
         _updateDraftHandler = updateDraftHandler;
         _captureHandler = captureHandler;
         _activityAdditionHandler = activityAdditionHandler;
+        _registerChangeHandler = registerChangeHandler;
         _checklistHandler = checklistHandler;
         _applicantAccess = applicantAccess;
         _logger = logger;
@@ -169,11 +173,14 @@ public class RegistrationCasesController : ControllerBase
 
     // ── PUT /api/v1/registration-cases/{id}/application ───────────────────────
 
-    /// <summary>Replaces the captured application details while the case is a draft or returned for correction.</summary>
+    /// <summary>
+    /// Replaces the application details while the case is a draft or returned for correction. Open to SERVE
+    /// staff, and to applicants for their own applications.
+    /// </summary>
     [HttpPut("{id:guid}/application")]
-    [Authorize(Policy = Policies.CanManageCases)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UpdateApplication(
         Guid id,
@@ -182,6 +189,9 @@ public class RegistrationCasesController : ControllerBase
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
+
+        if (!User.IsStaff() && !await _applicantAccess.OwnsCaseAsync(id, GetCurrentUserId(), cancellationToken))
+            return Forbid();
 
         if (!TryParseApplication(request, out var businessType, out var applicant, out var people, out var business, out var error))
             return BadRequest(new { error });
@@ -271,7 +281,13 @@ public class RegistrationCasesController : ControllerBase
             business = new BusinessParticularsInput(origin, b.PhoneNumber, b.Email, b.ObjectClauseArticle, b.ExistingTaxIdentificationNumber);
         }
 
-        foreach (var p in request.People)
+        return TryParsePeople(request.People, people, out error);
+    }
+
+    private static bool TryParsePeople(IEnumerable<PersonRequest> requests, List<PersonInput> people, out string? error)
+    {
+        error = null;
+        foreach (var p in requests)
         {
             CivilStatus? civilStatus = null;
             if (p.CivilStatus is { } civilText)
@@ -297,7 +313,9 @@ public class RegistrationCasesController : ControllerBase
 
     // ── POST /api/v1/registration-cases/amendments ─────────────────────────────
 
-    /// <summary>Creates a new amendment case for an active or suspended business.</summary>
+    /// <summary>
+    /// Creates a new amendment case for an active or suspended business: name, legal form, address and share capital.
+    /// </summary>
     [HttpPost("amendments")]
     [ProducesResponseType(typeof(CreateCaseResult), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -327,7 +345,10 @@ public class RegistrationCasesController : ControllerBase
                 request.LegalName,
                 businessType,
                 userId,
-                request.ChangeReason);
+                request.ChangeReason,
+                request.NewAddress is null ? null : ToInput(request.NewAddress),
+                request.NewShareCapital,
+                request.NewContributions?.Select(c => new ContributionInput(c.RepresentativeId, c.Amount)).ToList());
 
             var result = await _amendmentHandler.HandleAsync(command, cancellationToken);
 
@@ -379,6 +400,56 @@ public class RegistrationCasesController : ControllerBase
                     request.Activities.Select(ToInput).ToList(),
                     userId,
                     request.Notes),
+                cancellationToken);
+            return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new { error = ex.Message });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return BadRequest(new { error = ex.Message });
+        }
+    }
+
+    // ── POST /api/v1/registration-cases/register-changes ─────────────────────
+
+    /// <summary>
+    /// Requests a change to a registered business's activities, owners or representatives. The register only
+    /// changes once the application has been reviewed and approved.
+    /// </summary>
+    [HttpPost("register-changes")]
+    [Authorize(Policy = Policies.CanManageCases)]
+    [ProducesResponseType(typeof(CreateCaseResult), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> CreateRegisterChange(
+        [FromBody] CreateRegisterChangeRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
+        var people = new List<PersonInput>();
+        if (!TryParsePeople(request.AddPeople ?? [], people, out var error))
+            return BadRequest(new { error });
+
+        try
+        {
+            var result = await _registerChangeHandler.HandleAsync(
+                new CreateRegisterChangeCaseCommand(
+                    request.BusinessRecordId,
+                    (request.AddActivities ?? []).Select(ToInput).ToList(),
+                    request.EndActivityIds ?? [],
+                    people,
+                    request.RemoveRepresentativeIds ?? [],
+                    request.ChangeReason,
+                    GetCurrentUserId()),
                 cancellationToken);
             return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
         }
@@ -896,12 +967,29 @@ public sealed record CreateAmendmentCaseRequest(
     [Required] Guid BusinessRecordId,
     [Required][MaxLength(200)] string LegalName,
     [Required] string BusinessType,
-    [Required][MaxLength(2000)] string ChangeReason);
+    [Required][MaxLength(2000)] string ChangeReason,
+    // Left out when they stay the same
+    AddressRequest? NewAddress = null,
+    [Range(0.01, 1_000_000_000_000)] decimal? NewShareCapital = null,
+    [MaxLength(100)] List<ContributionRequest>? NewContributions = null);
+
+/// <summary>What one of the business's current people holds of the new share capital; anyone left out holds none.</summary>
+public sealed record ContributionRequest(
+    [Required] Guid RepresentativeId,
+    [Range(0.01, 1_000_000_000_000)] decimal Amount);
 
 public sealed record CreateActivityAdditionRequest(
     [Required] Guid BusinessRecordId,
     [Required][MinLength(1)][MaxLength(20)] List<ActivityRequest> Activities,
     [MaxLength(2000)] string? Notes = null);
+
+public sealed record CreateRegisterChangeRequest(
+    [Required] Guid BusinessRecordId,
+    [Required][MaxLength(2000)] string ChangeReason,
+    [MaxLength(20)] List<ActivityRequest>? AddActivities = null,
+    [MaxLength(50)] List<Guid>? EndActivityIds = null,
+    [MaxLength(50)] List<PersonRequest>? AddPeople = null,
+    [MaxLength(50)] List<Guid>? RemoveRepresentativeIds = null);
 
 public sealed record CreateRenewalCaseRequest(
     [Required] Guid BusinessRecordId,

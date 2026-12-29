@@ -112,18 +112,20 @@ public sealed class GetCaseByIdHandler
             registrationCase.IntakeChannel.ToString(),
             registrationCase.ToApplicationDto(),
             certificate,
+            await _names.RequiresCertificateAsync(registrationCase, cancellationToken),
             registrationCase.ReceiptNumber,
             registrationCase.CollectionDueAtUtc,
             RegistrationCase.DeadlineState(
                 registrationCase.Status,
                 registrationCase.CollectionDueAtUtc,
                 registrationCase.Decisions.Select(d => (DateTime?)d.DecidedAtUtc).Max(),
-                DateTime.UtcNow));
+                DateTime.UtcNow),
+            registrationCase.ChangeReason);
     }
 
     private async Task<NameCertificateDto?> NameCertificateAsync(RegistrationCase registrationCase, CancellationToken cancellationToken)
     {
-        if (registrationCase.CaseType != CaseType.NewRegistration) return null;
+        if (registrationCase.CaseType is not (CaseType.NewRegistration or CaseType.Amendment)) return null;
 
         var now = DateTime.UtcNow;
         var editable = registrationCase.Status is CaseStatus.Draft or CaseStatus.ReturnedForCorrection;

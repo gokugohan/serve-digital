@@ -24,6 +24,8 @@ public sealed class AddBusinessActivityHandler
             .FirstOrDefaultAsync(r => r.Id == command.BusinessRecordId, cancellationToken)
             ?? throw new KeyNotFoundException($"Business record '{command.BusinessRecordId}' was not found.");
 
+        await DirectEditRules.EnsureActivitiesAsync(_db, record, cancellationToken);
+
         var catalogActivity = await _db.EconomicActivities
             .FirstOrDefaultAsync(a => a.Id == command.EconomicActivityId, cancellationToken)
             ?? throw new KeyNotFoundException($"Activity '{command.EconomicActivityId}' was not found.");

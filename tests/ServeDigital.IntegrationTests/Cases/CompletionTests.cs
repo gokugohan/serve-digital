@@ -40,6 +40,7 @@ public class CompletionTests : IClassFixture<ServeDigitalFactory>
         var direct = await officer.PostAsync($"/api/v1/business-records/{businessId}/activate", null);
         Assert.Equal(HttpStatusCode.BadRequest, direct.StatusCode);
 
+        (await officer.PostAsync($"/api/v1/business-records/{businessId}/certificates/registration", null)).EnsureSuccessStatusCode();
         var declared = await officer.PostAsJsonAsync($"/api/v1/business-records/{businessId}/commencement", new { signedBy = "Ana Pereira" });
         Assert.Equal(HttpStatusCode.OK, declared.StatusCode);
 
@@ -113,9 +114,6 @@ public class CompletionTests : IClassFixture<ServeDigitalFactory>
         var officer = await _factory.CreateOfficerClientAsync();
         var detail = await officer.GetFromJsonAsync<JsonElement>($"/api/v1/registration-cases/{caseId}");
         var businessId = detail.GetProperty("businessRecordId").GetString()!;
-        var restaurant = await _factory.ActivityIdAsync("5611");
-        (await officer.PostAsJsonAsync($"/api/v1/business-records/{businessId}/activities",
-            new { economicActivityId = restaurant, isPrimary = true })).EnsureSuccessStatusCode();
         return businessId;
     }
 

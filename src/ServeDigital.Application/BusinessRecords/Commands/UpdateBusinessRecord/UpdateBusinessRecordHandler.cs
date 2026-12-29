@@ -23,6 +23,7 @@ public sealed class UpdateBusinessRecordHandler
             .FirstOrDefaultAsync(r => r.Id == command.Id, cancellationToken)
             ?? throw new KeyNotFoundException($"Business record '{command.Id}' was not found.");
 
+        await DirectEditRules.EnsureIdentityAsync(_db, record, cancellationToken);
         record.Update(command.LegalName, command.BusinessType, command.ActorUserId, command.Reason);
 
         await _audit.RecordAsync(

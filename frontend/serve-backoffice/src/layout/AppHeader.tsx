@@ -44,7 +44,7 @@ const AppHeader: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-9999 flex w-full border-b border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+    <header className="flex w-full bg-canvas dark:bg-gray-900">
       <div className="flex grow items-center justify-between gap-3 px-3 py-3 xl:px-6 xl:py-4">
         <div className="flex min-w-0 items-center gap-3">
           <button
@@ -52,7 +52,7 @@ const AppHeader: React.FC = () => {
             onClick={handleToggle}
             aria-label={t("toggleSidebar")}
             aria-expanded={isMobileOpen}
-            className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-gray-200 text-gray-500 lg:size-11 dark:border-gray-800 dark:text-gray-400"
+            className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 lg:size-11 dark:bg-transparent dark:border-gray-800 dark:text-gray-400"
           >
             <svg className="rtl:-scale-x-100" width="16" height="12" viewBox="0 0 16 12" fill="none" aria-hidden="true">
               <path
@@ -82,7 +82,7 @@ const AppHeader: React.FC = () => {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={tApps("searchPlaceholder")}
-                  className="h-11 w-full rounded-lg border border-gray-200 bg-transparent ps-4 pe-16 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 focus:outline-hidden xl:w-107.5 dark:border-gray-800 dark:bg-white/3 dark:text-white/90 dark:placeholder:text-white/30"
+                  className="h-11 w-full rounded-lg border border-gray-200 bg-white ps-4 pe-16 text-sm text-gray-800 shadow-theme-xs placeholder:text-gray-400 focus:border-brand-300 focus:ring-3 focus:ring-brand-500/10 focus:outline-hidden xl:w-107.5 dark:border-gray-800 dark:bg-white/3 dark:text-white/90 dark:placeholder:text-white/30"
                 />
                 <kbd className="absolute inset-e-2.5 top-1/2 -translate-y-1/2 rounded-lg border border-gray-200 bg-gray-50 px-1.75 py-[4.5px] text-xs text-gray-500 dark:border-gray-800 dark:bg-white/3 dark:text-gray-400">
                   Ctrl K

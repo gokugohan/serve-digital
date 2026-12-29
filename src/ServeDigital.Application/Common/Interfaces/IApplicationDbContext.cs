@@ -32,6 +32,7 @@ public interface IApplicationDbContext
     DbSet<Document> Documents { get; }
     DbSet<DocumentVersion> DocumentVersions { get; }
     DbSet<Notification> Notifications { get; }
+    DbSet<ProcessSettings> ProcessSettings { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

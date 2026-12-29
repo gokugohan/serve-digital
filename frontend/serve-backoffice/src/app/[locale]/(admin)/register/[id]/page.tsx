@@ -14,19 +14,23 @@ import {
 } from "@/components/common/Page";
 import { useToast } from "@/components/common/Toast";
 import DocumentsPanel from "@/components/documents/DocumentsPanel";
+import AmendmentDialog from "@/components/records/AmendmentDialog";
 import CertificatesPanel from "@/components/records/CertificatesPanel";
+import RegisterChangeDialog from "@/components/records/RegisterChangeDialog";
 import { ActivityPicker } from "@/components/form/ActivityPicker";
 import { SelectField, TextAreaField, TextField } from "@/components/form/Field";
 import Alert from "@/components/ui/alert/Alert";
 import Badge from "@/components/ui/badge/Badge";
 import Button from "@/components/ui/button/Button";
-import { ApiError } from "@/lib/api/client";
+import { ApiError, num } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
 import { LicenceNote } from "@/components/intake/ApplicationForm";
 import { CIVIL_STATUSES, ID_DOCUMENT_TYPES, parseAmount } from "@/lib/domain";
 import { formatAmount, formatDate, formatDateTime } from "@/lib/format";
 import {
   useActivities,
+  useDocuments,
+  useProcessSettings,
   useRecord,
   useRecordActions,
   useRecordActivities,
@@ -45,6 +49,8 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
   const tCommon = useTranslations("common");
   const { can } = useAuth();
   const [tab, setTab] = useState<Tab>("activities");
+  const [changing, setChanging] = useState(false);
+  const [amending, setAmending] = useState(false);
   const { data: record, isLoading, error, refetch } = useRecord(id);
   const back = { href: "/register", label: t("back") };
 
@@ -68,7 +74,10 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
     );
   }
 
-  const editable = can("manageRegister") && record.status !== "Revoked" && record.status !== "Archived";
+  // The server decides what may still be edited directly (DirectEditRules); the rest goes through an application
+  const manages = can("manageRegister");
+  const requestChange =
+    can("manageApplications") && ["Draft", "Active", "Suspended"].includes(record.status) ? () => setChanging(true) : undefined;
 
   return (
     <>
@@ -85,7 +94,18 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
       />
 
       <div className="space-y-6">
-        <Card>
+        <Card
+          title={t("details")}
+          actions={
+            // Mirrors CreateAmendmentCaseHandler
+            can("manageApplications") &&
+            ["Active", "Suspended"].includes(record.status) && (
+              <Button size="sm" variant="outline" onClick={() => setAmending(true)}>
+                {t("amend.open")}
+              </Button>
+            )
+          }
+        >
           <DetailList
             items={[
               { label: t("number"), value: record.businessNumber ?? "—" },
@@ -141,9 +161,14 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
           ]}
         />
         <div role="tabpanel">
-          {tab === "activities" && <Activities id={record.id} editable={editable} />}
+          {tab === "activities" && <Activities id={record.id} editable={manages && record.activitiesEditable} onRequestChange={requestChange} />}
           {tab === "representatives" && (
-            <Representatives id={record.id} editable={editable} shareCapital={record.shareCapital} />
+            <Representatives
+              id={record.id}
+              editable={manages && record.peopleEditable}
+              onRequestChange={requestChange}
+              shareCapital={record.shareCapital}
+            />
           )}
           {tab === "history" && (
             <Card>
@@ -189,6 +214,10 @@ export default function RecordPage({ params }: { params: Promise<{ id: string }>
           )}
         </div>
       </div>
+      {amending && <AmendmentDialog record={record} onClose={() => setAmending(false)} />}
+      {changing && (
+        <RegisterChangeDialog recordId={record.id} businessType={record.businessType} onClose={() => setChanging(false)} />
+      )}
     </>
   );
 }
@@ -203,6 +232,11 @@ function StatusActions({ id, status }: { id: string; status: string }) {
   const [signedBy, setSignedBy] = useState("");
   const { data: activities } = useRecordActivities(id);
   const { data: catalog } = useActivities(true);
+  const { data: rules } = useProcessSettings();
+  const { data: issued } = useDocuments({ businessRecordId: id, documentType: "RegistrationCertificate", pageSize: 1 });
+  // Mirrors DeclareCommencementHandler
+  const certificateMissing =
+    !!rules?.requireCertificateBeforeActivation && !!issued && num(issued.totalCount) === 0;
   const declared = (activities ?? []).filter((a) => a.isActive);
   const catalogById = new Map((catalog ?? []).map((c) => [c.id, c]));
 
@@ -278,7 +312,7 @@ function StatusActions({ id, status }: { id: string; status: string }) {
               variant={dialog === "revoke" ? "danger" : "primary"}
               onClick={run}
               loading={pending}
-              disabled={(needsReason && !reason.trim()) || (dialog === "commence" && (!signedBy.trim() || declared.length === 0))}
+              disabled={(needsReason && !reason.trim()) || (dialog === "commence" && (!signedBy.trim() || declared.length === 0 || certificateMissing))}
             >
               {tCommon("confirm")}
             </Button>
@@ -287,6 +321,7 @@ function StatusActions({ id, status }: { id: string; status: string }) {
       >
         {dialog === "commence" && (
           <>
+            {certificateMissing && <Alert variant="warning" title={t("noCertificateTitle")} message={t("noCertificate")} />}
             {declared.length === 0 ? (
               <Alert variant="warning" title={t("noActivitiesTitle")} message={t("noActivities")} />
             ) : (
@@ -311,7 +346,7 @@ function StatusActions({ id, status }: { id: string; status: string }) {
   );
 }
 
-function Activities({ id, editable }: { id: string; editable: boolean }) {
+function Activities({ id, editable, onRequestChange }: { id: string; editable: boolean; onRequestChange?: () => void }) {
   const t = useTranslations("record.activities");
   const tTabs = useTranslations("record.tabs");
   const tCommon = useTranslations("common");
@@ -353,7 +388,7 @@ function Activities({ id, editable }: { id: string; editable: boolean }) {
   };
 
   return (
-    <Card actions={editable && <Button size="sm" onClick={() => setAdding(true)}>{t("add")}</Button>} title={tTabs("activities")}>
+    <Card actions={<EditButton editable={editable} add={t("add")} onAdd={() => setAdding(true)} onRequestChange={onRequestChange} />} title={tTabs("activities")}>
       {isLoading ? (
         <LoadingBlock rows={3} />
       ) : error ? (
@@ -435,13 +470,41 @@ function Activities({ id, editable }: { id: string; editable: boolean }) {
   );
 }
 
+/** Adds directly while the business is being set up; afterwards asks for a change through an application. */
+function EditButton({
+  editable,
+  add,
+  onAdd,
+  onRequestChange,
+}: {
+  editable: boolean;
+  add: string;
+  onAdd: () => void;
+  onRequestChange?: () => void;
+}) {
+  const t = useTranslations("record.change");
+  if (editable)
+    return (
+      <Button size="sm" onClick={onAdd}>
+        {add}
+      </Button>
+    );
+  return onRequestChange ? (
+    <Button size="sm" variant="outline" onClick={onRequestChange}>
+      {t("open")}
+    </Button>
+  ) : null;
+}
+
 function Representatives({
   id,
   editable,
+  onRequestChange,
   shareCapital,
 }: {
   id: string;
   editable: boolean;
+  onRequestChange?: () => void;
   shareCapital?: number | string | null;
 }) {
   const t = useTranslations("record.representatives");
@@ -508,7 +571,7 @@ function Representatives({
   };
 
   return (
-    <Card title={tTabs("representatives")} actions={editable && <Button size="sm" onClick={() => setAdding(true)}>{t("add")}</Button>}>
+    <Card title={tTabs("representatives")} actions={<EditButton editable={editable} add={t("add")} onAdd={() => setAdding(true)} onRequestChange={onRequestChange} />}>
       {isLoading ? (
         <LoadingBlock rows={3} />
       ) : error ? (

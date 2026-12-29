@@ -33,10 +33,10 @@ export default function NotificationDropdown() {
         onClick={() => setIsOpen((o) => !o)}
         aria-label={unread ? `${t("open")} — ${t("unread", { count: unread })}` : t("open")}
         aria-expanded={isOpen}
-        className="dropdown-toggle relative flex size-11 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
+        className="dropdown-toggle relative flex size-11 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-700 dark:border-gray-800 dark:bg-gray-900 dark:text-gray-400 dark:hover:bg-gray-800 dark:hover:text-white"
       >
         {unread > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 flex min-w-4.5 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-semibold text-white">
+          <span className="absolute -top-0.5 -right-0.5 flex min-w-4.5 items-center justify-center rounded-md bg-accent px-1 font-mono text-[10px] font-medium text-brand-950">
             {unread > 9 ? "9+" : unread}
           </span>
         )}

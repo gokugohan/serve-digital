@@ -39,7 +39,7 @@ function StartApplication() {
     try {
       const created = await start.mutateAsync({ legalName: chosen, businessType });
       toast.success(t("created"));
-      router.push(`/applications/${created.id}`);
+      router.push(`/applications/${created.id}/edit`);
     } catch (err) {
       toast.error(err);
     }

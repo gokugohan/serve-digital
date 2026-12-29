@@ -11,7 +11,7 @@ export default function ThemeTogglerTwo() {
       type="button"
       aria-label={t("toggleTheme")}
       onClick={toggleTheme}
-      className="inline-flex size-14 items-center justify-center rounded-full bg-brand-500 text-white transition-colors hover:bg-brand-600"
+      className="inline-flex size-14 items-center justify-center rounded-lg bg-brand-500 text-white transition-colors hover:bg-brand-600"
     >
       <svg
         className="hidden dark:block"

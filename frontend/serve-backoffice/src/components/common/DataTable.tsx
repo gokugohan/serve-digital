@@ -36,13 +36,13 @@ export function DataTable<T>({
       <table className="min-w-full text-start">
         <caption className="sr-only">{caption}</caption>
         <thead>
-          <tr className="border-b border-gray-100 dark:border-gray-800">
+          <tr className="border-b border-gray-800 bg-gray-100 dark:border-gray-700 dark:bg-white/3">
             {columns.map((c) => (
               <th
                 key={c.key}
                 scope="col"
                 className={cn(
-                  "px-5 py-3 text-start text-theme-xs font-medium text-gray-500 dark:text-gray-400",
+                  "label-mono px-5 py-3 text-start text-gray-500 dark:text-gray-400",
                   c.hideBelow && hideClass[c.hideBelow],
                   c.className,
                 )}

@@ -108,7 +108,8 @@
     "NewRegistration": "New business registration",
     "Amendment": "Change of business details",
     "Renewal": "Registration renewal",
-    "ActivityAddition": "Add a business activity"
+    "ActivityAddition": "Add a business activity",
+    "RegisterChange": "Change of activities or people"
   },
   "businessType": {
     "SoleTrader": "Sole trader (Empresário em Nome Individual)",
@@ -181,7 +182,7 @@
     "type": "Type of business",
     "typeNote": "Your type of business decides which documents SERVE will ask for.",
     "submit": "Create draft",
-    "created": "Draft created. Next, upload your documents.",
+    "created": "Draft created. Next, fill in your details.",
     "needName": "You need an approved business name before you can start a registration.",
     "reserveName": "Reserve a business name",
     "validUntil": "valid until {date}"
@@ -235,10 +236,8 @@
     "corrections": "What to fix",
     "correctionsFrom": "Requested by SERVE on {date}",
     "reasons": "Reasons given by SERVE",
-    "details": "Business details",
+    "details": "Application details",
     "edit": "Edit details",
-    "editTitle": "Edit business details",
-    "saved": "Details saved.",
     "documents": "Documents",
     "documentsLead": "Upload clear copies (PDF, JPG or PNG). You can add documents until you submit.",
     "documentsLocked": "Documents can be added while the application is a draft or needs correction.",
@@ -279,7 +278,10 @@
     "requestedActivities": "Activities to add",
     "needDocuments": "Upload the required documents before you submit: {items}.",
     "needAnyDocument": "Upload at least one supporting document before you submit.",
-    "submitStep": "Review and submit"
+    "submitStep": "Review and submit",
+    "fillIn": "Fill in your details",
+    "stillNeeded": "Still needed: {items}.",
+    "needDetails": "Fill in your application details before you submit."
   },
   "businesses": {
     "title": "My businesses",
@@ -313,7 +315,10 @@
     "activityNotes": "Notes for SERVE",
     "collectCertificate": "Approved. Collect your certificate at a SERVE office and sign the declaration of commencement to activate your business.",
     "licence": "This activity also needs a licence from {authority} before the business may carry it out.",
-    "licenceUnknown": "This activity also needs a sector licence before the business may carry it out."
+    "licenceUnknown": "This activity also needs a sector licence before the business may carry it out.",
+    "nameNeedsCertificate": "A new name needs an approved name certificate first. Changing only the type of business does not.",
+    "reserveName": "Reserve a name",
+    "useName": "Use “{name}”"
   },
   "notifications": {
     "title": "Notifications",
@@ -405,5 +410,157 @@
     "collapseAll": "Collapse all",
     "noMatch": "No class matches your search. Try fewer or different words.",
     "selected": "Selected"
+  },
+  "intake": {
+    "title": "Your application details",
+    "back": "Application",
+    "applicant": {
+      "title": "About you",
+      "help": "The person making this application. SERVE will use these details to contact you.",
+      "fullName": "Full name",
+      "idType": "Identity document",
+      "idNumber": "Document number",
+      "phone": "Phone number",
+      "email": "Email",
+      "contactHint": "Give at least a phone number or an email so SERVE can contact you.",
+      "capacity": "Applying as",
+      "nationality": "Nationality",
+      "dateOfBirth": "Date of birth",
+      "residentialAddress": "Home address",
+      "language": "Preferred language",
+      "languageNone": "Not stated"
+    },
+    "business": {
+      "title": "About the business",
+      "name": "Business name",
+      "type": "Type of business",
+      "typeNote": "The legal form decides which documents SERVE requires.",
+      "address": "Registered address",
+      "municipality": "Municipality",
+      "chooseMunicipality": "Choose a municipality",
+      "adminPost": "Administrative post",
+      "suco": "Suco",
+      "street": "Street address",
+      "streetPlaceholder": "Street, number, building or landmark",
+      "shareCapital": "Share capital (USD)",
+      "shareCapitalHint": "As stated in the articles of association. Shareholders' contributions must add up to it.",
+      "origin": "National or foreign business",
+      "phone": "Business phone",
+      "email": "Business email",
+      "objectClause": "Statute article on the company's object",
+      "objectClauseHint": "The article of the articles of association that sets out what the company does, e.g. 3.",
+      "existingTin": "Existing TIN",
+      "existingTinHint": "Only if your business already trades and holds a TIN."
+    },
+    "activities": {
+      "title": "What will the business do?",
+      "help": "Choose each activity from the official classification (Decree-Law 83/2022) and mark the main one.",
+      "select": "Activity",
+      "placeholder": "Choose an activity",
+      "empty": "The list of activities is not available right now. Please try again later.",
+      "primary": "Main activity",
+      "add": "Add activity",
+      "remove": "Remove",
+      "item": "Activity {n}",
+      "licence": "This activity also needs a licence from {authority} before the business may carry it out.",
+      "licenceUnknown": "This activity also needs a sector licence before the business may carry it out."
+    },
+    "people": {
+      "title": "Owners and representatives",
+      "help": "Everyone who owns or legally represents the business. Include yourself if you are one of them.",
+      "fullName": "Full name",
+      "idNumber": "Identity document number",
+      "role": "Role",
+      "nationality": "Nationality",
+      "add": "Add person",
+      "addApplicant": "Add yourself",
+      "remove": "Remove",
+      "item": "Person {n}",
+      "contribution": "Capital contribution (USD)",
+      "contributionHint": "For owners and shareholders: their quota or shares.",
+      "idType": "Identity document",
+      "civilStatus": "Civil status",
+      "personalTin": "Personal TIN",
+      "phone": "Phone number",
+      "notRecorded": "Not recorded"
+    },
+    "errors": {
+      "required": "Required.",
+      "contact": "Enter a phone number or an email.",
+      "email": "Enter a valid email address.",
+      "activities": "Add at least one activity.",
+      "primary": "Mark one activity as the main one.",
+      "people": "Add at least one owner or representative.",
+      "amount": "Enter an amount greater than zero.",
+      "owners": "Add at least {count} shareholders with a capital contribution.",
+      "oneOwner": "A single-shareholder company has exactly one shareholder with a capital contribution.",
+      "capitalSum": "Contributions add up to {total}, but the share capital is {capital}.",
+      "date": "Enter a valid date in the past."
+    },
+    "save": "Save details",
+    "saved": "Details saved. Next, upload your documents.",
+    "locked": "These details can only be changed before you submit, or when SERVE returns the application.",
+    "fix": "Some details are missing or need fixing: {sections}.",
+    "steps": {
+      "business": "Business"
+    },
+    "review": {
+      "edit": "Change"
+    }
+  },
+  "idDocumentType": {
+    "NationalId": "National identity card (Bilhete de Identidade)",
+    "ElectoralCard": "Electoral card",
+    "Passport": "Passport",
+    "ResidencePermit": "Residence permit"
+  },
+  "applicantCapacity": {
+    "Owner": "Owner",
+    "Director": "Director",
+    "LegalRepresentative": "Legal representative",
+    "AuthorisedAgent": "Authorised agent (power of attorney)"
+  },
+  "communicationLanguage": {
+    "Portuguese": "Portuguese",
+    "Tetum": "Tetum",
+    "English": "English",
+    "Indonesian": "Indonesian"
+  },
+  "businessOrigin": {
+    "National": "National",
+    "Foreign": "Foreign"
+  },
+  "civilStatus": {
+    "Single": "Single",
+    "Married": "Married",
+    "Divorced": "Divorced",
+    "Widowed": "Widowed",
+    "Separated": "Separated"
+  },
+  "personRole": {
+    "Owner": "Owner",
+    "Partner": "Partner",
+    "Shareholder": "Shareholder",
+    "Director": "Director",
+    "Manager": "Manager",
+    "LegalRepresentative": "Legal representative",
+    "FiscalCouncilMember": "Fiscal council member",
+    "Secretary": "Company secretary"
+  },
+  "applicationSummary": {
+    "applicant": "Applicant",
+    "capacity": "Applying as",
+    "address": "Registered address",
+    "activities": "Activities",
+    "people": "Owners & representatives",
+    "primary": "Primary",
+    "none": "Not provided yet",
+    "shareCapital": "Share capital",
+    "contribution": "contributes {amount}",
+    "born": "born {date}",
+    "residence": "Lives at",
+    "language": "Preferred language",
+    "objectClause": "Company object: article {article} of the statutes",
+    "existingTin": "Existing TIN"
   }
 }

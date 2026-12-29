@@ -14,6 +14,14 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
         _factory = factory;
     }
 
+    /// <summary>A new name with the certificate (CAF) a change of name needs.</summary>
+    private async Task<string> ReservedNameAsync(HttpClient requester, string prefix)
+    {
+        var name = $"{prefix} {Guid.NewGuid():N}";
+        await _factory.ReserveNameAsync(requester, name);
+        return name;
+    }
+
     private async Task<string> CreateActiveBusinessRecordAsync(HttpClient officerClient, string legalName, string businessType = "LimitedLiabilityCompany")
     {
         // 1. Create Draft BusinessRecord
@@ -73,7 +81,7 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
         var amendmentResp = await filingClient.PostAsJsonAsync("/api/v1/registration-cases/amendments", new
         {
             businessRecordId = recordId,
-            legalName = $"Amended Name {Guid.NewGuid():N}",
+            legalName = await ReservedNameAsync(filingClient, "Amended Name"),
             businessType = "ForeignBranch",
             changeReason = "Expansion and reincorporation"
         });
@@ -105,7 +113,7 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
         var firstResp = await filingClient.PostAsJsonAsync("/api/v1/registration-cases/amendments", new
         {
             businessRecordId = recordId,
-            legalName = $"First Amend {Guid.NewGuid():N}",
+            legalName = await ReservedNameAsync(filingClient, "First Amend"),
             businessType = "LimitedLiabilityCompany",
             changeReason = "First amendment"
         });
@@ -136,7 +144,7 @@ public class AmendmentAndRenewalCasesControllerTests : IClassFixture<ServeDigita
         var originalName = $"Original Company {Guid.NewGuid():N}";
         var recordId = await CreateActiveBusinessRecordAsync(officerClient, originalName, "LimitedLiabilityCompany");
 
-        var updatedName = $"Updated Corporation {Guid.NewGuid():N}";
+        var updatedName = await ReservedNameAsync(filingClient, "Updated Corporation");
 
         // 1. Create amendment case
         var createResp = await filingClient.PostAsJsonAsync("/api/v1/registration-cases/amendments", new

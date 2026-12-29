@@ -105,6 +105,9 @@ public static class DependencyInjection
         // Applicant ownership rules
         services.AddScoped<ServeDigital.Application.Authorization.ApplicantAccess>();
 
+        // Process rules administrators can switch
+        services.AddScoped<ServeDigital.Application.Settings.ProcessSettingsService>();
+
         // Name reservations (Certificates of Admissibility)
         services.AddScoped<ServeDigital.Application.NameReservations.NameAvailability>();
         services.AddScoped<ServeDigital.Application.NameReservations.Commands.RequestNameReservationHandler>();
@@ -136,6 +139,9 @@ public static class DependencyInjection
             ServeDigital.Application.Cases.Commands.CreateRenewalCase.CreateRenewalCaseHandler>();
         services.AddScoped<
             ServeDigital.Application.Cases.Commands.CreateActivityAdditionCase.CreateActivityAdditionCaseHandler>();
+        services.AddScoped<
+            ServeDigital.Application.Cases.Commands.CreateRegisterChangeCase.CreateRegisterChangeCaseHandler>();
+        services.AddScoped<ServeDigital.Application.Cases.ApplicantNotifier>();
         services.AddScoped<
             ServeDigital.Application.Cases.Commands.SubmitCase.SubmitCaseHandler>();
         services.AddScoped<

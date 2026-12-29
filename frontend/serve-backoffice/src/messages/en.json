@@ -58,6 +58,12 @@
     "decision": "Decision",
     "configuration": "Configuration"
   },
+  "workspace": {
+    "openTabs": "Open tabs",
+    "closeTab": "Close {title}",
+    "application": "Application",
+    "business": "Business"
+  },
   "auth": {
     "title": "Sign in",
     "subtitle": "Staff access for SERVE officers, supervisors and administrators.",
@@ -72,7 +78,10 @@
     "applicantTitle": "This is the staff back office",
     "applicantMessage": "Applicants use the SERVE applicant portal to start and track applications.",
     "signOut": "Sign out",
-    "restoring": "Checking your session…"
+    "restoring": "Checking your session…",
+    "notice": "For authorised SERVE staff only. Changes made in this system are recorded against your account.",
+    "help": "Cannot sign in? Contact your system administrator.",
+    "rights": "© {year} Serviço de Registo e Verificação Empresarial, I.P. — Timor-Leste"
   },
   "roles": {
     "Administrator": "Administrator",
@@ -114,7 +123,8 @@
     "NewRegistration": "New registration",
     "Amendment": "Amendment",
     "Renewal": "Renewal",
-    "ActivityAddition": "Add business activity"
+    "ActivityAddition": "Add business activity",
+    "RegisterChange": "Change of activities or people"
   },
   "businessType": {
     "SoleTrader": "Sole trader (Empresário em Nome Individual)",
@@ -266,6 +276,7 @@
     "created": "Started",
     "submitted": "Submitted",
     "assignedTo": "Assigned to",
+    "changeReason": "Reason for the request",
     "unassigned": "Not assigned",
     "registeredBusiness": "Registered business",
     "viewInRegister": "View in register",
@@ -307,7 +318,9 @@
       "submit": "Record result",
       "doneComplete": "Marked complete. The application is now in review.",
       "doneIncomplete": "Marked incomplete. It has been returned to the applicant.",
-      "noDocuments": "No documents are attached, so the application can only be recorded as incomplete."
+      "noDocuments": "No documents are attached, so the application can only be recorded as incomplete.",
+      "whatIsMissing": "What is missing",
+      "whatIsMissingHint": "The applicant sees this text and corrects the application from it."
     },
     "review": {
       "title": "Review",
@@ -347,7 +360,8 @@
       "confirmApprove": "Approving adds {name} to the business register. This cannot be undone here.",
       "confirmReject": "Rejecting closes {name}'s application. This cannot be undone here.",
       "doneApproved": "Approved. The business has been added to the register.",
-      "doneRejected": "Rejected. The reasons have been recorded."
+      "doneRejected": "Rejected. The reasons have been recorded.",
+      "noCertificate": "The new name has no name certificate, so it cannot be approved. Return the application for correction so the name can be reserved."
     },
     "certificate": {
       "title": "Case summary",
@@ -398,7 +412,19 @@
       "language": "Preferred language",
       "objectClause": "Company object: article {article} of the statutes",
       "existingTin": "Existing TIN",
-      "printForm": "Print form SERVE_F_1-3"
+      "printForm": "Print form SERVE_F_1-3",
+      "requestedChanges": "Requested changes",
+      "endedActivities": "Activities to end",
+      "removedPeople": "People to remove",
+      "addedPeople": "People to add",
+      "legalName": "Business name",
+      "legalForm": "Type of business",
+      "newShareCapital": "Share capital",
+      "capitalEnds": "None: this legal form has no share capital",
+      "currently": "Now: {value}",
+      "newHolders": "Who holds the new share capital",
+      "capitalMissingTitle": "No share capital given",
+      "capitalMissing": "The new legal form needs a share capital, but this application does not state one. Reject it and file the change here with the capital, or approve it and file the capital afterwards."
     },
     "submit": {
       "title": "Submit the application",
@@ -417,7 +443,7 @@
       "reserveName": "Reserve the name"
     },
     "capturedBy": "Captured by",
-    "noActionsOwnWork": "Separation of duties: you reviewed or captured this application, so another authorised officer must record the decision.",
+    "noActionsOwnWork": "Separation of duties: you started, captured or reviewed this application, so another authorised officer must record the decision.",
     "checklist": {
       "title": "Required documents",
       "help": "What SERVE asks for with this type of business. Attach each one in the documents list below.",
@@ -559,9 +585,11 @@
       "commenceHelp": "The applicant collects the registration certificate and signs the declaration of commencement of economic activity. The business may only carry out the activities on the declaration, and becomes active now.",
       "declaredActivities": "Activities on the declaration",
       "noActivitiesTitle": "No activities recorded",
-      "noActivities": "Add the business's activities in the Activities tab first. The declaration must list at least one.",
+      "noActivities": "Record the business's activities from the Activities tab first. The declaration must list at least one.",
       "signedBy": "Collected and signed by",
-      "signedByHint": "Full name of the person signing the declaration."
+      "signedByHint": "Full name of the person signing the declaration.",
+      "noCertificateTitle": "Certificate not issued yet",
+      "noCertificate": "Issue the registration certificate from the Certificates tab first. The applicant collects it when signing the declaration."
     },
     "address": "Registered address",
     "commencement": "Commencement",
@@ -590,7 +618,7 @@
       },
       "endorsements": {
         "title": "Endorsements",
-        "body": "Averbamentos for approved amendments, activity additions and renewals. They are issued from each approved application."
+        "body": "Averbamentos for approved amendments, changes of activities or people, and renewals. They are issued from each approved application."
       },
       "latest": "Latest copy issued {date}",
       "none": "Not issued yet",
@@ -599,7 +627,44 @@
       "unavailable": "Certificates can be issued once the business has a registration number and is pending collection or active."
     },
     "origin": "Origin",
-    "contact": "Business contact"
+    "contact": "Business contact",
+    "change": {
+      "open": "Change activities or people",
+      "title": "Request a change to the register",
+      "help": "This creates an application. The register changes once another officer has approved it.",
+      "endActivities": "Activities to end",
+      "noActivities": "No current activities.",
+      "newActivity": "New activity",
+      "chooseActivity": "Choose an activity",
+      "primary": "Make this the primary activity",
+      "drop": "Remove",
+      "addActivity": "Add an activity",
+      "removePeople": "Owners and representatives to remove",
+      "noPeople": "Nobody is recorded yet.",
+      "keepActivity": "A registered business must keep at least one activity.",
+      "keepPerson": "A registered business must keep at least one owner or representative.",
+      "reason": "Reason for the change",
+      "submit": "Create application",
+      "created": "Application created. Attach the evidence, then submit it."
+    },
+    "details": "Registered details",
+    "amend": {
+      "open": "Request a change of details",
+      "title": "Request a change of details",
+      "help": "This creates an application. The register changes once another officer has approved it.",
+      "legalFormOnly": "If only the legal form in the name changes, for example “Lda” to “SA”, no certificate is needed.",
+      "changeAddress": "Change the registered address",
+      "changeCapital": "Change the share capital",
+      "stateCapital": "State the share capital under the new legal form",
+      "now": "Now {amount}",
+      "holders": "Who holds the share capital (USD)",
+      "holdersHelp": "Leave blank anyone who holds none. To add or remove a person, first request a change of owners and representatives.",
+      "noPeople": "No owners or representatives are recorded. Add them first with a change of owners and representatives.",
+      "capitalEnds": "This legal form has no share capital. The registered capital of {amount} and each person's part of it end when the change is approved.",
+      "reason": "Reason for the change",
+      "submit": "Create application",
+      "created": "Application created. Attach the evidence, then submit it."
+    }
   },
   "documents": {
     "title": "Documents",
@@ -951,6 +1016,22 @@
   "configuration": {
     "title": "Configuration",
     "subtitle": "System setup for administrators.",
+    "rules": {
+      "title": "Process rules",
+      "lead": "Choose which checks the system enforces. Changes apply at once and are recorded in the audit log.",
+      "save": "Save rules",
+      "saved": "Rules saved. They apply from now on.",
+      "requireNameCertificateForNameChange": {
+        "label": "A change of business name needs a name certificate",
+        "on": "The new name must be reserved and approved (CAF) before the change can be requested. Changing only the legal form does not need one.",
+        "off": "A business can ask for a new name without a certificate. The reviewing officer must check that the name is free."
+      },
+      "requireCertificateBeforeActivation": {
+        "label": "The registration certificate must be issued before activation",
+        "on": "A business becomes active only after its certificate has been issued and collected.",
+        "off": "A business can be activated as soon as the declaration of commencement is signed, even if no certificate was issued."
+      }
+    },
     "load": {
       "title": "Load existing register",
       "lead": "Bring the businesses SERVE, I.P. registered before this platform into the register, one business type at a time. Loading is safe to repeat: businesses already loaded are skipped.",

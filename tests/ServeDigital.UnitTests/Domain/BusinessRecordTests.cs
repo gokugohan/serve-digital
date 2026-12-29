@@ -424,7 +424,7 @@ public class BusinessRecordTests
     }
 
     [Fact]
-    public void Renew_WhenSuspended_ReactivatesBusiness()
+    public void Renew_WhenSuspended_ExtendsValidityButStaysSuspended()
     {
         var record = BusinessRecord.Create("Renewable Lda", BusinessType.LimitedLiabilityCompany, TestUserId);
         Commence(record);
@@ -434,6 +434,10 @@ public class BusinessRecordTests
 
         record.Renew(1, TestUserId, "License renewal");
 
+        Assert.NotNull(record.ExpirationDateUtc);
+        Assert.Equal(BusinessStatus.Suspended, record.Status);
+
+        record.Activate(TestUserId); // lifting the suspension is its own decision
         Assert.Equal(BusinessStatus.Active, record.Status);
     }
 

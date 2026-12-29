@@ -202,6 +202,8 @@ export function ChoiceGroup<T extends string>({
   options: { value: T; label: ReactNode; tone?: "default" | "danger"; disabled?: boolean }[];
   name: string;
 }) {
+  // Several applications can be open in tabs; a shared name would make their radio buttons one group
+  const groupName = `${name}-${useId()}`;
   return (
     <fieldset>
       <legend className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">{legend}</legend>
@@ -223,7 +225,7 @@ export function ChoiceGroup<T extends string>({
             >
               <input
                 type="radio"
-                name={name}
+                name={groupName}
                 value={o.value}
                 checked={checked}
                 disabled={o.disabled}

@@ -47,6 +47,7 @@ public class ApplicationDbContext
     public DbSet<Document> Documents => Set<Document>();
     public DbSet<DocumentVersion> DocumentVersions => Set<DocumentVersion>();
     public DbSet<Notification> Notifications => Set<Notification>();
+    public DbSet<ProcessSettings> ProcessSettings => Set<ProcessSettings>();
 
     // ── SaveChanges state normalization ───────────────────────────────────────
 

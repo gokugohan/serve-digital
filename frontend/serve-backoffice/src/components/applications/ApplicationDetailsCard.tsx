@@ -2,17 +2,21 @@
 
 import { Card, EmptyState } from "@/components/common/Page";
 import { ApplicationSummary, type ApplicationSummaryValue } from "@/components/intake/ApplicationForm";
+import AmendmentCard from "@/components/applications/AmendmentCard";
 import Alert from "@/components/ui/alert/Alert";
 import Badge from "@/components/ui/badge/Badge";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { Schemas } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
+import { formatAmount } from "@/lib/format";
 import { applicationFormUrl } from "@/lib/queries";
 import { useTranslations } from "next-intl";
 
 /** The captured application: applicant, business, address, activities and people. */
 export default function ApplicationDetailsCard({ application: app }: { application: Schemas["CaseDetailDto"] }) {
   const t = useTranslations("application.details");
+  const tRole = useTranslations("personRole");
+  const tId = useTranslations("idDocumentType");
   const { can } = useAuth();
   const router = useRouter();
   const d = app.application;
@@ -21,6 +25,8 @@ export default function ApplicationDetailsCard({ application: app }: { applicati
     app.caseType === "NewRegistration" &&
     (app.status === "Draft" || app.status === "ReturnedForCorrection");
   const captured = !!d.applicant || d.activities.length > 0 || d.people.length > 0 || !!d.address;
+
+  if (app.caseType === "Amendment") return <AmendmentCard application={app} />;
 
   if (app.caseType === "ActivityAddition") {
     return (
@@ -33,6 +39,45 @@ export default function ApplicationDetailsCard({ application: app }: { applicati
             </li>
           ))}
         </ul>
+      </Card>
+    );
+  }
+
+  if (app.caseType === "RegisterChange") {
+    const removed = (kind: string) => d.removals.filter((r) => r.kind === kind).map((r) => r.description);
+    const lists = [
+      { title: t("endedActivities"), items: removed("Activity") },
+      { title: t("requestedActivities"), items: d.activities.map((a) => `${a.activityCode} ${a.description}${a.isPrimary ? ` (${t("primary")})` : ""}`) },
+      { title: t("removedPeople"), items: removed("Representative") },
+      {
+        title: t("addedPeople"),
+        items: d.people.map((p) =>
+          [
+            p.fullName,
+            tRole.has(p.role) ? tRole(p.role) : p.role,
+            `${p.identificationType && tId.has(p.identificationType) ? `${tId(p.identificationType)} ` : ""}${p.identificationNumber}`,
+            p.nationality,
+            p.capitalContribution != null && t("contribution", { amount: formatAmount(p.capitalContribution) }),
+          ]
+            .filter(Boolean)
+            .join(" · "),
+        ),
+      },
+    ].filter((l) => l.items.length > 0);
+    return (
+      <Card title={t("requestedChanges")}>
+        <div className="space-y-5">
+          {lists.map((l) => (
+            <section key={l.title}>
+              <h3 className="mb-1.5 text-theme-xs font-medium text-gray-500 uppercase dark:text-gray-400">{l.title}</h3>
+              <ul className="space-y-1 text-sm text-gray-800 dark:text-white/90">
+                {l.items.map((text) => (
+                  <li key={text}>{text}</li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
       </Card>
     );
   }

@@ -17,6 +17,7 @@ public class RegistrationCaseTests
             BusinessType.LimitedLiabilityCompany,
             TestApplicantId,
             "CASE-20261021-0001");
+        TestApplications.FillIn(regCase);
 
         Assert.NotEqual(Guid.Empty, regCase.Id);
         Assert.Equal("CASE-20261021-0001", regCase.CaseReference);
@@ -75,6 +76,7 @@ public class RegistrationCaseTests
     public void Submit_FromDraft_TransitionsToSubmitted()
     {
         var regCase = RegistrationCase.Create("Valid Name", BusinessType.SoleTrader, TestApplicantId, "CASE-20261021-0001");
+        TestApplications.FillIn(regCase);
 
         regCase.Submit(TestApplicantId);
 
@@ -92,6 +94,7 @@ public class RegistrationCaseTests
     public void Assign_SetsAssigneeAndRecordsAssignment()
     {
         var regCase = RegistrationCase.Create("Valid Name", BusinessType.SoleTrader, TestApplicantId, "CASE-20261021-0001");
+        TestApplications.FillIn(regCase);
         regCase.Submit(TestApplicantId);
 
         regCase.Assign(TestOfficerId, TestSupervisorId, "Assigned to review");
@@ -108,6 +111,7 @@ public class RegistrationCaseTests
     public void StartCompletenessCheck_FromSubmitted_TransitionsStatus()
     {
         var regCase = RegistrationCase.Create("Valid Name", BusinessType.SoleTrader, TestApplicantId, "CASE-20261021-0001");
+        TestApplications.FillIn(regCase);
         regCase.Submit(TestApplicantId);
 
         regCase.StartCompletenessCheck(TestOfficerId);
@@ -119,6 +123,7 @@ public class RegistrationCaseTests
     public void StartCompletenessCheck_FromDraft_ThrowsInvalidOperationException()
     {
         var regCase = RegistrationCase.Create("Valid Name", BusinessType.SoleTrader, TestApplicantId, "CASE-20261021-0001");
+        TestApplications.FillIn(regCase);
 
         Assert.Throws<InvalidOperationException>(() => regCase.StartCompletenessCheck(TestOfficerId));
     }
@@ -127,6 +132,7 @@ public class RegistrationCaseTests
     public void RecordCompletenessReview_Complete_TransitionsToInReview()
     {
         var regCase = RegistrationCase.Create("Valid Name", BusinessType.SoleTrader, TestApplicantId, "CASE-20261021-0001");
+        TestApplications.FillIn(regCase);
         regCase.Submit(TestApplicantId);
         regCase.StartCompletenessCheck(TestOfficerId);
 
@@ -141,6 +147,7 @@ public class RegistrationCaseTests
     public void RecordCompletenessReview_Incomplete_TransitionsToReturnedForCorrection()
     {
         var regCase = RegistrationCase.Create("Valid Name", BusinessType.SoleTrader, TestApplicantId, "CASE-20261021-0001");
+        TestApplications.FillIn(regCase);
         regCase.Submit(TestApplicantId);
         regCase.StartCompletenessCheck(TestOfficerId);
 
@@ -153,6 +160,7 @@ public class RegistrationCaseTests
     public void RequestCorrection_AddsItemsAndTransitionsToReturnedForCorrection()
     {
         var regCase = RegistrationCase.Create("Valid Name", BusinessType.SoleTrader, TestApplicantId, "CASE-20261021-0001");
+        TestApplications.FillIn(regCase);
         regCase.Submit(TestApplicantId);
         regCase.StartCompletenessCheck(TestOfficerId);
 
@@ -174,6 +182,7 @@ public class RegistrationCaseTests
     public void Resubmit_FromReturnedForCorrection_TransitionsToSubmitted()
     {
         var regCase = RegistrationCase.Create("Valid Name", BusinessType.SoleTrader, TestApplicantId, "CASE-20261021-0001");
+        TestApplications.FillIn(regCase);
         regCase.Submit(TestApplicantId);
         regCase.StartCompletenessCheck(TestOfficerId);
         regCase.RecordCompletenessReview(CompletenessOutcome.Incomplete, "Missing files", TestOfficerId);
@@ -189,6 +198,7 @@ public class RegistrationCaseTests
     public void RecordReview_FromInReview_TransitionsToAwaitingDecision()
     {
         var regCase = RegistrationCase.Create("Valid Name", BusinessType.SoleTrader, TestApplicantId, "CASE-20261021-0001");
+        TestApplications.FillIn(regCase);
         regCase.Submit(TestApplicantId);
         regCase.StartCompletenessCheck(TestOfficerId);
         regCase.RecordCompletenessReview(CompletenessOutcome.Complete, "OK", TestOfficerId);
@@ -205,6 +215,7 @@ public class RegistrationCaseTests
     public void RecordDecision_Approved_SetsBusinessRecordIdAndTransitionsToApproved()
     {
         var regCase = RegistrationCase.Create("Valid Name", BusinessType.SoleTrader, TestApplicantId, "CASE-20261021-0001");
+        TestApplications.FillIn(regCase);
         regCase.Submit(TestApplicantId);
         regCase.StartCompletenessCheck(TestOfficerId);
         regCase.RecordCompletenessReview(CompletenessOutcome.Complete, "OK", TestOfficerId);
@@ -224,6 +235,7 @@ public class RegistrationCaseTests
     public void RecordDecision_Approved_WithoutBusinessRecordId_ThrowsArgumentException()
     {
         var regCase = RegistrationCase.Create("Valid Name", BusinessType.SoleTrader, TestApplicantId, "CASE-20261021-0001");
+        TestApplications.FillIn(regCase);
         regCase.Submit(TestApplicantId);
         regCase.StartCompletenessCheck(TestOfficerId);
         regCase.RecordCompletenessReview(CompletenessOutcome.Complete, "OK", TestOfficerId);
@@ -237,6 +249,7 @@ public class RegistrationCaseTests
     public void RecordDecision_Rejected_TransitionsToRejected()
     {
         var regCase = RegistrationCase.Create("Valid Name", BusinessType.SoleTrader, TestApplicantId, "CASE-20261021-0001");
+        TestApplications.FillIn(regCase);
         regCase.Submit(TestApplicantId);
         regCase.StartCompletenessCheck(TestOfficerId);
         regCase.RecordCompletenessReview(CompletenessOutcome.Complete, "OK", TestOfficerId);
@@ -253,6 +266,7 @@ public class RegistrationCaseTests
     public void RecordDecision_FromDraft_ThrowsInvalidOperationException()
     {
         var regCase = RegistrationCase.Create("Valid Name", BusinessType.SoleTrader, TestApplicantId, "CASE-20261021-0001");
+        TestApplications.FillIn(regCase);
 
         Assert.Throws<InvalidOperationException>(() =>
             regCase.RecordDecision(DecisionOutcome.Approved, "Reasons", TestSupervisorId, Guid.NewGuid()));
@@ -262,6 +276,7 @@ public class RegistrationCaseTests
     public void Close_FromApproved_TransitionsToClosed()
     {
         var regCase = RegistrationCase.Create("Valid Name", BusinessType.SoleTrader, TestApplicantId, "CASE-20261021-0001");
+        TestApplications.FillIn(regCase);
         regCase.Submit(TestApplicantId);
         regCase.StartCompletenessCheck(TestOfficerId);
         regCase.RecordCompletenessReview(CompletenessOutcome.Complete, "OK", TestOfficerId);
@@ -277,6 +292,7 @@ public class RegistrationCaseTests
     public void Close_FromDraft_ThrowsInvalidOperationException()
     {
         var regCase = RegistrationCase.Create("Valid Name", BusinessType.SoleTrader, TestApplicantId, "CASE-20261021-0001");
+        TestApplications.FillIn(regCase);
 
         Assert.Throws<InvalidOperationException>(() =>
             regCase.Close(TestOfficerId, "Attempt close"));

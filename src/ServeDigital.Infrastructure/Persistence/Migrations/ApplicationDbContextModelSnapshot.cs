@@ -605,6 +605,31 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                     b.ToTable("AuditEvents", "governance");
                 });
 
+            modelBuilder.Entity("ServeDigital.Domain.Governance.ProcessSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("RequireCertificateBeforeActivation")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("RequireNameCertificateForNameChange")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("UpdatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ProcessSettings", "governance", t =>
+                        {
+                            t.HasCheckConstraint("CK_ProcessSettings_Singleton", "\"Id\" = 1");
+                        });
+                });
+
             modelBuilder.Entity("ServeDigital.Domain.Notifications.Notification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1340,6 +1365,36 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                                 .HasForeignKey("CaseId");
                         });
 
+                    b.OwnsMany("ServeDigital.Domain.CaseManagement.ProposedContribution", "ProposedContributions", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid");
+
+                            b1.Property<decimal>("Amount")
+                                .HasPrecision(18, 2)
+                                .HasColumnType("numeric(18,2)");
+
+                            b1.Property<Guid>("CaseId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("FullName")
+                                .IsRequired()
+                                .HasMaxLength(200)
+                                .HasColumnType("character varying(200)");
+
+                            b1.Property<Guid>("RepresentativeId")
+                                .HasColumnType("uuid");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("CaseId");
+
+                            b1.ToTable("CaseProposedContributions", "cases");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CaseId");
+                        });
+
                     b.OwnsMany("ServeDigital.Domain.CaseManagement.ProposedPerson", "ProposedPeople", b1 =>
                         {
                             b1.Property<Guid>("Id")
@@ -1392,6 +1447,37 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
                             b1.HasIndex("CaseId");
 
                             b1.ToTable("CaseProposedPeople", "cases");
+
+                            b1.WithOwner()
+                                .HasForeignKey("CaseId");
+                        });
+
+                    b.OwnsMany("ServeDigital.Domain.CaseManagement.ProposedRemoval", "ProposedRemovals", b1 =>
+                        {
+                            b1.Property<Guid>("Id")
+                                .HasColumnType("uuid");
+
+                            b1.Property<Guid>("CaseId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Description")
+                                .IsRequired()
+                                .HasMaxLength(600)
+                                .HasColumnType("character varying(600)");
+
+                            b1.Property<string>("Kind")
+                                .IsRequired()
+                                .HasMaxLength(20)
+                                .HasColumnType("character varying(20)");
+
+                            b1.Property<Guid>("TargetId")
+                                .HasColumnType("uuid");
+
+                            b1.HasKey("Id");
+
+                            b1.HasIndex("CaseId");
+
+                            b1.ToTable("CaseProposedRemovals", "cases");
 
                             b1.WithOwner()
                                 .HasForeignKey("CaseId");
@@ -1545,7 +1631,11 @@ namespace ServeDigital.Infrastructure.Persistence.Migrations
 
                     b.Navigation("ProposedActivities");
 
+                    b.Navigation("ProposedContributions");
+
                     b.Navigation("ProposedPeople");
+
+                    b.Navigation("ProposedRemovals");
                 });
 
             modelBuilder.Entity("ServeDigital.Domain.CaseManagement.ReviewRecord", b =>

@@ -130,6 +130,41 @@ public class BusinessRecord : AuditableEntity
         _history.Add(new BusinessRecordHistory(Id, nameof(ShareCapital), previous, shareCapital.ToString("N2"), actorUserId, reason ?? "Share capital set", now));
     }
 
+    /// <summary>
+    /// Replaces the share capital and who holds it, following the rules of the current legal form. Everyone not
+    /// listed holds none afterwards; <paramref name="shareCapital"/> is null for a legal form without capital.
+    /// </summary>
+    public void ChangeCapital(
+        decimal? shareCapital, IReadOnlyDictionary<Guid, decimal> contributions, Guid actorUserId, string? reason = null)
+    {
+        if (!CapitalRules.HasCapital(BusinessType) && (shareCapital is not null || contributions.Count > 0))
+            throw new InvalidOperationException("This legal form has no share capital.");
+        var problems = CapitalRules.Problems(BusinessType, shareCapital, contributions.Values.ToList()).ToList();
+        if (problems.Count > 0)
+            throw new InvalidOperationException($"The new share capital needs {string.Join(", ", problems)}.");
+        var people = _representatives.Where(r => r.IsActive).ToList();
+        if (contributions.Keys.Any(id => people.All(p => p.Id != id)))
+            throw new InvalidOperationException("Someone listed with a contribution is no longer an owner or representative of this business.");
+
+        string? Holders() => people.Any(p => p.CapitalContribution is not null)
+            ? string.Join("; ", people.Where(p => p.CapitalContribution is not null).Select(p => $"{p.FullName}: {p.CapitalContribution:N2}"))
+            : null;
+
+        var now = DateTime.UtcNow;
+        var (oldCapital, oldHolders) = (ShareCapital, Holders());
+        ShareCapital = shareCapital;
+        foreach (var person in people)
+            person.SetCapitalContribution(contributions.TryGetValue(person.Id, out var amount) ? amount : null);
+
+        if (oldCapital != ShareCapital)
+            _history.Add(new BusinessRecordHistory(
+                Id, nameof(ShareCapital), oldCapital?.ToString("N2"), ShareCapital?.ToString("N2"), actorUserId, reason, now));
+        if (oldHolders != Holders())
+            _history.Add(new BusinessRecordHistory(Id, "CapitalContributions", oldHolders, Holders(), actorUserId, reason, now));
+        UpdatedAtUtc = now;
+        UpdatedByUserId = actorUserId;
+    }
+
     /// <summary>National or foreign business; null for records created before SERVE_F_1-3 was captured.</summary>
     public BusinessOrigin? Origin { get; private set; }
     public string? ContactPhone { get; private set; }
@@ -461,6 +496,27 @@ public class BusinessRecord : AuditableEntity
     }
 
     /// <summary>
+    /// When the primary activity has been ended and no other was named, the longest-standing remaining
+    /// activity becomes the primary one.
+    /// </summary>
+    public void EnsurePrimaryActivity(Guid actorUserId)
+    {
+        var active = _activities.Where(a => a.IsActive).ToList();
+        if (active.Count == 0 || active.Any(a => a.IsPrimary)) return;
+
+        var promoted = active.OrderBy(a => a.StartDate).ThenBy(a => a.ActivityCode, StringComparer.Ordinal).First();
+        promoted.SetPrimary(true);
+        _history.Add(new BusinessRecordHistory(
+            Id,
+            "PrimaryActivity",
+            null,
+            $"{promoted.ActivityCode} - {promoted.Description}",
+            actorUserId,
+            "Became the primary activity because the previous one ended",
+            DateTime.UtcNow));
+    }
+
+    /// <summary>
     /// Adds an authorized representative or power of attorney holder (Doc 05 FR-028).
     /// </summary>
     public BusinessRepresentative AddRepresentative(
@@ -522,6 +578,7 @@ public class BusinessRecord : AuditableEntity
 
     /// <summary>
     /// Renews an active or suspended business registration, extending its validity period (Doc 05 FR-026).
+    /// A suspended business stays suspended.
     /// </summary>
     public void Renew(int renewalPeriodYears, Guid actorUserId, string? notes = null)
     {
@@ -540,11 +597,7 @@ public class BusinessRecord : AuditableEntity
         ExpirationDateUtc = baseDate.AddYears(renewalPeriodYears);
         LastRenewedAtUtc = now;
 
-        if (Status == BusinessStatus.Suspended)
-        {
-            Status = BusinessStatus.Active;
-        }
-
+        // A suspension is only lifted by its own decision (Activate), never as a side effect of renewing
         UpdatedAtUtc = now;
         UpdatedByUserId = actorUserId;
 

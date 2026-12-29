@@ -152,6 +152,16 @@ public class ServeDigitalFactory : WebApplicationFactory<Program>
         return await LoginAsync(ApplicantEmail, ApplicantPassword);
     }
 
+    /// <summary>Creates another user with this role and signs them in, for steps that need a distinct person.</summary>
+    public async Task<HttpClient> CreateUserClientAsync(string email, string role)
+    {
+        await EnsureSeededAsync();
+        const string password = "Process1234";
+        using (var scope = Services.CreateScope())
+            await CreateUserWithRoleAsync(scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>(), email, password, role);
+        return await LoginAsync(email, password);
+    }
+
     /// <summary>
     /// Returns the ID of the official class with this code (seeded from Decree-Law 83/2022),
     /// reactivating it if a test or an administrator retired it.
@@ -184,7 +194,7 @@ public class ServeDigitalFactory : WebApplicationFactory<Program>
 
     /// <summary>
     /// Activates a new business the way SERVE does: it must carry at least one activity, then the certificate
-    /// is collected and the commencement declaration signed. Adds an activity first when it has none.
+    /// is issued and collected and the commencement declaration signed. Adds an activity first when it has none.
     /// </summary>
     public async Task<HttpResponseMessage> CommenceAsync(HttpClient staff, string recordId)
     {
@@ -195,6 +205,8 @@ public class ServeDigitalFactory : WebApplicationFactory<Program>
             (await staff.PostAsJsonAsync($"/api/v1/business-records/{recordId}/activities",
                 new { economicActivityId = activityId, isPrimary = true })).EnsureSuccessStatusCode();
         }
+        await EnsureNumberedAsync(Guid.Parse(recordId));
+        (await staff.PostAsync($"/api/v1/business-records/{recordId}/certificates/registration", null)).EnsureSuccessStatusCode();
         return await staff.PostAsJsonAsync($"/api/v1/business-records/{recordId}/commencement", new { signedBy = "Maria Soares" });
     }
 
@@ -221,13 +233,64 @@ public class ServeDigitalFactory : WebApplicationFactory<Program>
     }
 
     /// <summary>
-    /// Uploads what the application still needs before it can be submitted: the missing required documents of a
-    /// new registration, or one supporting document for anything else.
+    /// Fills in the details a new registration must carry: applicant, address, activity 5611, and people whose
+    /// contributions match the share capital where the legal form has one.
+    /// </summary>
+    public static async Task FillInApplicationAsync(HttpClient client, string caseId)
+    {
+        var detail = await client.GetFromJsonAsync<System.Text.Json.JsonElement>($"/api/v1/registration-cases/{caseId}");
+        var type = detail.GetProperty("businessType").GetString();
+        var catalog = await client.GetFromJsonAsync<System.Text.Json.JsonElement>("/api/v1/activities");
+        var restaurant = catalog.EnumerateArray().Single(a => a.GetProperty("code").GetString() == "5611").GetProperty("id").GetString();
+        var owners = type switch
+        {
+            "SoleTrader" or "ForeignBranch" => new decimal?[] { null },
+            "LimitedLiabilityCompany" => [6000m, 4000m],
+            _ => [10000m],
+        };
+        (await client.PutAsJsonAsync($"/api/v1/registration-cases/{caseId}/application", new
+        {
+            legalName = detail.GetProperty("legalName").GetString(),
+            businessType = type,
+            applicant = new
+            {
+                fullName = "Ana Pereira", identificationType = "NationalId", identificationNumber = "999",
+                phoneNumber = "+670 7700 0000", capacity = "Owner",
+            },
+            address = new { municipality = "Dili", streetAddress = "Rua 1" },
+            activities = new[] { new { economicActivityId = restaurant, isPrimary = true } },
+            people = owners.Select((amount, i) => new
+            {
+                fullName = $"Owner {i + 1}", identificationNumber = $"999{i}", role = "Owner", capitalContribution = amount,
+            }),
+            shareCapital = owners[0] is null ? null : owners.Sum(),
+        })).EnsureSuccessStatusCode();
+    }
+
+    /// <summary>Records these tests create directly, without an application, lack the number a certificate needs.</summary>
+    private async Task EnsureNumberedAsync(Guid recordId)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var record = await db.BusinessRecords.Include(r => r.History).SingleAsync(r => r.Id == recordId);
+        if (record.BusinessNumber is not null) return;
+        var numbers = scope.ServiceProvider.GetRequiredService<ServeDigital.Application.Common.Interfaces.IBusinessNumberGenerator>();
+        record.AssignBusinessNumber(await numbers.NextAsync(), Guid.NewGuid());
+        await db.SaveChangesAsync();
+    }
+
+    /// <summary>
+    /// Provides what the application still needs before it can be submitted: the details and missing required
+    /// documents of a new registration, or one supporting document for anything else.
     /// </summary>
     public static async Task AttachDocumentsForSubmissionAsync(HttpClient client, string caseId)
     {
         var checklist = await client.GetFromJsonAsync<System.Text.Json.JsonElement>(
             $"/api/v1/registration-cases/{caseId}/document-checklist");
+        var application = (await client.GetFromJsonAsync<System.Text.Json.JsonElement>(
+            $"/api/v1/registration-cases/{caseId}")).GetProperty("application");
+        if (application.GetProperty("missing").GetArrayLength() > 0)
+            await FillInApplicationAsync(client, caseId);
         var types = checklist.GetProperty("applies").GetBoolean()
             ? checklist.GetProperty("missingRequired").EnumerateArray().Select(t => t.GetString()!).ToList()
             : [nameof(DocumentType.BoardResolution)];

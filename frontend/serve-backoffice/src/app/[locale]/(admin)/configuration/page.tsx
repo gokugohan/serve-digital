@@ -3,6 +3,7 @@
 import { Card, Dialog, EmptyState, ErrorState, LoadingBlock, PageHeader } from "@/components/common/Page";
 import { useToast } from "@/components/common/Toast";
 import { SelectField } from "@/components/form/Field";
+import ProcessRulesCard from "@/components/configuration/ProcessRulesCard";
 import Button from "@/components/ui/button/Button";
 import { num } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
@@ -55,6 +56,9 @@ export default function ConfigurationPage() {
   return (
     <>
       <PageHeader title={t("title")} description={t("subtitle")} />
+      <div className="mb-6">
+        <ProcessRulesCard />
+      </div>
       <Card title={t("load.title")} description={t("load.lead")} className="max-w-3xl">
         {isLoading ? (
           <LoadingBlock rows={3} />

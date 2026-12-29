@@ -31,7 +31,7 @@ export function DocumentChecklist({ caseId, businessType }: { caseId: string; bu
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "flex size-5 shrink-0 items-center justify-center rounded-full text-theme-xs font-semibold",
+                    "flex size-5 shrink-0 items-center justify-center rounded-md text-theme-xs font-semibold",
                     onFile
                       ? "bg-success-500 text-white"
                       : required

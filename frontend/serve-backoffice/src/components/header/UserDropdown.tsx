@@ -27,7 +27,7 @@ export default function UserDropdown() {
       >
         <span
           aria-hidden="true"
-          className="flex size-11 items-center justify-center rounded-full bg-brand-50 text-sm font-semibold text-brand-600 dark:bg-brand-500/15 dark:text-brand-400"
+          className="flex size-11 items-center justify-center rounded-lg bg-brand-950 font-mono text-sm font-medium text-accent dark:bg-white/10"
         >
           {initials(user.displayName)}
         </span>

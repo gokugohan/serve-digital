@@ -24,6 +24,7 @@ public sealed class AddBusinessRepresentativeHandler
             .FirstOrDefaultAsync(r => r.Id == command.BusinessRecordId, cancellationToken)
             ?? throw new KeyNotFoundException($"Business record '{command.BusinessRecordId}' was not found.");
 
+        await DirectEditRules.EnsurePeopleAsync(_db, record, cancellationToken);
         var rep = record.AddRepresentative(
             command.FullName,
             command.IdentificationNumber,

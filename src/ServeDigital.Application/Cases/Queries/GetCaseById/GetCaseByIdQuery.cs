@@ -26,12 +26,14 @@ public sealed record CaseDetailDto(
     string IntakeChannel,
     ApplicationDetailsDto Application,
     NameCertificateDto? NameCertificate,
+    bool NameCertificateRequired,
     string? ReceiptNumber,
     DateTime? CollectionDueAtUtc,
-    string? DeadlineState);
+    string? DeadlineState,
+    string? ChangeReason);
 
 /// <summary>
-/// The name certificate (CAF) a new registration uses: the one it holds once submitted, or while it is
+/// The name certificate (CAF) a new registration or change of name uses: the one it holds once submitted, or while it is
 /// editable the valid certificate that would be used on submission. Null when there is none.
 /// </summary>
 public sealed record NameCertificateDto(string CertificateNumber, string Name, DateTime? ExpiresAtUtc, string State);

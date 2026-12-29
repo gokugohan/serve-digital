@@ -2635,6 +2635,81 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/process-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProcessSettingsDto"];
+                        "application/json": components["schemas"]["ProcessSettingsDto"];
+                        "text/json": components["schemas"]["ProcessSettingsDto"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateProcessSettingsRequest"];
+                    "text/json": components["schemas"]["UpdateProcessSettingsRequest"];
+                    "application/*+json": components["schemas"]["UpdateProcessSettingsRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProcessSettingsDto"];
+                        "application/json": components["schemas"]["ProcessSettingsDto"];
+                        "text/json": components["schemas"]["ProcessSettingsDto"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/registration-cases": {
         parameters: {
             query?: never;
@@ -2826,6 +2901,17 @@ export interface paths {
                         "text/json": components["schemas"]["ProblemDetails"];
                     };
                 };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
                 /** @description Not Found */
                 404: {
                     headers: {
@@ -2943,6 +3029,71 @@ export interface paths {
                     "application/json": components["schemas"]["CreateActivityAdditionRequest"];
                     "text/json": components["schemas"]["CreateActivityAdditionRequest"];
                     "application/*+json": components["schemas"]["CreateActivityAdditionRequest"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["CreateCaseResult"];
+                        "application/json": components["schemas"]["CreateCaseResult"];
+                        "text/json": components["schemas"]["CreateCaseResult"];
+                    };
+                };
+                /** @description Bad Request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/registration-cases/register-changes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateRegisterChangeRequest"];
+                    "text/json": components["schemas"]["CreateRegisterChangeRequest"];
+                    "application/*+json": components["schemas"]["CreateRegisterChangeRequest"];
                 };
             };
             responses: {
@@ -3865,6 +4016,8 @@ export interface components {
             /** Format: double */
             shareCapital: null | number | string;
             business: null | components["schemas"]["BusinessParticularsDto"];
+            removals: components["schemas"]["ProposedRemovalDto"][];
+            contributions: components["schemas"]["ProposedContributionDto"][];
         };
         ApplicationRequest: {
             legalName: string;
@@ -3942,6 +4095,10 @@ export interface components {
             origin?: null | string;
             contactPhone?: null | string;
             contactEmail?: null | string;
+            /** @default false */
+            activitiesEditable: boolean;
+            /** @default false */
+            peopleEditable: boolean;
         };
         BusinessRecordHistoryDto: {
             /** Format: uuid */
@@ -4029,10 +4186,12 @@ export interface components {
             intakeChannel: string;
             application: components["schemas"]["ApplicationDetailsDto"];
             nameCertificate: null | components["schemas"]["NameCertificateDto"];
+            nameCertificateRequired: boolean;
             receiptNumber: null | string;
             /** Format: date-time */
             collectionDueAtUtc: null | string;
             deadlineState: null | string;
+            changeReason: null | string;
         };
         CaseReportItemDto: {
             /** Format: uuid */
@@ -4125,6 +4284,12 @@ export interface components {
             outcome: string;
             notes: null | string;
         };
+        ContributionRequest: {
+            /** Format: uuid */
+            representativeId: string;
+            /** Format: double */
+            amount: number | string;
+        };
         CorrectionItemDto: {
             /** Format: uuid */
             id: string;
@@ -4158,6 +4323,10 @@ export interface components {
             legalName: string;
             businessType: string;
             changeReason: string;
+            newAddress?: null | components["schemas"]["AddressRequest"];
+            /** Format: double */
+            newShareCapital?: null | number | string;
+            newContributions?: null | components["schemas"]["ContributionRequest"][];
         };
         CreateBusinessRecordRequest: {
             legalName: string;
@@ -4171,6 +4340,15 @@ export interface components {
             /** Format: uuid */
             id: string;
             caseReference: string;
+        };
+        CreateRegisterChangeRequest: {
+            /** Format: uuid */
+            businessRecordId: string;
+            changeReason: string;
+            addActivities?: null | components["schemas"]["ActivityRequest"][];
+            endActivityIds?: null | string[];
+            addPeople?: null | components["schemas"]["PersonRequest"][];
+            removeRepresentativeIds?: null | string[];
         };
         CreateRegistrationCaseRequest: {
             legalName: string;
@@ -4521,6 +4699,10 @@ export interface components {
             /** Format: int32 */
             decidedOnTimeLast30Days: number | string;
         };
+        ProcessSettingsDto: {
+            requireNameCertificateForNameChange: boolean;
+            requireCertificateBeforeActivation: boolean;
+        };
         ProposedActivityDto: {
             /** Format: uuid */
             id: string;
@@ -4529,6 +4711,13 @@ export interface components {
             activityCode: string;
             description: string;
             isPrimary: boolean;
+        };
+        ProposedContributionDto: {
+            /** Format: uuid */
+            representativeId: string;
+            fullName: string;
+            /** Format: double */
+            amount: number | string;
         };
         ProposedPersonDto: {
             /** Format: uuid */
@@ -4543,6 +4732,14 @@ export interface components {
             civilStatus: null | string;
             personalTaxIdentificationNumber: null | string;
             phoneNumber: null | string;
+        };
+        ProposedRemovalDto: {
+            /** Format: uuid */
+            id: string;
+            kind: string;
+            /** Format: uuid */
+            targetId: string;
+            description: string;
         };
         PublicActivityDto: {
             code: string;
@@ -4662,6 +4859,10 @@ export interface components {
         UpdateDraftRequest: {
             legalName: string;
             businessType: string;
+        };
+        UpdateProcessSettingsRequest: {
+            requireNameCertificateForNameChange: null | boolean;
+            requireCertificateBeforeActivation: null | boolean;
         };
         UploadDocumentResult: {
             /** Format: uuid */

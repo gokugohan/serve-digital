@@ -32,6 +32,7 @@ public class DeadlineTests
     {
         var applicant = Guid.NewGuid();
         var c = RegistrationCase.Create("Kafe Timor Lda", BusinessType.SoleTrader, applicant, "CASE-20261026-DDDD");
+        TestApplications.FillIn(c);
         c.Submit(applicant);
         c.IssueReceipt("REC-2026-000010", new DateTime(2026, 10, 1));
         Assert.True(c.IsOverdueAt(new DateTime(2026, 10, 20)));

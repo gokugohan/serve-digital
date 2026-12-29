@@ -116,6 +116,28 @@ public class RegistrationCaseConfiguration : IEntityTypeConfiguration<Registrati
             p.Property(x => x.PhoneNumber).HasMaxLength(50);
         });
 
+        builder.OwnsMany(c => c.ProposedRemovals, r =>
+        {
+            r.ToTable("CaseProposedRemovals", "cases");
+            r.WithOwner().HasForeignKey("CaseId");
+            r.HasKey(x => x.Id);
+            r.Property(x => x.Id).ValueGeneratedNever();
+            r.Property(x => x.Kind).HasConversion<string>().HasMaxLength(20).IsRequired();
+            r.Property(x => x.TargetId).IsRequired();
+            r.Property(x => x.Description).HasMaxLength(600).IsRequired();
+        });
+
+        builder.OwnsMany(c => c.ProposedContributions, r =>
+        {
+            r.ToTable("CaseProposedContributions", "cases");
+            r.WithOwner().HasForeignKey("CaseId");
+            r.HasKey(x => x.Id);
+            r.Property(x => x.Id).ValueGeneratedNever();
+            r.Property(x => x.RepresentativeId).IsRequired();
+            r.Property(x => x.FullName).HasMaxLength(200).IsRequired();
+            r.Property(x => x.Amount).HasPrecision(18, 2);
+        });
+
         builder.Property(c => c.CreatedAtUtc).IsRequired();
         builder.Property(c => c.UpdatedAtUtc).IsRequired();
         builder.Property(c => c.CreatedByUserId).IsRequired(false);

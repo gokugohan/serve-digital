@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ServeDigital.Application.Common.Interfaces;
+using ServeDigital.Application.Settings;
 using ServeDigital.Domain.CaseManagement;
 using ServeDigital.Domain.Registry;
 
@@ -12,10 +13,34 @@ namespace ServeDigital.Application.NameReservations;
 public sealed class NameAvailability
 {
     private readonly IApplicationDbContext _db;
+    private readonly ProcessSettingsService _settings;
 
-    public NameAvailability(IApplicationDbContext db)
+    public NameAvailability(IApplicationDbContext db, ProcessSettingsService settings)
     {
         _db = db;
+        _settings = settings;
+    }
+
+    /// <summary>
+    /// Whether the application needs a name certificate: every new registration, and, when that rule is on, a
+    /// change to a different name. Changing only the legal form ("Lda" to "SA"), punctuation or case keeps the name.
+    /// </summary>
+    public async Task<bool> RequiresCertificateAsync(RegistrationCase registrationCase, CancellationToken cancellationToken = default)
+    {
+        if (registrationCase.CaseType == CaseType.NewRegistration) return true;
+        return await ChangesNameAsync(registrationCase, cancellationToken) &&
+               (await _settings.GetAsync(cancellationToken)).RequireNameCertificateForNameChange;
+    }
+
+    /// <summary>Whether this is an amendment to a name other than the one on the register.</summary>
+    public async Task<bool> ChangesNameAsync(RegistrationCase registrationCase, CancellationToken cancellationToken = default)
+    {
+        if (registrationCase.CaseType != CaseType.Amendment) return false;
+        var current = await _db.BusinessRecords
+            .Where(b => b.Id == registrationCase.BusinessRecordId)
+            .Select(b => b.LegalName)
+            .FirstOrDefaultAsync(cancellationToken);
+        return current is null || BusinessName.Distinctive(current) != BusinessName.Distinctive(registrationCase.LegalName);
     }
 
     /// <summary>Why the name cannot be reserved, or null when it is available.</summary>
@@ -41,9 +66,9 @@ public sealed class NameAvailability
             (r.Status == NameReservationStatus.Approved && r.ConsumedAtUtc == null && r.ExpiresAtUtc > utcNow));
 
     /// <summary>
-    /// The certificate a new registration uses: the one it already holds, else a valid unused certificate
-    /// for the same name. Online, the certificate must belong to the applicant; at the counter the
-    /// applicant has no account, so any matching certificate can be presented.
+    /// The certificate an application uses: the one it already holds, else a valid unused certificate
+    /// for the same name. Online, the certificate must belong to the applicant; when SERVE staff file the
+    /// application on someone's behalf, any matching certificate can be presented.
     /// </summary>
     public async Task<NameReservation?> CertificateForAsync(
         RegistrationCase registrationCase,
@@ -63,10 +88,23 @@ public sealed class NameAvailability
             r.Status == NameReservationStatus.Approved &&
             r.ConsumedAtUtc == null &&
             r.ExpiresAtUtc > utcNow);
-        if (registrationCase.IntakeChannel != IntakeChannel.Counter)
+        if (!await FiledByStaffAsync(registrationCase, cancellationToken))
             candidates = candidates.Where(r => r.RequestedByUserId == registrationCase.ApplicantId);
 
         return await candidates.OrderByDescending(r => r.ExpiresAtUtc).FirstOrDefaultAsync(cancellationToken);
+    }
+
+    private async Task<bool> FiledByStaffAsync(RegistrationCase registrationCase, CancellationToken cancellationToken)
+    {
+        if (registrationCase.CaseType == CaseType.NewRegistration)
+            return registrationCase.IntakeChannel == IntakeChannel.Counter;
+
+        // Online, only the applicant who registered the business can ask for changes to it
+        return !await _db.RegistrationCases.AnyAsync(c =>
+            c.BusinessRecordId == registrationCase.BusinessRecordId &&
+            c.CaseType == CaseType.NewRegistration &&
+            c.IntakeChannel == IntakeChannel.Online &&
+            c.ApplicantId == registrationCase.ApplicantId, cancellationToken);
     }
 
     private async Task<string?> RegisteredNameAsync(string distinctiveName, CancellationToken cancellationToken)

@@ -17,6 +17,8 @@ public sealed class RegistrationCase : AuditableEntity
     private readonly List<DecisionRecord> _decisions = [];
     private readonly List<ProposedActivity> _proposedActivities = [];
     private readonly List<ProposedPerson> _proposedPeople = [];
+    private readonly List<ProposedRemoval> _proposedRemovals = [];
+    private readonly List<ProposedContribution> _proposedContributions = [];
 
     public string CaseReference { get; private set; } = string.Empty;
     public CaseType CaseType { get; private set; }
@@ -70,6 +72,11 @@ public sealed class RegistrationCase : AuditableEntity
     public BusinessParticulars? BusinessParticulars { get; private set; }
     public IReadOnlyCollection<ProposedActivity> ProposedActivities => _proposedActivities.AsReadOnly();
     public IReadOnlyCollection<ProposedPerson> ProposedPeople => _proposedPeople.AsReadOnly();
+    /// <summary>Activities to end and representatives to remove; only used by register changes.</summary>
+    public IReadOnlyCollection<ProposedRemoval> ProposedRemovals => _proposedRemovals.AsReadOnly();
+
+    /// <summary>Who will hold the new share capital; only used by amendments that change it.</summary>
+    public IReadOnlyCollection<ProposedContribution> ProposedContributions => _proposedContributions.AsReadOnly();
 
     public IReadOnlyCollection<CaseStatusHistory> StatusHistory => _statusHistory.AsReadOnly();
     public IReadOnlyCollection<CaseAssignment> Assignments => _assignments.AsReadOnly();
@@ -157,7 +164,8 @@ public sealed class RegistrationCase : AuditableEntity
     }
 
     /// <summary>
-    /// Factory method to create an amendment case for an existing registered business (Doc 05 FR-025).
+    /// Factory method to create an amendment case for an existing registered business (Doc 05 FR-025): its name,
+    /// legal form and, when given, a new registered address and a new share capital with who holds it.
     /// </summary>
     public static RegistrationCase CreateAmendment(
         Guid businessRecordId,
@@ -165,10 +173,30 @@ public sealed class RegistrationCase : AuditableEntity
         BusinessType proposedBusinessType,
         Guid applicantId,
         string caseReference,
-        string changeReason)
+        string changeReason,
+        BusinessAddress? newAddress = null,
+        decimal? newShareCapital = null,
+        IEnumerable<ProposedContribution>? newContributions = null)
     {
         if (businessRecordId == Guid.Empty)
             throw new ArgumentException("Business record ID must not be empty.", nameof(businessRecordId));
+
+        var contributions = newContributions?.ToList() ?? [];
+        if (newShareCapital is null)
+        {
+            if (contributions.Count > 0)
+                throw new ArgumentException("Give the share capital that the contributions add up to.", nameof(newShareCapital));
+        }
+        else
+        {
+            if (newShareCapital <= 0)
+                throw new ArgumentException("Share capital must be greater than zero.", nameof(newShareCapital));
+            if (!CapitalRules.HasCapital(proposedBusinessType))
+                throw new ArgumentException("This legal form has no share capital.", nameof(newShareCapital));
+            var problems = CapitalRules.Problems(proposedBusinessType, newShareCapital, contributions.Select(c => c.Amount).ToList()).ToList();
+            if (problems.Count > 0)
+                throw new ArgumentException($"The new share capital needs {string.Join(", ", problems)}.", nameof(newContributions));
+        }
 
         if (string.IsNullOrWhiteSpace(proposedLegalName))
             throw new ArgumentException("Proposed legal name must not be empty.", nameof(proposedLegalName));
@@ -197,12 +225,15 @@ public sealed class RegistrationCase : AuditableEntity
             LegalName = trimmedName,
             BusinessType = proposedBusinessType,
             ChangeReason = changeReason.Trim(),
+            Address = newAddress,
+            ShareCapital = newShareCapital,
             CreatedAtUtc = DateTime.UtcNow,
             CreatedByUserId = applicantId,
             UpdatedAtUtc = DateTime.UtcNow,
             UpdatedByUserId = applicantId
         };
 
+        registrationCase._proposedContributions.AddRange(contributions);
         registrationCase._statusHistory.Add(new CaseStatusHistory(
             registrationCase.Id,
             fromStatus: CaseStatus.Draft,
@@ -295,6 +326,44 @@ public sealed class RegistrationCase : AuditableEntity
     }
 
     /// <summary>
+    /// Factory method for a request to change a business's activities, owners or representatives. Nothing on
+    /// the register changes until the application is approved.
+    /// </summary>
+    public static RegistrationCase CreateRegisterChange(
+        Guid businessRecordId,
+        string legalName,
+        BusinessType businessType,
+        IEnumerable<ProposedActivity> newActivities,
+        IEnumerable<ProposedPerson> newPeople,
+        IEnumerable<ProposedRemoval> removals,
+        Guid applicantId,
+        string caseReference,
+        string changeReason)
+    {
+        var activityList = newActivities.ToList();
+        var peopleList = newPeople.ToList();
+        var removalList = removals.ToList();
+        if (activityList.Count + peopleList.Count + removalList.Count == 0)
+            throw new ArgumentException("Choose at least one change to make.", nameof(removals));
+        if (activityList.Count(a => a.IsPrimary) > 1)
+            throw new ArgumentException("Only one activity can be the primary activity.", nameof(newActivities));
+
+        var reason = Guard.Required(changeReason, nameof(changeReason), 2000);
+        var registrationCase = CreateRenewal(businessRecordId, legalName, businessType, applicantId, caseReference, reason);
+        registrationCase.CaseType = CaseType.RegisterChange;
+        registrationCase._proposedActivities.AddRange(activityList);
+        registrationCase._proposedPeople.AddRange(peopleList);
+        registrationCase._proposedRemovals.AddRange(removalList);
+        registrationCase._statusHistory[0] = new CaseStatusHistory(
+            registrationCase.Id,
+            fromStatus: CaseStatus.Draft,
+            toStatus: CaseStatus.Draft,
+            changedByUserId: applicantId,
+            reason: $"Request to change the register initiated: {reason}");
+        return registrationCase;
+    }
+
+    /// <summary>
     /// Issues the receipt for a complete submission: the number is assigned once, and the collection date
     /// is set to the legal processing limit counted from this submission.
     /// </summary>
@@ -376,7 +445,7 @@ public sealed class RegistrationCase : AuditableEntity
         UpdatedByUserId = actorUserId;
     }
 
-    /// <summary>What a counter application still lacks before it can be submitted.</summary>
+    /// <summary>What a new registration still lacks before it can be submitted, whichever channel it came through.</summary>
     public IReadOnlyList<string> MissingApplicationDetails()
     {
         var missing = new List<string>();
@@ -385,41 +454,11 @@ public sealed class RegistrationCase : AuditableEntity
         if (_proposedActivities.Count == 0) missing.Add("at least one business activity");
         else if (!_proposedActivities.Any(a => a.IsPrimary)) missing.Add("a primary business activity");
         if (_proposedPeople.Count == 0) missing.Add("at least one owner or representative");
-        missing.AddRange(MissingCapitalDetails());
+        missing.AddRange(CapitalRules.Problems(
+            BusinessType,
+            ShareCapital,
+            _proposedPeople.Where(p => p.CapitalContribution is not null).Select(p => p.CapitalContribution!.Value).ToList()));
         return missing;
-    }
-
-    /// <summary>
-    /// Share capital rules by legal form (Company Law 10/2017). Provisional: minimum and maximum amounts are
-    /// not enforced until SERVE confirms them.
-    /// </summary>
-    private IEnumerable<string> MissingCapitalDetails()
-    {
-        var (needsCapital, minOwners) = BusinessType switch
-        {
-            BusinessType.SingleShareholderCompany => (true, 1),
-            BusinessType.LimitedLiabilityCompany => (true, 2),
-            BusinessType.JointStockCompany or BusinessType.StateOwnedEnterprise => (true, 1),
-            _ => (false, 0),
-        };
-        if (!needsCapital) yield break;
-
-        if (ShareCapital is null)
-        {
-            yield return "the share capital";
-            yield break;
-        }
-
-        var owners = _proposedPeople.Where(p => p.CapitalContribution is not null).ToList();
-        if (BusinessType == BusinessType.SingleShareholderCompany && owners.Count != 1)
-            yield return "exactly one shareholder with a capital contribution";
-        else if (owners.Count < minOwners)
-            yield return minOwners == 1
-                ? "at least one shareholder with a capital contribution"
-                : $"at least {minOwners} shareholders with a capital contribution";
-
-        if (owners.Count > 0 && owners.Sum(p => p.CapitalContribution!.Value) != ShareCapital)
-            yield return $"capital contributions that add up to the share capital of {ShareCapital:N2}";
     }
 
     /// <summary>
@@ -434,13 +473,8 @@ public sealed class RegistrationCase : AuditableEntity
         if (string.IsNullOrWhiteSpace(LegalName))
             throw new InvalidOperationException("Cannot submit a case without a valid legal name.");
 
-        // Doc 05 FR-015: counter applications must carry the full application before submission
-        if (IntakeChannel == IntakeChannel.Counter && CaseType == CaseType.NewRegistration)
-        {
-            var missing = MissingApplicationDetails();
-            if (missing.Count > 0)
-                throw new InvalidOperationException($"The application is incomplete: {string.Join(", ", missing)}.");
-        }
+        // Doc 05 FR-015: the business is registered from these details, so they must all be there first
+        EnsureApplicationDetails();
 
         var fromStatus = Status;
         Status = CaseStatus.Submitted;
@@ -454,6 +488,14 @@ public sealed class RegistrationCase : AuditableEntity
             CaseStatus.Submitted,
             actorUserId,
             fromStatus == CaseStatus.ReturnedForCorrection ? "Resubmitted after correction" : "Formal submission"));
+    }
+
+    private void EnsureApplicationDetails()
+    {
+        if (CaseType != CaseType.NewRegistration) return;
+        var missing = MissingApplicationDetails();
+        if (missing.Count > 0)
+            throw new InvalidOperationException($"The application is incomplete: {string.Join(", ", missing)}.");
     }
 
     /// <summary>
@@ -496,7 +538,8 @@ public sealed class RegistrationCase : AuditableEntity
 
     /// <summary>
     /// Records the result of an intake completeness assessment.
-    /// Complete moves the case to InReview; Incomplete returns the case for correction.
+    /// Complete moves the case to InReview; Incomplete returns the case for correction, with the notes as
+    /// the instructions the applicant sees.
     /// </summary>
     public void RecordCompletenessReview(
         CompletenessOutcome outcome,
@@ -505,6 +548,18 @@ public sealed class RegistrationCase : AuditableEntity
     {
         if (Status != CaseStatus.CompletenessCheck && Status != CaseStatus.Submitted)
             throw new InvalidOperationException($"Completeness review cannot be recorded when in '{Status}' status.");
+
+        if (outcome == CompletenessOutcome.Complete)
+        {
+            // Applications submitted before online registrations had to carry their details
+            EnsureApplicationDetails();
+        }
+        else
+        {
+            if (string.IsNullOrWhiteSpace(notes))
+                throw new InvalidOperationException("Explain what is missing, so the applicant knows what to correct.");
+            _correctionRequests.Add(new CorrectionRequest(Id, officerUserId, notes));
+        }
 
         _completenessReviews.Add(new CompletenessReview(Id, officerUserId, outcome, notes));
 
@@ -602,9 +657,9 @@ public sealed class RegistrationCase : AuditableEntity
         if (_reviews.Any(r => r.ReviewerUserId == decisionMakerUserId))
             throw new InvalidOperationException(
                 "Separation of duties: the officer who reviewed this application cannot also record its decision.");
-        if (IntakeChannel == IntakeChannel.Counter && CreatedByUserId == decisionMakerUserId)
+        if (ApplicantId == decisionMakerUserId)
             throw new InvalidOperationException(
-                "Separation of duties: the officer who captured this application cannot also record its decision.");
+                "Separation of duties: the person who started or captured this application cannot also record its decision.");
 
         if (outcome == DecisionOutcome.Approved)
         {

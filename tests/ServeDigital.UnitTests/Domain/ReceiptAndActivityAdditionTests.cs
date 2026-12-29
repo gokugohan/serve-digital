@@ -21,6 +21,7 @@ public class ReceiptAndActivityAdditionTests
     public void Receipt_KeepsItsNumber_AndMovesTheCollectionDateOnResubmission()
     {
         var c = RegistrationCase.Create("Kafe Timor Lda", BusinessType.LimitedLiabilityCompany, Applicant, "CASE-20261026-AAAA");
+        TestApplications.FillIn(c);
         Assert.Throws<InvalidOperationException>(() => c.IssueReceipt("REC-2026-000001", DateTime.UtcNow));
 
         c.Submit(Applicant);

@@ -32,9 +32,9 @@ export function PageHeader({
           <span aria-hidden="true">←</span> {back.label}
         </Link>
       )}
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-gray-800 pb-4 dark:border-gray-700">
         <div className="min-w-0">
-          <h1 className="text-title-sm font-semibold text-gray-800 dark:text-white/90">{title}</h1>
+          <h1 className="text-title-sm font-semibold tracking-tight text-gray-800 dark:text-white/90">{title}</h1>
           {description && <p className="mt-1 max-w-3xl text-sm text-gray-500 dark:text-gray-400">{description}</p>}
         </div>
         {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -92,7 +92,7 @@ export function DetailList({
     <dl className={cn("grid gap-x-6 gap-y-4", grid)}>
       {items.map((item, i) => (
         <div key={i} className="min-w-0">
-          <dt className="text-theme-xs text-gray-500 uppercase dark:text-gray-400">{item.label}</dt>
+          <dt className="label-mono text-gray-500 dark:text-gray-400">{item.label}</dt>
           <dd className="mt-1 truncate text-sm font-medium text-gray-800 dark:text-white/90">{item.value}</dd>
         </div>
       ))}
@@ -200,7 +200,7 @@ export function Tabs<T extends string>({
             {tab.count !== undefined && (
               <span
                 className={cn(
-                  "rounded-full px-1.5 text-theme-xs",
+                  "rounded-md px-1.5 font-mono text-theme-xs",
                   selected ? "bg-brand-100 dark:bg-brand-500/20" : "bg-gray-100 dark:bg-white/5",
                 )}
               >

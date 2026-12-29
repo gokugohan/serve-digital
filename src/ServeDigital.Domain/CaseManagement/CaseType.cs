@@ -15,5 +15,11 @@ public enum CaseType
     Renewal = 3,
 
     /// <summary>Adding economic activities to a registered business (SERVE form SERVE_F_1-14).</summary>
-    ActivityAddition = 4
+    ActivityAddition = 4,
+
+    /// <summary>
+    /// Changing who is on the register for a business, or what it does: adding or ending activities, and
+    /// adding or removing owners and representatives.
+    /// </summary>
+    RegisterChange = 5
 }

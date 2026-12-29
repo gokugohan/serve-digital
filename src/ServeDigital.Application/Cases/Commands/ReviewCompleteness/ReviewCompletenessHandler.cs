@@ -8,11 +8,13 @@ public sealed class ReviewCompletenessHandler
 {
     private readonly IApplicationDbContext _db;
     private readonly IAuditService _audit;
+    private readonly ApplicantNotifier _notifier;
 
-    public ReviewCompletenessHandler(IApplicationDbContext db, IAuditService audit)
+    public ReviewCompletenessHandler(IApplicationDbContext db, IAuditService audit, ApplicantNotifier notifier)
     {
         _db = db;
         _audit = audit;
+        _notifier = notifier;
     }
 
     public async Task HandleAsync(
@@ -37,6 +39,10 @@ public sealed class ReviewCompletenessHandler
             detail: $"Completeness assessment recorded as '{command.Outcome}' for case '{registrationCase.CaseReference}'. Notes: {command.Notes}",
             cancellationToken: cancellationToken);
 
+        if (command.Outcome == CompletenessOutcome.Complete)
+            await _notifier.UnderReviewAsync(registrationCase, command.OfficerUserId, cancellationToken);
+        else
+            await _notifier.ReturnedAsync(registrationCase, command.Notes!, command.OfficerUserId, cancellationToken);
         await _db.SaveChangesAsync(cancellationToken);
     }
 }

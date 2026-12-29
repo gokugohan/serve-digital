@@ -134,6 +134,62 @@ public sealed class ProposedActivity
     }
 }
 
+/// <summary>What a <see cref="ProposedRemoval"/> takes off the register.</summary>
+public enum RemovalKind
+{
+    Activity = 1,
+    Representative = 2,
+}
+
+/// <summary>An activity to end, or a representative to remove, when a register change is approved.</summary>
+public sealed class ProposedRemoval
+{
+    public Guid Id { get; private set; }
+    public RemovalKind Kind { get; private set; }
+    /// <summary>The BusinessActivity or BusinessRepresentative to end.</summary>
+    public Guid TargetId { get; private set; }
+    /// <summary>What it was called when requested, so the application stays readable.</summary>
+    public string Description { get; private set; } = string.Empty;
+
+    private ProposedRemoval() { } // EF Core
+
+    public ProposedRemoval(RemovalKind kind, Guid targetId, string description)
+    {
+        if (targetId == Guid.Empty)
+            throw new ArgumentException("Select what to remove.", nameof(targetId));
+
+        Id = Guid.NewGuid();
+        Kind = kind;
+        TargetId = targetId;
+        Description = Guard.Required(description, nameof(description), 600);
+    }
+}
+
+/// <summary>The part of a new share capital one of the business's current people will hold.</summary>
+public sealed class ProposedContribution
+{
+    public Guid Id { get; private set; }
+    public Guid RepresentativeId { get; private set; }
+    /// <summary>The person's name when requested, so the application stays readable.</summary>
+    public string FullName { get; private set; } = string.Empty;
+    public decimal Amount { get; private set; }
+
+    private ProposedContribution() { } // EF Core
+
+    public ProposedContribution(Guid representativeId, string fullName, decimal amount)
+    {
+        if (representativeId == Guid.Empty)
+            throw new ArgumentException("Select who holds the capital.", nameof(representativeId));
+        if (amount <= 0)
+            throw new ArgumentException("A capital contribution must be greater than zero.", nameof(amount));
+
+        Id = Guid.NewGuid();
+        RepresentativeId = representativeId;
+        FullName = Guard.Required(fullName, nameof(fullName), 200);
+        Amount = amount;
+    }
+}
+
 /// <summary>An owner, partner, director or representative named in the application.</summary>
 public sealed class ProposedPerson
 {

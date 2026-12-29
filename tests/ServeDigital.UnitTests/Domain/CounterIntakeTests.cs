@@ -178,16 +178,6 @@ public class CounterIntakeTests
     }
 
     [Fact]
-    public void OnlineDraft_IsNotSubjectToCounterCompletenessRule()
-    {
-        var c = RegistrationCase.Create("Online Lda", BusinessType.SoleTrader, Guid.NewGuid(), "CASE-20261025-ONLN");
-
-        c.Submit(c.ApplicantId);
-
-        Assert.Equal(CaseStatus.Submitted, c.Status);
-    }
-
-    [Fact]
     public void BusinessRecord_SetRegisteredAddress_RecordsHistory()
     {
         var record = BusinessRecord.Create("Kafe Timor Lda", BusinessType.LimitedLiabilityCompany, OfficerId);

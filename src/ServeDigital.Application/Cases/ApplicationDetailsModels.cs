@@ -80,6 +80,14 @@ public sealed record ProposedPersonDto(
     string? PersonalTaxIdentificationNumber,
     string? PhoneNumber);
 
+/// <summary>An activity to end or a representative to remove (<c>Kind</c>: Activity or Representative).</summary>
+public sealed record ProposedRemovalDto(Guid Id, string Kind, Guid TargetId, string Description);
+
+/// <summary>The part of the new share capital one of the business's current people will hold.</summary>
+public sealed record ContributionInput(Guid RepresentativeId, decimal Amount);
+
+public sealed record ProposedContributionDto(Guid RepresentativeId, string FullName, decimal Amount);
+
 /// <summary>The captured application; <c>Missing</c> lists what still blocks submission.</summary>
 public sealed record ApplicationDetailsDto(
     ApplicantDto? Applicant,
@@ -88,7 +96,9 @@ public sealed record ApplicationDetailsDto(
     IReadOnlyList<ProposedPersonDto> People,
     IReadOnlyList<string> Missing,
     decimal? ShareCapital,
-    BusinessParticularsDto? Business);
+    BusinessParticularsDto? Business,
+    IReadOnlyList<ProposedRemovalDto> Removals,
+    IReadOnlyList<ProposedContributionDto> Contributions);
 
 public static class ApplicationDetailsMapping
 {
@@ -133,12 +143,20 @@ public static class ApplicationDetailsMapping
                 p.Id, p.FullName, p.IdentificationNumber, p.Role, p.Nationality, p.CapitalContribution,
                 p.IdentificationType, p.CivilStatus?.ToString(), p.PersonalTaxIdentificationNumber, p.PhoneNumber))
             .ToList(),
-        c.IntakeChannel == IntakeChannel.Counter && c.CaseType == CaseType.NewRegistration
+        c.CaseType == CaseType.NewRegistration && c.Status is not (CaseStatus.Approved or CaseStatus.Rejected or CaseStatus.Closed)
             ? c.MissingApplicationDetails()
             : [],
         c.ShareCapital,
         c.BusinessParticulars is not { } b
             ? null
             : new BusinessParticularsDto(
-                b.Origin.ToString(), b.PhoneNumber, b.Email, b.ObjectClauseArticle, b.ExistingTaxIdentificationNumber));
+                b.Origin.ToString(), b.PhoneNumber, b.Email, b.ObjectClauseArticle, b.ExistingTaxIdentificationNumber),
+        c.ProposedRemovals
+            .OrderBy(r => r.Kind).ThenBy(r => r.Description, StringComparer.Ordinal)
+            .Select(r => new ProposedRemovalDto(r.Id, r.Kind.ToString(), r.TargetId, r.Description))
+            .ToList(),
+        c.ProposedContributions
+            .OrderByDescending(p => p.Amount).ThenBy(p => p.FullName, StringComparer.Ordinal)
+            .Select(p => new ProposedContributionDto(p.RepresentativeId, p.FullName, p.Amount))
+            .ToList());
 }

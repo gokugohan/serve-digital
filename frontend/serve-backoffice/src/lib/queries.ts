@@ -277,6 +277,34 @@ export function useRecordActions(id: string) {
   };
 }
 
+/** Asks for a change of name, legal form, address or share capital through an application. */
+export function useRequestAmendment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas["CreateAmendmentCaseRequest"]) =>
+      unwrap(api.POST("/api/v1/registration-cases/amendments", { body })),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ["applications"] }),
+        qc.invalidateQueries({ queryKey: keys.dashboard }),
+      ]),
+  });
+}
+
+/** Asks for a change to the register through an application, which a second officer decides. */
+export function useRequestRegisterChange() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas["CreateRegisterChangeRequest"]) =>
+      unwrap(api.POST("/api/v1/registration-cases/register-changes", { body })),
+    onSuccess: () =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ["applications"] }),
+        qc.invalidateQueries({ queryKey: keys.dashboard }),
+      ]),
+  });
+}
+
 // ── Documents ────────────────────────────────────────────────────────────────
 
 export type DocumentFilters = {
@@ -554,6 +582,23 @@ export function useActivityActions() {
   };
 }
 
+// -- Configuration: process rules ---------------------------------------------
+
+export const useProcessSettings = () =>
+  useQuery({
+    queryKey: ["process-settings"],
+    queryFn: () => unwrap(api.GET("/api/v1/process-settings")),
+  });
+
+export function useUpdateProcessSettings() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (body: Schemas["ProcessSettingsDto"]) => unwrap(api.PUT("/api/v1/process-settings", { body })),
+    // Open applications and businesses show what the rules ask for
+    onSuccess: () => qc.invalidateQueries(),
+  });
+}
+
 // -- Configuration: load the existing register ---------------------------------
 
 export const useLegacyLists = (enabled = true) =>
@@ -575,4 +620,22 @@ export function useLoadLegacyList() {
         qc.invalidateQueries({ queryKey: keys.dashboard }),
       ]),
   });
+}
+
+// ── Workspace tabs ───────────────────────────────────────────────────────────
+
+/** Name of the record open at `path`, once its page has loaded it; never fetches by itself. */
+export function useOpenRecordName(path: string): string | undefined {
+  const [, area, id = ""] = path.split("/");
+  const application = useQuery({
+    queryKey: keys.application(id),
+    queryFn: () => unwrap(api.GET("/api/v1/registration-cases/{id}", { params: { path: { id } } })),
+    enabled: false,
+  });
+  const record = useQuery({
+    queryKey: keys.record(id),
+    queryFn: () => unwrap(api.GET("/api/v1/business-records/{id}", { params: { path: { id } } })),
+    enabled: false,
+  });
+  return area === "applications" ? application.data?.caseReference : area === "register" ? record.data?.legalName : undefined;
 }

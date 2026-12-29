@@ -33,4 +33,7 @@ public sealed record BusinessRecordDetailDto(
     string? TaxIdentificationNumber = null,
     string? Origin = null,
     string? ContactPhone = null,
-    string? ContactEmail = null);
+    string? ContactEmail = null,
+    // Whether staff may still edit these on the record; otherwise a register-change application is needed
+    bool ActivitiesEditable = false,
+    bool PeopleEditable = false);

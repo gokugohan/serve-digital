@@ -83,6 +83,9 @@ public sealed class BusinessRepresentative : Entity
         }
     }
 
+    /// <summary>Set through <see cref="BusinessRecord.ChangeCapital"/>, which keeps everyone's parts consistent.</summary>
+    internal void SetCapitalContribution(decimal? amount) => CapitalContribution = amount;
+
     public void Revoke(DateTime revokedDate, string? reason = null)
     {
         if (revokedDate < AppointedDate)

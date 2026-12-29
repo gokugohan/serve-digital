@@ -24,6 +24,7 @@ public sealed class RemoveBusinessActivityHandler
             .FirstOrDefaultAsync(r => r.Id == command.BusinessRecordId, cancellationToken)
             ?? throw new KeyNotFoundException($"Business record '{command.BusinessRecordId}' was not found.");
 
+        await DirectEditRules.EnsureActivitiesAsync(_db, record, cancellationToken);
         record.RemoveActivity(command.ActivityId, command.EndDate, command.ActorUserId);
 
         await _audit.RecordAsync(

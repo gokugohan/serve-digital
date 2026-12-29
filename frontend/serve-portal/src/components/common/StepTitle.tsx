@@ -6,7 +6,7 @@ export function StepTitle({ step, children }: { step: number; children: ReactNod
     <span className="flex items-center gap-3">
       <span
         aria-hidden="true"
-        className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-500 text-theme-xs font-semibold text-white"
+        className="flex size-7 shrink-0 items-center justify-center rounded-md bg-brand-950 font-mono text-theme-xs font-medium text-accent"
       >
         {step}
       </span>

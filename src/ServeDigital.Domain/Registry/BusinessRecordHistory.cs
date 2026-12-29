@@ -18,6 +18,9 @@ public sealed class BusinessRecordHistory : Entity
 
     private BusinessRecordHistory() { } // EF Core
 
+    /// <summary>Long values, such as a list of many activities, are shortened rather than refused.</summary>
+    private static string? Clip(string? value) => value is { Length: > 500 } ? $"{value[..499]}…" : value;
+
     public BusinessRecordHistory(
         Guid businessRecordId,
         string fieldName,
@@ -33,8 +36,8 @@ public sealed class BusinessRecordHistory : Entity
         Id = Guid.NewGuid();
         BusinessRecordId = businessRecordId;
         FieldName = fieldName.Trim();
-        OldValue = oldValue;
-        NewValue = newValue;
+        OldValue = Clip(oldValue);
+        NewValue = Clip(newValue);
         ChangedByUserId = changedByUserId;
         ChangedAtUtc = changedAtUtc ?? DateTime.UtcNow;
         ChangeReason = changeReason?.Trim();

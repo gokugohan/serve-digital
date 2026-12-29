@@ -162,7 +162,7 @@ export default function ApplicationPage({ params }: { params: Promise<{ id: stri
                   label: t("applicationType"),
                   value: tType.has(app.caseType) ? tType(app.caseType) : app.caseType,
                 },
-                ...(app.caseType === "NewRegistration"
+                ...(app.nameCertificateRequired || app.nameCertificate
                   ? [
                       {
                         label: t("nameCertificate"),
@@ -194,6 +194,14 @@ export default function ApplicationPage({ params }: { params: Promise<{ id: stri
                       {
                         label: t("collectionDue"),
                         value: <DeadlineBadge state={app.deadlineState} dueAtUtc={app.collectionDueAtUtc} />,
+                      },
+                    ]
+                  : []),
+                ...(app.changeReason
+                  ? [
+                      {
+                        label: t("changeReason"),
+                        value: <span className="block break-words whitespace-pre-line">{app.changeReason}</span>,
                       },
                     ]
                   : []),

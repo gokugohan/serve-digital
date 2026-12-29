@@ -8,4 +8,7 @@ public sealed record CreateAmendmentCaseCommand(
     string ProposedLegalName,
     BusinessType ProposedBusinessType,
     Guid ApplicantId,
-    string ChangeReason);
+    string ChangeReason,
+    AddressInput? NewAddress = null,
+    decimal? NewShareCapital = null,
+    IReadOnlyList<ContributionInput>? NewContributions = null);
